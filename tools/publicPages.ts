@@ -23,6 +23,8 @@ export type PublicPage = {
   description: string
   /** Whether it has a share picture of its own, at its address with `.png`. */
   picture?: boolean
+  /** The list it is in and its own name, for a page under another one. */
+  breadcrumbs?: { name: string; path: string }[]
 }
 
 const languages: Language[] = ['en', 'es', 'eu']
@@ -117,12 +119,20 @@ export function publicPages(
         title: named(`/library/${id}`, name[language]),
         description: `${purpose[language]} ${description[language]}`,
         picture: true,
+        breadcrumbs: [
+          { name: library.title, path: '/library' },
+          { name: name[language], path: `/library/${id}` },
+        ],
       })),
       { path: '/plans', title: planPages.pageTitle, description: text.plans },
       ...plans.map(({ id, name, description, advice }) => ({
         path: `/plans/library/${id}`,
         title: named(`/plans/library/${id}`, name[language]),
         description: `${description[language]} ${advice[language]}`,
+        breadcrumbs: [
+          { name: planPages.title, path: '/plans' },
+          { name: name[language], path: `/plans/library/${id}` },
+        ],
       })),
       { path: '/about', title: about.title, description: text.about },
       { path: '/install', title: install.title, description: install.intro },
@@ -213,10 +223,32 @@ export function alternates(path: string): string {
     .join('')
 }
 
+/** Says where a page is in the site, which search engines show instead of its address. */
+export function breadcrumbsScript({
+  breadcrumbs = [],
+  language,
+}: Pick<PublicPage, 'breadcrumbs' | 'language'>): string {
+  if (breadcrumbs.length === 0) return ''
+
+  const data = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumbs.map(({ name, path }, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name,
+      item: siteUrl + publicAddress(path, language),
+    })),
+  }
+  // A name must not be able to close the script.
+  const json = JSON.stringify(data).replaceAll('<', '\\u003c')
+  return `\n    <script type="application/ld+json">${json}</script>`
+}
+
 /** index.html with the language, title, addresses, link preview and content of one page. */
 export function publicPageHtml(
   html: string,
-  { path, language, title, description, picture }: PublicPage,
+  { path, language, title, description, picture, breadcrumbs }: PublicPage,
   content: string,
 ): string {
   const address = siteUrl + publicAddress(path, language)
@@ -224,7 +256,10 @@ export function publicPageHtml(
   page = setTag(page, /(<html lang=")[^"]*(")/, language)
   page = setTag(page, /(<title>)[^<]*(<\/title>)/, `${title} - Gimlagun`)
   page = setTag(page, /(<link rel="canonical" href=")[^"]*(")/, address)
-  page = page.replace(/<link rel="canonical"[^>]*>/, (canonical) => canonical + alternates(path))
+  page = page.replace(
+    /<link rel="canonical"[^>]*>/,
+    (canonical) => canonical + alternates(path) + breadcrumbsScript({ breadcrumbs, language }),
+  )
   if (language !== 'en') {
     page = setTag(
       page,

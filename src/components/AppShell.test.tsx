@@ -85,12 +85,16 @@ describe('app shell', { timeout: 20_000 }, () => {
     const link = document.createElement('link')
     link.rel = 'canonical'
     link.href = 'https://gimlagun.github.io/routines'
-    document.head.append(link)
+    const breadcrumbs = document.createElement('script')
+    breadcrumbs.type = 'application/ld+json'
+    document.head.append(link, breadcrumbs)
     await renderAt('/routines')
     expect(link).toBeInTheDocument()
+    expect(breadcrumbs).toBeInTheDocument()
 
     await goTo('Plans', 'Training plans')
     await waitFor(() => expect(link).not.toBeInTheDocument())
+    expect(breadcrumbs).not.toBeInTheDocument()
   })
 
   it('names Activity the same in the navigation and on its page', async () => {

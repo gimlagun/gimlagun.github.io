@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { BackLink } from '@/components/BackLink'
 import { CopyRoutine } from '@/components/CopyRoutine'
 import { LibraryRoutineTags } from '@/components/LibraryRoutineTags'
+import { RelatedToRoutine } from '@/components/RelatedToRoutine'
 import { RoutineAbout } from '@/components/RoutineAbout'
 import { RoutineBlockSummary } from '@/components/RoutineBlockSummary'
 import { RoutineStats } from '@/components/RoutineStats'
@@ -71,6 +72,8 @@ function LibraryRoutineView({ routine }: { routine: DefaultRoutine }) {
       </section>
 
       <RoutineAbout description={shown.description} />
+
+      <RelatedToRoutine routine={routine} librarySearch={librarySearch} />
 
       <div data-bottom-bar className={`${bottomBar} max-sm:gap-2`}>
         <button

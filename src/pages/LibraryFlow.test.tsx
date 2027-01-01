@@ -70,6 +70,22 @@ describe('library flow', () => {
     expect(screen.getByRole('button', { name: 'Beginner' })).toHaveAttribute('aria-pressed', 'true')
   })
 
+  it('goes on to a similar routine, and back to the same filters', async () => {
+    renderAt('/library?level=beginner')
+    fireEvent.click(screen.getByRole('link', { name: 'Full body A' }))
+    const similar = within(await screen.findByRole('region', { name: 'Similar routines' }))
+    fireEvent.click(similar.getByRole('link', { name: 'Full body B' }))
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Full body B' })).toBeVisible()
+    const plans = within(screen.getByRole('region', { name: 'Plans with this routine' }))
+    expect(plans.getByRole('link', { name: 'Beginner full body' })).toHaveAttribute(
+      'href',
+      '/plans/library/beginner-full-body',
+    )
+    fireEvent.click(screen.getByRole('link', { name: 'Back to library' }))
+    await waitFor(() => expect(address()).toBe('/library?level=beginner'))
+  })
+
   it(
     'keeps the equipment filter switched off when coming back from a routine',
     { timeout: 15_000 },
@@ -162,7 +178,12 @@ describe('library flow', () => {
   it('shows the exercises of a routine before its long text', () => {
     renderAt('/library/push-day')
     const headings = screen.getAllByRole('heading', { level: 2 }).map((item) => item.textContent)
-    expect(headings).toEqual(['Blocks', 'About this routine'])
+    expect(headings).toEqual([
+      'Blocks',
+      'About this routine',
+      'Plans with this routine',
+      'Similar routines',
+    ])
   })
 
   it('offers a search only on a long routine list', () => {

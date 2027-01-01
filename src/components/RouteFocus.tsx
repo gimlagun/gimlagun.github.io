@@ -26,13 +26,15 @@ export function RouteFocus({
     document.title = name ? `${name} - Gimlagun` : 'Gimlagun'
   }, [title, i18n.resolvedLanguage])
 
-  // The HTML names the addresses of the page it was made for, one for each language. After
+  // The HTML names the addresses of the page it was made for, one for each language, and its breadcrumbs. After
   // a navigation it shows other screens, and a browser would share that address instead of theirs.
   useEffect(() => {
     const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
     if (canonical && new URL(canonical.href).pathname !== address) {
       canonical.remove()
-      document.querySelectorAll('link[hreflang]').forEach((link) => link.remove())
+      document
+        .querySelectorAll('link[hreflang], script[type="application/ld+json"]')
+        .forEach((element) => element.remove())
     }
   }, [address])
 

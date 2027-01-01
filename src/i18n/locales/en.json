@@ -614,6 +614,8 @@
     "shareFailed": "The link could not be shared. Copy it from here:",
     "shareLink": "Link to the routine",
     "notFound": "Routine not found",
+    "plansWithRoutine": "Plans with this routine",
+    "similarRoutines": "Similar routines",
     "myEquipment": "Only with my equipment",
     "moreExercises_one": "+{{count}} more",
     "moreExercises_other": "+{{count}} more",

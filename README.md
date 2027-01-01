@@ -116,6 +116,8 @@ and the build, then publishes `dist/` with `actions/deploy-pages`. In the reposi
 - Titles and descriptions are for search results: at most 60 and 160 characters. **A new routine or plan needs a title in
   `src/data/pageTitles.ts`,** with what people would search for, and the app shows the same one in the browser tab. Its description is
   made of the first sentences of its own texts that fit (`shortDescription` in `tools/publicPages.ts`).
+- Routines and plans also say which list they are in, as structured data (`breadcrumbsScript` in `tools/publicPages.ts`), which search
+  engines can show instead of the address. The app removes it, with the canonical address, after a navigation.
 - `public/robots.txt` points to the sitemap, and `public/google*.html` proves to Google Search Console
   who owns the site: keep both. The site's address is in `tools/publicPages.ts`, `index.html` and
   `robots.txt`.

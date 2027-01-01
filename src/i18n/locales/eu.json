@@ -614,6 +614,8 @@
     "shareFailed": "Ezin izan da esteka partekatu. Kopiatu hemendik:",
     "shareLink": "Errutinaren esteka",
     "notFound": "Ez da errutina aurkitu",
+    "plansWithRoutine": "Errutina hau duten planak",
+    "similarRoutines": "Antzeko errutinak",
     "myEquipment": "Nire materialarekin bakarrik",
     "moreExercises_one": "+{{count}} gehiago",
     "moreExercises_other": "+{{count}} gehiago",

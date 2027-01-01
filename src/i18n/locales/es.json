@@ -614,6 +614,8 @@
     "shareFailed": "No se pudo compartir el enlace. Cópialo de aquí:",
     "shareLink": "Enlace a la rutina",
     "notFound": "Rutina no encontrada",
+    "plansWithRoutine": "Planes con esta rutina",
+    "similarRoutines": "Rutinas parecidas",
     "myEquipment": "Solo con mi material",
     "moreExercises_one": "+{{count}} más",
     "moreExercises_other": "+{{count}} más",

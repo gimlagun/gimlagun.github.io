@@ -89,6 +89,10 @@ its own. Generated routines use the same labels. The result is still one plain s
 HTML. What a person types is read the same way, line breaks included. Places that need plain words use `withoutFormatting`. A saved routine's page has the same order. Figures load only
 once near the screen.
 
+Under the text there is a way on (`RelatedToRoutine`): the ready-made plans that have the routine, if any, and four similar ones, which also link the pages to each other for
+search engines. `src/data/relatedRoutines.ts` ranks them by the exercises, sports, equipment, levels and time they share, and by being in the same plan, so the other day of a pair and the version
+for home come early. They always share a level. Going back from one of them keeps the filters of the library.
+
 **Search** puts the best match first, in one list instead of the category sections (`rankItems` in `src/lib/filter.ts`): the
 exact name, then every word in the name, then in the purpose, then in the description and its points, and last what matched a tag or an exercise. So
 "rodilla" finds the routine for knees before those that mention push-ups on the knees. Ties go by minutes. Without words to search, the categories stay, shortest first. Either way the second day of a

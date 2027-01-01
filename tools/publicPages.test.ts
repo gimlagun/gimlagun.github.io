@@ -10,10 +10,12 @@ import eu from '../src/i18n/locales/eu.json'
 import { exerciseName } from '../src/lib/exerciseRef'
 import { preferredLanguage, type Language } from '../src/i18n'
 import { planTitles, routineTitles } from '../src/data/pageTitles'
+import { plansWithRoutine, similarRoutines } from '../src/data/relatedRoutines'
 import { publicAddress } from '../src/lib/publicAddress'
 import { prerenderPage } from './prerender'
 import {
   alternates,
+  breadcrumbsScript,
   fallbackHtml,
   languageScript,
   publicPageHtml,
@@ -100,6 +102,46 @@ describe('public pages', () => {
     )
   })
 
+  it('says where a routine and a plan are, in the language of the page', () => {
+    const breadcrumbsOf = (path: string, language: Language) => {
+      const page = pages.find((item) => item.path === path && item.language === language)
+      if (!page) throw new Error(`No page ${path}`)
+      const json = publicPageHtml(html, page, '').match(
+        /<script type="application\/ld\+json">(.*)<\/script>/,
+      )?.[1]
+      return json ? (JSON.parse(json) as unknown) : null
+    }
+
+    expect(breadcrumbsOf('/library/push-day', 'es')).toEqual({
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Biblioteca', item: `${site}/es/rutinas` },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Día de empuje',
+          item: `${site}/es/rutinas/dia-de-empuje`,
+        },
+      ],
+    })
+    expect(breadcrumbsOf('/plans/library/big-three', 'en')).toMatchObject({
+      itemListElement: [
+        { name: 'Training plans', item: `${site}/plans` },
+        { name: 'Big three', item: `${site}/plans/library/big-three` },
+      ],
+    })
+    expect(breadcrumbsOf('/library', 'en')).toBeNull()
+  })
+
+  it('keeps a name from closing the script of the breadcrumbs', () => {
+    const script = breadcrumbsScript({
+      language: 'en',
+      breadcrumbs: [{ name: '</script><b>', path: '/library' }],
+    })
+    expect(script.match(/<\/script>/g)).toHaveLength(1)
+  })
+
   it('links the home to the home in the other languages', () => {
     expect(html).toContain(alternates('/').trim())
   })
@@ -156,6 +198,10 @@ describe('public pages', () => {
       expect(page).toContain(renderToStaticMarkup(exerciseName(exercise.ref, language)))
     }
     expect(page).toContain(link('/library'))
+    for (const { id } of plansWithRoutine(routine.id)) {
+      expect(page).toContain(link(`/plans/library/${id}`))
+    }
+    for (const { id } of similarRoutines(routine)) expect(page).toContain(link(`/library/${id}`))
 
     const library = await prerenderPage('/library', language)
     for (const { id } of defaultRoutines) expect(library).toContain(link(`/library/${id}`))
