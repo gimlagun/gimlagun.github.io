@@ -199,6 +199,7 @@ The official sources have `zangokada` only for running. Never use
 | `pisuarekin` (with a dumbbell)        | `mankuernarekin`, `mankuernekin`    | One word per idea                                                |
 | `heldura` (grip)                      | `heltzea`                           | The old word means help or progress                              |
 | `Lat tiraketa` (lat pulldown)         | `Tiraketa polea altuan`             | "Lat" means nothing in Basque; no source for the new name either |
+| `Cuban press-a`                       | `Press kubatarra`                   | A Basque word exists                                             |
 | `Errotadore-kaxa` (rotator cuff)      | `Errotatzaileen zorroa`             | The old name was a box                                           |
 
 ## Findings by word

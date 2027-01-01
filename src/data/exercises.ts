@@ -8843,7 +8843,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Cuban press',
       es: 'Press cubano',
-      eu: 'Cuban press-a',
+      eu: 'Press kubatarra',
     },
     description: {
       en: 'With very light dumbbells and the elbows at shoulder height, turn the forearms up and then push overhead.',
