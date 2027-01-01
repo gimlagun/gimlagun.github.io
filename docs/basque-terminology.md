@@ -177,32 +177,33 @@ The official sources have `zangokada` only for running. Never use
 
 ## Words we replaced
 
-| Before                                       | Now                                 | Reason                                                                              |
-| -------------------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------- |
-| `Squat-a`, `Pisu-hila`, `Soka-saltoa`        | `Squata`, `Pisu hila`, `Sokasaltoa` | Spelling of the glossary                                                            |
-| `Plank-a`, `Tiraketa` (pull-up)              | `Ohola`, `Dominada`                 | Words of the glossary                                                               |
-| `mankurna`                                   | `mankuerna`                         | Word of the glossary                                                                |
-| `gerri-eremua`                               | `gerrialdea`                        | Word of the glossary                                                                |
-| `beroketa`, `esfortzua`                      | `berotzea`, `ahalegina`             | One word per idea                                                                   |
-| `intervaloak`                                | `tarteak`                           | A Basque word exists                                                                |
-| `heldulekua` (grip strength)                 | `heltze-indarra`                    | The old word is the handle                                                          |
-| `Hormako eserlekua` (wall sit)               | `Squat isometrikoa horman`          | The old name was a seat on a wall                                                   |
-| `Denborarako` (for time)                     | `Erlojuaren kontra`                 | "Against the clock" says what to do                                                 |
-| `Ez.` / `Es.` (left, right)                  | `Ezk.` / `Esk.`                     | One letter apart, and _ez_ means "no"                                               |
-| `Erremu-tarteak` (rowing intervals)          | `Arraun-tarteak`                    | In Elhuyar `erremu` is an old northern word for alms                                |
-| `Bizepea`                                    | `Bizepsa`                           | All the dictionaries have `bizeps`                                                  |
-| `beso-tolestura`, `mailu-tolestura`          | `curl-a`, `mailu-curl-a`            | One word per idea                                                                   |
-| `fondoa`                                     | `dip-a`                             | One word per idea                                                                   |
-| `altxatzea` (raise)                          | `jasotzea`                          | One word per idea                                                                   |
-| `luzapena`, `luzatzea` (extension)           | `estentsioa`                        | The official term; the old ones are a prolongation and a stretch                    |
-| `Jauzizko urratsa` (jump lunge)              | `Jauzizko aurrerapausoa`            | One word per idea                                                                   |
-| `pisuarekin` (with a dumbbell)               | `mankuernarekin`, `mankuernekin`    | One word per idea                                                                   |
-| `heldura` (grip)                             | `heltzea`                           | The old word means help or progress                                                 |
-| `Lat tiraketa` (lat pulldown)                | `Tiraketa polea altuan`             | "Lat" means nothing in Basque; no source for the new name either                    |
-| `Cuban press-a`                              | `Press kubatarra`                   | A Basque word exists                                                                |
-| `Shrimp squata`                              | `Ganba-squata`                      | Elhuyar has `ganba` for _gamba_, as in the Spanish name; `izkira` is the other word |
-| `Trizeps estentsioa etzanda` (skull crusher) | `Press frantsesa`                   | The name gyms use, from Spanish _press francés_                                     |
-| `Errotadore-kaxa` (rotator cuff)             | `Errotatzaileen zorroa`             | The old name was a box                                                              |
+| Before                                       | Now                                     | Reason                                                                              |
+| -------------------------------------------- | --------------------------------------- | ----------------------------------------------------------------------------------- |
+| `Squat-a`, `Pisu-hila`, `Soka-saltoa`        | `Squata`, `Pisu hila`, `Sokasaltoa`     | Spelling of the glossary                                                            |
+| `Plank-a`, `Tiraketa` (pull-up)              | `Ohola`, `Dominada`                     | Words of the glossary                                                               |
+| `mankurna`                                   | `mankuerna`                             | Word of the glossary                                                                |
+| `gerri-eremua`                               | `gerrialdea`                            | Word of the glossary                                                                |
+| `beroketa`, `esfortzua`                      | `berotzea`, `ahalegina`                 | One word per idea                                                                   |
+| `intervaloak`                                | `tarteak`                               | A Basque word exists                                                                |
+| `heldulekua` (grip strength)                 | `heltze-indarra`                        | The old word is the handle                                                          |
+| `Hormako eserlekua` (wall sit)               | `Squat isometrikoa horman`              | The old name was a seat on a wall                                                   |
+| `Denborarako` (for time)                     | `Erlojuaren kontra`                     | "Against the clock" says what to do                                                 |
+| `Ez.` / `Es.` (left, right)                  | `Ezk.` / `Esk.`                         | One letter apart, and _ez_ means "no"                                               |
+| `Erremu-tarteak` (rowing intervals)          | `Arraun-tarteak`                        | In Elhuyar `erremu` is an old northern word for alms                                |
+| `Bizepea`                                    | `Bizepsa`                               | All the dictionaries have `bizeps`                                                  |
+| `beso-tolestura`, `mailu-tolestura`          | `curl-a`, `mailu-curl-a`                | One word per idea                                                                   |
+| `fondoa`                                     | `dip-a`                                 | One word per idea                                                                   |
+| `altxatzea` (raise)                          | `jasotzea`                              | One word per idea                                                                   |
+| `luzapena`, `luzatzea` (extension)           | `estentsioa`                            | The official term; the old ones are a prolongation and a stretch                    |
+| `Jauzizko urratsa` (jump lunge)              | `Jauzizko aurrerapausoa`                | One word per idea                                                                   |
+| `pisuarekin` (with a dumbbell)               | `mankuernarekin`, `mankuernekin`        | One word per idea                                                                   |
+| `heldura` (grip)                             | `heltzea`                               | The old word means help or progress                                                 |
+| `Lat tiraketa` (lat pulldown)                | `Tiraketa polea altuan`                 | "Lat" means nothing in Basque; no source for the new name either                    |
+| `Cuban press-a`                              | `Press kubatarra`                       | A Basque word exists                                                                |
+| `Shrimp squata`                              | `Ganba-squata`                          | Elhuyar has `ganba` for _gamba_, as in the Spanish name; `izkira` is the other word |
+| `Trizeps estentsioa etzanda` (skull crusher) | `Press frantsesa`                       | The name gyms use, from Spanish _press francés_                                     |
+| `Archer dominada`, `Archer flexioa`          | `Arkulari-dominada`, `Arkulari-flexioa` | Elhuyar has `arkulari` for the sport                                                |
+| `Errotadore-kaxa` (rotator cuff)             | `Errotatzaileen zorroa`                 | The old name was a box                                                              |
 
 ## Findings by word
 

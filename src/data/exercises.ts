@@ -2199,7 +2199,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     level: 2,
     name: {
       en: 'Skull crusher',
-      es: 'Extensión de tríceps tumbado',
+      es: 'Press francés',
       eu: 'Press frantsesa',
     },
     description: {
@@ -11783,7 +11783,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     equipment: ['pull-up-bar'],
     pattern: 'v-pull',
     level: 3,
-    name: { en: 'Archer pull-up', es: 'Dominada arquero', eu: 'Archer dominada' },
+    name: { en: 'Archer pull-up', es: 'Dominada arquero', eu: 'Arkulari-dominada' },
     description: {
       en: 'Wide pull-up toward one hand while the other arm stays almost straight.',
       es: 'Dominada ancha hacia una mano mientras el otro brazo queda casi estirado.',
@@ -12115,7 +12115,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     equipment: ['bodyweight'],
     pattern: 'h-push',
     level: 3,
-    name: { en: 'Archer push-up', es: 'Flexión arquero', eu: 'Archer flexioa' },
+    name: { en: 'Archer push-up', es: 'Flexión arquero', eu: 'Arkulari-flexioa' },
     description: {
       en: 'Wide push-up toward one hand while the other arm stays almost straight.',
       es: 'Flexión ancha hacia una mano mientras el otro brazo queda casi estirado.',
