@@ -12,7 +12,8 @@ export function setSoundEnabled(enabled: boolean): void {
   writeJson(SOUND_KEY, enabled)
 }
 
-function getContext(): AudioContext | null {
+/** The one audio output of the app, for the beeps and the recorded voice. */
+export function audioContext(): AudioContext | null {
   if (typeof window === 'undefined') {
     return null
   }
@@ -35,7 +36,7 @@ function getContext(): AudioContext | null {
 
 /** Unlock audio on a user gesture so later timer cues are allowed to play. */
 export function primeSounds(): void {
-  const audio = getContext()
+  const audio = audioContext()
   // Besides "suspended", iOS leaves the context "interrupted" after a call or Siri.
   if (audio && audio.state !== 'running') {
     audio.resume().catch(() => {})
@@ -147,7 +148,7 @@ export function playCue(cue: Cue): void {
 
   vibrate(vibrations[cue])
 
-  const audio = getContext()
+  const audio = audioContext()
   if (!audio) {
     return
   }

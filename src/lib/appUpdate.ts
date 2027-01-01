@@ -1,3 +1,5 @@
+import { VOICE_CACHE } from './voicePack'
+
 /**
  * Drops the service worker and its caches, then reloads, so the newest deploy is
  * fetched from the server. App data lives in localStorage and is not touched.
@@ -15,7 +17,8 @@ export async function forceUpdate(): Promise<void> {
     await Promise.all(registrations.map((registration) => registration.unregister()))
   }
   if ('caches' in window) {
-    const keys = await caches.keys()
+    // The voice is a large download that no release changes.
+    const keys = (await caches.keys()).filter((key) => key !== VOICE_CACHE)
     await Promise.all(keys.map((key) => caches.delete(key)))
   }
 

@@ -831,6 +831,9 @@
     "setting": "Voz",
     "settingHint": "Dice qué viene después, cuántas repeticiones, cuándo cambiar de lado y cuánto queda.",
     "unavailable": "Este dispositivo no tiene voz para el idioma de la aplicación.",
+    "download": "La primera vez descarga {{size}} MB.",
+    "loading": "Descargando la voz…",
+    "failed": "No se ha podido descargar la voz. Comprueba la conexión y vuelve a apagarla y encenderla.",
     "mode": {
       "off": "Sonido: no",
       "beeps": "Sonido: pitidos",
@@ -944,7 +947,14 @@
         "body": "No necesita conexión tras la primera carga."
       }
     },
-    "backup": "Gestionar datos y copia"
+    "backup": "Gestionar datos y copia",
+    "voice": {
+      "title": "La voz en euskera",
+      "body": "La guía por voz en euskera es una voz sintética. Sus clips se han hecho con StyleTTS2-eu, un modelo de HiTZ entrenado con grabaciones de HiTZ y Aholab (Universidad del País Vasco), y después se han recortado y subido de volumen.",
+      "model": "StyleTTS2-eu, de HiTZ",
+      "recordings": "Grabaciones de HiTZ-Aholab para síntesis de voz en euskera",
+      "license": "Licencia de las grabaciones: CC BY 4.0"
+    }
   },
   "profile": {
     "title": "Tu perfil",

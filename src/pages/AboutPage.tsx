@@ -5,6 +5,13 @@ import { textLink } from '@/lib/styles'
 
 const pointKeys = ['privacy', 'offline'] as const
 
+/** The license of the recordings asks for this credit. */
+const voiceLinks = [
+  { key: 'model', url: 'https://huggingface.co/HiTZ/StyleTTS2-eu' },
+  { key: 'recordings', url: 'https://doi.org/10.5281/zenodo.17952596' },
+  { key: 'license', url: 'https://creativecommons.org/licenses/by/4.0/' },
+] as const
+
 export function AboutPage() {
   const { t } = useTranslation()
   const { available } = useSync()
@@ -30,6 +37,18 @@ export function AboutPage() {
           )
         })}
       </ul>
+
+      <section>
+        <h2 className="text-heading font-semibold">{t('about.voice.title')}</h2>
+        <p className="mt-1.5 text-reading text-ink-muted">{t('about.voice.body')}</p>
+        <div className="mt-1.5 flex flex-wrap gap-x-6">
+          {voiceLinks.map(({ key, url }) => (
+            <a key={key} href={url} target="_blank" rel="noreferrer" className={textLink}>
+              {t(`about.voice.${key}`)}
+            </a>
+          ))}
+        </div>
+      </section>
 
       <div className="flex flex-wrap gap-x-6">
         <Link to="/data" className={textLink}>

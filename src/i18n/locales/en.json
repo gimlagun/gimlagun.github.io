@@ -831,6 +831,9 @@
     "setting": "Voice",
     "settingHint": "Says what comes next, how many reps, when to switch sides and how much is left.",
     "unavailable": "This device has no voice for the app's language.",
+    "download": "The first time, it downloads {{size}} MB.",
+    "loading": "Downloading the voice…",
+    "failed": "The voice could not be downloaded. Check your connection, then turn it off and on again.",
     "mode": {
       "off": "Sound: off",
       "beeps": "Sound: beeps",
@@ -944,7 +947,14 @@
         "body": "No connection needed after the first load."
       }
     },
-    "backup": "Manage data & backup"
+    "backup": "Manage data & backup",
+    "voice": {
+      "title": "The Basque voice",
+      "body": "The voice guide in Basque is a synthetic voice. Its clips were made with StyleTTS2-eu, a model by HiTZ trained on recordings by HiTZ and Aholab (University of the Basque Country), and then trimmed and made louder.",
+      "model": "StyleTTS2-eu, by HiTZ",
+      "recordings": "HiTZ-Aholab speech synthesis dataset in Basque",
+      "license": "License of the recordings: CC BY 4.0"
+    }
   },
   "profile": {
     "title": "Your profile",

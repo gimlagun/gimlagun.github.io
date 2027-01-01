@@ -14,7 +14,7 @@ import type { Run, RunEvent } from './runState'
 import { speechForChange, speechForSecond } from './spokenCues'
 import { cueMs, playCue, readSoundEnabled, type Cue } from './sounds'
 import { countEvent } from './usage'
-import { readVoiceEnabled, speak } from './voice'
+import { readVoiceEnabled, speak, type Speech } from './voice'
 
 type ClockListener = (run: Run, events: RunEvent[], now: number) => void
 const clockListeners = new Set<ClockListener>()
@@ -27,12 +27,12 @@ export function subscribeClockEvents(listener: ClockListener): () => void {
   }
 }
 
-const voiceOn = () => readSoundEnabled() && readVoiceEnabled()
+export const voiceOn = () => readSoundEnabled() && readVoiceEnabled()
 
 /** The beep marks the exact moment and the voice follows it, never over it. */
-function speakAfter(cue: Cue | null, text: string | null): void {
-  if (text) {
-    speak(text, currentLanguage(), cue ? cueMs(cue) : 0)
+function speakAfter(cue: Cue | null, speech: Speech | null): void {
+  if (speech) {
+    speak(speech, currentLanguage(), cue ? cueMs(cue) : 0)
   }
 }
 

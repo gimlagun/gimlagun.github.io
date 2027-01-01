@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import {
@@ -10,16 +10,17 @@ import {
   SettingsToggle,
 } from '@/components/SettingsRows'
 import { profileSummary } from '@/components/answerSummary'
-import { useHasVoice } from '@/hooks/useHasVoice'
+import { useVoice } from '@/hooks/useVoice'
 import { useProfile } from '@/hooks/useProfile'
 import { useSync, useSyncMessage } from '@/hooks/useSync'
 import { forceUpdate } from '@/lib/appUpdate'
 import { buildTime } from '@/lib/buildInfo'
 import { isStandalone } from '@/lib/installPrompt'
-import { formatDate } from '@/lib/locale'
+import { formatDate, formatNumber } from '@/lib/locale'
 import { compactButton, compactPrimaryButton } from '@/lib/styles'
 import { readThemePreference, setThemePreference, type ThemePreference } from '@/lib/theme'
-import { readVoiceEnabled, setVoiceEnabled, speak } from '@/lib/voice'
+import { readVoiceEnabled, setVoiceEnabled, confirmVoice, prepareVoice } from '@/lib/voice'
+import { VOICE_PACK_MB } from '@/lib/voicePack'
 import { syncNow } from '@/lib/sync'
 import { cueMs, playCue, primeSounds, readSoundEnabled, setSoundEnabled } from '@/lib/sounds'
 import { readReadySeconds, readySecondsOptions, setReadySeconds } from '@/lib/readySeconds'
@@ -36,7 +37,7 @@ export function SettingsPage() {
   const { t, i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? i18n.language
   const { profile } = useProfile()
-  const hasVoice = useHasVoice(language)
+  const { hasVoice, status: voiceStatus } = useVoice(language)
   const { available, status: syncStatus, error: syncError } = useSync()
   const syncMessage = useSyncMessage()
   const syncOn = syncStatus !== 'off'
@@ -46,6 +47,27 @@ export function SettingsPage() {
   const [voice, setVoice] = useState<boolean>(readVoiceEnabled)
   const [ready, setReady] = useState<number>(readReadySeconds)
   const [updateState, setUpdateState] = useState<'idle' | 'updating' | 'failed'>('idle')
+
+  // Also when the language changes with the voice on: the next workout may be offline.
+  const speaks = sound && voice && hasVoice
+  useEffect(() => {
+    if (speaks) {
+      prepareVoice(language)
+    }
+  }, [speaks, language])
+
+  function voiceHint(): string {
+    if (!hasVoice) {
+      return t('voice.unavailable')
+    }
+    if (voice && (voiceStatus === 'loading' || voiceStatus === 'failed')) {
+      return t(`voice.${voiceStatus}`)
+    }
+    const hint = t('voice.settingHint')
+    return voiceStatus === 'ready'
+      ? hint
+      : `${hint} ${t('voice.download', { size: formatNumber(VOICE_PACK_MB) })}`
+  }
 
   async function handleUpdate() {
     setUpdateState('updating')
@@ -75,7 +97,7 @@ export function SettingsPage() {
     setVoice(enabled)
     setVoiceEnabled(enabled)
     if (enabled) {
-      speak(t('voice.on'), language)
+      confirmVoice(t('voice.on'), language)
     }
   }
 
@@ -88,7 +110,7 @@ export function SettingsPage() {
     primeSounds()
     playCue('start')
     if (voice && hasVoice) {
-      speak(t('voice.on'), language, cueMs('start'))
+      confirmVoice(t('voice.on'), language, cueMs('start'))
     }
   }
 
@@ -166,7 +188,7 @@ export function SettingsPage() {
           <>
             <SettingsToggle
               label={t('voice.setting')}
-              hint={hasVoice ? t('voice.settingHint') : t('voice.unavailable')}
+              hint={voiceHint()}
               checked={voice && hasVoice}
               disabled={!hasVoice}
               onChange={handleVoiceChange}

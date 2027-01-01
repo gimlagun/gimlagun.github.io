@@ -423,6 +423,19 @@ cue per change, so one moment makes one sound.
 speech says what a beep cannot: the first exercise, what comes next, the sides, halfway, and the last minute
 of long work. Only voices on the device are used. Without a voice for the app's language it is not offered.
 
+No device has a Basque voice, so **Basque plays recorded clips** of a synthetic voice, credited on `/about`:
+
+- `spokenCues.ts` returns a `Speech`: the text for a voice of the device, and the clips that say the same. `src/lib/voiceClips.ts` names
+  the clip of each piece. What has no clip, such as more than 100 reps, is not said. An exercise with a name of the user's own is "hurrengo
+  ariketa" (next exercise), with its reps and set.
+- `src/lib/clipPlayer.ts` plays them in a row through the audio of the beeps, without the silence an MP3 adds. What would come over a
+  second late is dropped.
+- `public/voice/eu-1.pack` has every clip in one file, so the host never learns which exercises somebody does. `src/lib/voicePack.ts`
+  downloads it when the voice is turned on, or when a workout opens with the voice on, and keeps it in a cache of its own. The service worker
+  does not precache it, and "Update the app" leaves it there.
+- **A new or renamed exercise needs a new clip**, and so does a new phrase: `voicePack.test.ts` fails without it. The clips are made outside
+  this repository. A changed pack gets the next number in its name, here and in `voicePack.ts`.
+
 ## The workout screen
 
 Read in the gym: a phone on the floor two meters away, or a display on the wall. **The figure and the

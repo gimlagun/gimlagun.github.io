@@ -16,7 +16,9 @@ import {
   undoDoLater,
 } from './runClock'
 import type { Run } from './runState'
+import { cueForRunChange } from './runCues'
 import { setSoundEnabled } from './sounds'
+import { speechForChange } from './spokenCues'
 import { setVoiceEnabled } from './voice'
 import { playChange, playCountdown } from './workoutRun'
 
@@ -128,6 +130,70 @@ function said(before: Run, after: Run, now = at(0)): string[] {
   vi.runAllTimers()
   return spoken.splice(0)
 }
+
+/** The recorded clips for a change made by the user. */
+function clips(before: Run, after: Run, now = at(0)): string[] | undefined {
+  const change = { before, after, events: [], now, byUser: true }
+  return speechForChange(change, cueForRunChange(change), i18n.t, 'eu')?.clips
+}
+
+describe('the recorded clips', () => {
+  const begin = (...blocks: Block[]) => {
+    const before = make(blocks)
+    return clips(before, start(before, at(0)))
+  }
+  const own = (name: string): Exercise => ({
+    ...ex('push-up'),
+    ref: { source: 'custom', name, description: '' },
+  })
+
+  it('follow the text piece by piece', () => {
+    const range = ex('push-up', { value: { min: 8, max: 12 } })
+    expect(begin(blk('s', sets(3), [range]))).toEqual([
+      'say-first',
+      'ex-push-up',
+      'range-8-12',
+      'set-1-of-3',
+    ])
+
+    const run = start(make([blk('a', sets(2, 20), [ex('push-up')])]), at(0))
+    expect(clips(run, finishWork(run, at(0)))).toEqual([
+      'say-rest',
+      'say-next',
+      'ex-push-up',
+      'reps-5',
+      'say-last-set',
+    ])
+  })
+
+  it('call a long list by its kind', () => {
+    const list = [ex('push-up'), ex('burpee'), ex('pull-up'), ex('plank')]
+    expect(begin(blk('e', every(1, 60), list))).toEqual([
+      'say-first',
+      'say-kind-emom',
+      'ex-push-up',
+      'reps-5',
+    ])
+  })
+
+  it('never name an exercise of the user, nor call it next when it is not', () => {
+    expect(begin(blk('s', sets(3), [own('Aitonaren flexioa')]))).toEqual([
+      'say-first',
+      'reps-5',
+      'set-1-of-3',
+    ])
+
+    const run = start(make([blk('a', sets(2, 20), [own('Aitonaren flexioa')])]), at(0))
+    expect(clips(run, finishWork(run, at(0)))).toEqual([
+      'say-rest',
+      'say-next-exercise',
+      'reps-5',
+      'say-last-set',
+    ])
+    const paused = pause(run, at(5))
+    expect(clips(paused, resume(paused, at(9)), at(9))).toEqual(['reps-5', 'set-1-of-2'])
+  })
+})
 
 describe('the voice', () => {
   describe('when the workout starts', () => {
@@ -302,7 +368,7 @@ describe('the voice', () => {
     setSoundEnabled(false)
     expect(run()).toEqual([])
 
-    // The only Basque voice here runs on a server, which would send the exercises away.
+    // Basque has its own recordings, and never the voice of this device that runs on a server.
     setSoundEnabled(true)
     await i18n.changeLanguage('eu')
     expect(run()).toEqual([])

@@ -7,8 +7,9 @@ import { useWakeLock } from '@/hooks/useWakeLock'
 import { getActiveWorkout } from '@/lib/activeWorkout'
 import { subscribeNow } from '@/lib/nowClock'
 import { primeSounds } from '@/lib/sounds'
-import { primeVoice, stopSpeaking } from '@/lib/voice'
-import { playCountdown, syncWorkout } from '@/lib/workoutRun'
+import { currentLanguage } from '@/lib/locale'
+import { prepareVoice, primeVoice, stopSpeaking } from '@/lib/voice'
+import { playCountdown, syncWorkout, voiceOn } from '@/lib/workoutRun'
 
 /**
  * The one thing that moves a workout in progress: it advances the clock, plays the cues and
@@ -35,6 +36,9 @@ export function WorkoutTicker() {
 
     if (visible) {
       primeSounds()
+      if (voiceOn()) {
+        prepareVoice(currentLanguage())
+      }
     }
     const prime = () => {
       primeSounds()

@@ -831,6 +831,9 @@
     "setting": "Ahotsa",
     "settingHint": "Hurrengo ariketa, errepikapen kopurua, aldea noiz aldatu eta zenbat falta den esaten du.",
     "unavailable": "Gailu honek ez du aplikazioaren hizkuntzarako ahotsik.",
+    "download": "Lehen aldian {{size}} MB deskargatzen ditu.",
+    "loading": "Ahotsa deskargatzen…",
+    "failed": "Ezin izan da ahotsa deskargatu. Egiaztatu konexioa, eta desaktibatu eta aktibatu berriro.",
     "mode": {
       "off": "Soinua: ez",
       "beeps": "Soinua: seinaleak",
@@ -944,7 +947,14 @@
         "body": "Lehen kargaren ondoren ez du konexiorik behar."
       }
     },
-    "backup": "Kudeatu datuak eta kopia"
+    "backup": "Kudeatu datuak eta kopia",
+    "voice": {
+      "title": "Euskarazko ahotsa",
+      "body": "Euskarazko ahots-gida ahots sintetiko bat da. Klipak StyleTTS2-eu ereduarekin egin dira: HiTZen eredua da, HiTZ eta Aholaben (Euskal Herriko Unibertsitatea) grabazioekin entrenatua. Gero moztu egin dira, eta bolumena igo zaie.",
+      "model": "StyleTTS2-eu, HiTZena",
+      "recordings": "HiTZ-Aholaben grabazioak, euskarazko ahots-sintesirako",
+      "license": "Grabazioen lizentzia: CC BY 4.0"
+    }
   },
   "profile": {
     "title": "Zure profila",

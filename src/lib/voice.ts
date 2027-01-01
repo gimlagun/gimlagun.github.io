@@ -1,4 +1,12 @@
+import { canPlayClips, playClips, stopClips } from './clipPlayer'
 import { readJson, writeJson } from './storage'
+import type { PhraseClip } from './voiceClips'
+import {
+  loadVoicePack,
+  subscribeVoicePack,
+  voicePackStatus,
+  type VoicePackStatus,
+} from './voicePack'
 
 const VOICE_KEY = 'voice'
 
@@ -13,6 +21,12 @@ export function setVoiceEnabled(enabled: boolean): void {
     stopSpeaking()
   }
 }
+
+/** Something to say: as text for a voice of the device, and as the recorded clips that say it. */
+export type Speech = { text: string; clips: string[] }
+
+/** No phone or browser brings a Basque voice, so the app has its own. */
+const hasRecordings = (language: string) => language.toLowerCase().split('-')[0] === 'eu'
 
 function synthesis(): SpeechSynthesis | null {
   return typeof window !== 'undefined' && 'speechSynthesis' in window
@@ -34,14 +48,30 @@ function voiceFor(language: string): SpeechSynthesisVoice | null {
 }
 
 export function hasVoice(language: string): boolean {
-  return voiceFor(language) !== null
+  return hasRecordings(language) ? canPlayClips() : voiceFor(language) !== null
 }
 
-/** Browsers load their voices late: the list may be empty at first. */
+/** Whether the voice is ready to speak. One of the device always is. */
+export function voiceStatus(language: string): VoicePackStatus {
+  return hasRecordings(language) ? voicePackStatus() : 'ready'
+}
+
+/** Gets the recordings ready, downloading them the first time. Call it when the voice is on. */
+export function prepareVoice(language: string): void {
+  if (hasRecordings(language) && canPlayClips()) {
+    void loadVoicePack()
+  }
+}
+
+/** Browsers load their voices late, and the recordings are downloaded. */
 export function subscribeVoices(listener: () => void): () => void {
   const speech = synthesis()
   speech?.addEventListener?.('voiceschanged', listener)
-  return () => speech?.removeEventListener?.('voiceschanged', listener)
+  const unsubscribe = subscribeVoicePack(listener)
+  return () => {
+    speech?.removeEventListener?.('voiceschanged', listener)
+    unsubscribe()
+  }
 }
 
 let pending: ReturnType<typeof setTimeout> | null = null
@@ -52,10 +82,18 @@ export function stopSpeaking(): void {
     pending = null
   }
   synthesis()?.cancel()
+  stopClips()
 }
 
-/** Says `text` after `delayMs`, in place of anything still being said: old news misleads. */
-export function speak(text: string, language: string, delayMs = 0): void {
+/** Says it after `delayMs`, in place of anything still being said: old news misleads. */
+export function speak({ text, clips }: Speech, language: string, delayMs = 0): void {
+  if (hasRecordings(language)) {
+    if (canPlayClips()) {
+      void playClips(clips, delayMs)
+    }
+    return
+  }
+
   const speech = synthesis()
   const voice = voiceFor(language)
   if (!speech || !voice) {
@@ -76,6 +114,17 @@ export function speak(text: string, language: string, delayMs = 0): void {
     pending = setTimeout(say, delayMs)
   } else {
     say()
+  }
+}
+
+/** Lets the voice be heard when it is turned on, as soon as it is downloaded. */
+export function confirmVoice(text: string, language: string, delayMs = 0): void {
+  const clip: PhraseClip = 'say-on'
+  if (hasRecordings(language) && canPlayClips()) {
+    prepareVoice(language)
+    void playClips([clip], delayMs, { patient: true })
+  } else {
+    speak({ text, clips: [clip] }, language, delayMs)
   }
 }
 

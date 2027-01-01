@@ -3,46 +3,83 @@ import { amountTop, isSetsBlock, targetForRound } from './blockHelpers'
 import type { Run } from './runState'
 import type { RunChange } from './runCues'
 import { secondsToChange } from './runCues'
+import { blockPreset } from './blockPreset'
 import { currentSegment, needsClock, runPhase } from './runTimeline'
 import type { Cue } from './sounds'
+import type { Speech } from './voice'
+import {
+  UNNAMED_CLIP,
+  exerciseClip,
+  kindClips,
+  rangeClips,
+  repClips,
+  roundClips,
+  schemeClips,
+  type PhraseClip,
+} from './voiceClips'
 import { workoutSteps } from './workout'
 import { blockKind, workoutStage, type Stage, type StageItem } from './workoutStage'
 
 /** More names than this are noise: the kind of the block says enough. */
 const MAX_SPOKEN_NAMES = 3
 
+/** A set phrase, as text and as its clip. */
+const phrase = (text: string, clip: PhraseClip): Speech => ({ text, clips: [clip] })
+
+/** Pieces said in a row. The separator is only for the text: clips have pauses of their own. */
+function joined(parts: (Speech | null)[], separator: string): Speech | null {
+  const said = parts.filter((part) => part !== null && part.text !== '') as Speech[]
+  return said.length > 0
+    ? {
+        text: said.map((part) => part.text).join(separator),
+        clips: said.flatMap((part) => part.clips),
+      }
+    : null
+}
+
+const sentences = (...parts: (Speech | null)[]) => joined(parts, '. ')
+
 function stageAt(run: Run, now: number, t: TFunction, language: string): Stage {
   const steps = workoutSteps(run, language, (key, options) => String(t(key, { ...options })))
   return workoutStage({ run, steps, language, now })
 }
 
-function roundText(stage: Stage, t: TFunction): string | null {
+function roundText(stage: Stage, t: TFunction): Speech | null {
   const { round } = stage
   if (!round || round.total < 2) {
     return null
   }
 
   const kind = stage.block && isSetsBlock(stage.block) ? 'set' : 'round'
-  return round.number === round.total ? t(`voice.last.${kind}`) : t(`voice.${kind}`, round)
+  return {
+    text: round.number === round.total ? t(`voice.last.${kind}`) : t(`voice.${kind}`, round),
+    clips: roundClips(kind, round),
+  }
 }
 
 /** What is asked of the user, by the amount: a number, a range, "as many as you can". */
-function amountText({ target }: StageItem, t: TFunction): string | null {
+function amountText({ target }: StageItem, t: TFunction): Speech | null {
   const { metric, value } = target
   if (metric === 'reps') {
     if (value === null) {
-      return t('voice.asManyAsYouCan')
+      return phrase(t('voice.asManyAsYouCan'), 'say-as-many')
     }
     if (typeof value === 'number') {
-      return t('workout.repCount', { count: value })
+      return { text: t('workout.repCount', { count: value }), clips: repClips(value) }
     }
-    return value.max === null
-      ? t('voice.repsOrMore', { min: value.min })
-      : t('voice.repRange', { min: value.min, max: value.max })
+    return {
+      text:
+        value.max === null
+          ? t('voice.repsOrMore', { min: value.min })
+          : t('voice.repRange', { min: value.min, max: value.max }),
+      clips: rangeClips(value),
+    }
   }
 
   // The clock keeps a hold with a time; only one for as long as possible needs saying.
-  return metric === 'time' && value === null ? t('voice.asLongAsYouCan') : null
+  return metric === 'time' && value === null
+    ? phrase(t('voice.asLongAsYouCan'), 'say-as-long')
+    : null
 }
 
 /** Whether the weight of this round differs from the one before: a plate to change. */
@@ -56,22 +93,26 @@ function weightChanges({ exercise }: StageItem, round: number): boolean {
 }
 
 /** "Lunge, 10 reps per side". Reps of a list that changes are said once, as its scheme. */
-function itemText(item: StageItem, stage: Stage, t: TFunction, scheme: boolean): string {
+function itemText(item: StageItem, stage: Stage, t: TFunction, scheme: boolean): Speech | null {
   const { side, segment } = stage
-  const amount = [
-    scheme && item.varies ? null : amountText(item, t),
-    // The side being worked is said on its own, which makes "per side" redundant.
-    item.exercise.sides !== 'together' && side === null ? t('voice.perSide') : null,
-    segment && weightChanges(item, segment.round) ? t('voice.newWeight') : null,
-  ]
-    .filter(Boolean)
-    .join(', ')
-
-  return [item.name, amount].filter(Boolean).join(', ')
+  return joined(
+    [
+      { text: item.name, clips: [exerciseClip(item.exercise)] },
+      scheme && item.varies ? null : amountText(item, t),
+      // The side being worked is said on its own, which makes "per side" redundant.
+      item.exercise.sides !== 'together' && side === null
+        ? phrase(t('voice.perSide'), 'say-per-side')
+        : null,
+      segment && weightChanges(item, segment.round)
+        ? phrase(t('voice.newWeight'), 'say-new-weight')
+        : null,
+    ],
+    ', ',
+  )
 }
 
 /** The reps of a list whose rounds ask for different ones: "21, 15, 9 reps". */
-function schemeText(stage: Stage, t: TFunction): string | null {
+function schemeText(stage: Stage, t: TFunction): Speech | null {
   const { block, items } = stage
   const varying = items.find((item) => item.varies && item.target.metric === 'reps')
   if (block?.format.kind !== 'forTime' || !varying) {
@@ -79,7 +120,7 @@ function schemeText(stage: Stage, t: TFunction): string | null {
   }
 
   const reps = varying.exercise.targets.map((target) => amountTop(target.value))
-  return t('voice.scheme', { reps: reps.join(', ') })
+  return { text: t('voice.scheme', { reps: reps.join(', ') }), clips: schemeClips(reps) }
 }
 
 /**
@@ -87,15 +128,18 @@ function schemeText(stage: Stage, t: TFunction): string | null {
  * long to read out is called by its kind. `opening` is work that is new to the user: it adds the
  * exercise a long list opens with.
  */
-function whatText(stage: Stage, t: TFunction, opening = false): string {
+function whatText(stage: Stage, t: TFunction, opening = false): Speech | null {
   const { block, side } = stage
   const items = stage.items.filter((item) => item.name)
   const scheme = schemeText(stage, t)
   const name =
     items.length > 0 && items.length <= MAX_SPOKEN_NAMES
-      ? items.map((item) => itemText(item, stage, t, scheme !== null)).join('; ')
+      ? joined(
+          items.map((item) => itemText(item, stage, t, scheme !== null)),
+          '; ',
+        )
       : block
-        ? blockKind(block, t)
+        ? { text: blockKind(block, t) ?? '', clips: kindClips[blockPreset(block)] }
         : null
 
   const [first] = items
@@ -104,12 +148,26 @@ function whatText(stage: Stage, t: TFunction, opening = false): string {
       ? itemText(first, stage, t, scheme !== null)
       : null
 
-  return [name, lead, scheme, side ? t(`voice.sides.${side}`) : null, roundText(stage, t)]
-    .filter(Boolean)
-    .join(', ')
+  const sideText = side ? phrase(t(`voice.sides.${side}`), `say-${side}`) : null
+  return joined([name, lead, scheme, sideText, roundText(stage, t)], ', ')
 }
 
-const sentences = (...parts: string[]) => parts.filter(Boolean).join('. ')
+/**
+ * Work with what announces it. A clip cannot name an exercise of the user's own: it says "next
+ * exercise" in place of "next", and nothing of it where it is the first one or under way.
+ */
+function announced(intro: 'first' | 'next' | null, what: Speech, t: TFunction): Speech {
+  const unnamed = what.clips[0] === UNNAMED_CLIP
+  const rest = unnamed ? what.clips.slice(1) : what.clips
+  if (intro === null) {
+    return { text: what.text, clips: rest }
+  }
+
+  return {
+    text: t(`voice.${intro}`, { what: what.text }),
+    clips: intro === 'next' && unnamed ? what.clips : [`say-${intro}`, ...rest],
+  }
+}
 
 /** Whether a rest or a countdown began with this change; the end of a pause is not one. */
 function breakBegan(before: Run, after: Run, now: number): boolean {
@@ -167,7 +225,7 @@ function whereText(
   now: number,
   t: TFunction,
   language: string,
-): string | null {
+): Speech | null {
   const stage = stageAt(run, now, t, language)
   if (stage.state === 'done') {
     return null
@@ -176,7 +234,7 @@ function whereText(
   const resting = stage.clock?.kind === 'rest'
   if (resting && stage.items.length === 0) {
     // The rest at the end of the last round has nothing after it.
-    return t('workout.rest')
+    return phrase(t('workout.rest'), 'say-rest')
   }
 
   // A list under way is no longer at the exercise it opens with.
@@ -187,14 +245,16 @@ function whereText(
   }
 
   const intro = opening ?? (stage.state === 'next' ? 'next' : null)
-  const text = intro ? t(`voice.${intro}`, { what }) : what
+  const speech = announced(intro, what, t)
   if (resting) {
-    return sentences(t('workout.rest'), text)
+    return sentences(phrase(t('workout.rest'), 'say-rest'), speech)
   }
   if (runPhase(run, now) === 'ready') {
-    return sentences(text, t('workout.getReady'))
+    return sentences(speech, phrase(t('workout.getReady'), 'say-get-ready'))
   }
-  return waitsForStart(run, now) ? sentences(text, t('voice.pressStart')) : text
+  return waitsForStart(run, now)
+    ? sentences(speech, phrase(t('voice.pressStart'), 'say-press-start'))
+    : speech
 }
 
 /**
@@ -206,7 +266,7 @@ export function speechForChange(
   cue: Cue | null,
   t: TFunction,
   language: string,
-): string | null {
+): Speech | null {
   // Starting makes no beep, and nothing before it could say what the workout opens with.
   if (byUser && workoutBegan(before, after)) {
     return whereText(after, 'first', now, t, language)
@@ -228,28 +288,29 @@ export function speechForChange(
   }
 
   if (cue === 'finish') {
-    return t('voice.finish')
+    return phrase(t('voice.finish'), 'say-finish')
   }
   if (cue === 'switch') {
-    return t('voice.switch')
+    return phrase(t('voice.switch'), 'say-switch')
   }
   if (events.at(-1)?.type === 'cap') {
-    return t('workout.timeCap')
+    return phrase(t('workout.timeCap'), 'say-time-cap')
   }
 
   const stage = stageAt(after, now, t, language)
   if (stage.state === 'done') {
     return null
   }
-  const next = stage.items.length > 0 ? t('voice.next', { what: whatText(stage, t) }) : ''
+  const what = stage.items.length > 0 ? whatText(stage, t) : null
+  const next = what && announced('next', what, t)
 
   if (began) {
     return runPhase(after, now) === 'rest'
-      ? sentences(t('workout.rest'), next)
-      : sentences(next, t('workout.getReady'))
+      ? sentences(phrase(t('workout.rest'), 'say-rest'), next)
+      : sentences(next, phrase(t('workout.getReady'), 'say-get-ready'))
   }
   if (cue === 'turn') {
-    return sentences(next, t('voice.pressStart'))
+    return sentences(next, phrase(t('voice.pressStart'), 'say-press-start'))
   }
   if (cue === 'start') {
     // After a break it was said when the break began: now the beep is enough.
@@ -267,7 +328,7 @@ export function speechForChange(
     return (sameWork ? roundText(stage, t) : null) ?? whatText(stage, t)
   }
 
-  return next || null
+  return next
 }
 
 /** Long work is told where it is at half its time, and one minute before its end. */
@@ -290,9 +351,9 @@ export function speechForSecond(
   cue: Cue | null,
   now: number,
   t: TFunction,
-): string | null {
+): Speech | null {
   if (cue === 'soon') {
-    return t('voice.tenSeconds')
+    return phrase(t('voice.tenSeconds'), 'say-ten-seconds')
   }
 
   const total = longWorkSeconds(run, now)
@@ -305,7 +366,9 @@ export function speechForSecond(
     return null
   }
   if (total >= MIN_HALFWAY_SECONDS && left === Math.floor(total / 2)) {
-    return t('voice.halfway')
+    return phrase(t('voice.halfway'), 'say-halfway')
   }
-  return total >= MIN_LAST_MINUTE_SECONDS && left === 60 ? t('voice.oneMinute') : null
+  return total >= MIN_LAST_MINUTE_SECONDS && left === 60
+    ? phrase(t('voice.oneMinute'), 'say-one-minute')
+    : null
 }

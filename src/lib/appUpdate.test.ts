@@ -9,7 +9,7 @@ function stubBrowser() {
     serviceWorker: { getRegistrations: vi.fn().mockResolvedValue([{ unregister }]) },
   })
   vi.stubGlobal('caches', {
-    keys: vi.fn().mockResolvedValue(['precache']),
+    keys: vi.fn().mockResolvedValue(['precache', 'gimlagun-voice']),
     delete: deleteCache,
   })
   vi.stubGlobal('location', { reload })
@@ -29,6 +29,7 @@ describe('forceUpdate', () => {
 
     expect(unregister).toHaveBeenCalled()
     expect(deleteCache).toHaveBeenCalledWith('precache')
+    expect(deleteCache).not.toHaveBeenCalledWith('gimlagun-voice')
     expect(reload).toHaveBeenCalled()
   })
 
