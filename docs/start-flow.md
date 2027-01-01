@@ -115,8 +115,8 @@ opens the filtered library. A sport gets its page when it has a plan: add its te
 
 A page with a `hub` (`src/data/sportHubs/`, one file for each page, skiing and padel with tennis for now) says how to train for the whole sport instead of two short texts, and `SportHub.tsx` draws it: where you are in the year, which leads to a plan or a
 routine and is not saved; three to five qualities in order, each with its dose, exercises, routine and how sure we are; the ways of doing the sport; a week around the sport, without weekdays;
-questions; and what was studied, with its sources. An exercise opens in place. An empty list of variants or questions is not shown. A `picture` shows the character doing the sport, under the introduction; only skiing has one for now. `tools/sportPictures.ts` draws
-it, light and dark, in `public/pictures`. `when` is then the rule under the weeks. The tests check that every link fits the sport, that names in the texts are real, and that jump days keep two days between.
+questions; and what was studied, with its sources. An exercise opens in place. An empty list of variants or questions is not shown. A `picture` shows the character doing the sport, under the introduction; skiing and padel with tennis have one for now. `tools/sportPictures.ts` draws
+them, light and dark, in `public/pictures`, from one file for each in `tools/sportPictures/`. `when` is then the rule under the weeks. The tests check that every link fits the sport, that names in the texts are real, and that jump days keep two days between.
 
 ## Starting from the library
 

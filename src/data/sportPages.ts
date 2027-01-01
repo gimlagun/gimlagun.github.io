@@ -276,6 +276,7 @@ export const sportPageTexts: Record<SportPageId, SportPageText> = {
       es: 'En días sin partido, y nunca el día antes. En una semana con muchos partidos, basta un día de fuerza.',
       eu: 'Partidarik gabeko egunetan, eta inoiz ez partida baten aurrekoan. Partida asko dituzun astean, nahikoa da indar-egun bat.',
     },
+    picture: 'tennis',
     hub: padelAndTennisHub,
   },
 }

@@ -40,10 +40,13 @@ describe('SportPage', () => {
     expect(await within(list).findByText('Equipment')).toBeInTheDocument()
   })
 
-  it('has a picture for each theme, and both files exist', () => {
-    open('/sports/skiing')
+  it.each([
+    ['skiing', 'skiing'],
+    ['padel-and-tennis', 'tennis'],
+  ])('has a picture of %s for each theme, and both files exist', (sport, picture) => {
+    open(`/sports/${sport}`)
     const sources = screen.getAllByRole('presentation').map((image) => image.getAttribute('src'))
-    expect(sources).toEqual(['/pictures/skiing.svg', '/pictures/skiing-dark.svg'])
+    expect(sources).toEqual([`/pictures/${picture}.svg`, `/pictures/${picture}-dark.svg`])
     for (const source of sources) expect(existsSync(`public${source}`)).toBe(true)
   })
 
