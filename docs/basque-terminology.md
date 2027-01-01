@@ -12,7 +12,7 @@ Dictionaries were consulted on 2027-01-01. No Basque-speaking coach or terminolo
   it, this page says so.
 - **Well supported:** `luzaketa`, `berotzea`, `sokasaltoa`, `flexioa`, `baloi medizinala`, `orkatila`, `bikiak`, `ahalegina`, `tartea`.
 - **Our most debatable choices:** `squata`, `mankuerna`, `ohola`, `aurrerapausoa`. See [The debatable ones](#the-debatable-ones).
-- **Still open:** the squat, the lunge, the dip and the rotator cuff. See [Open questions](#open-questions).
+- **Still open:** the squat, the lunge, the dip and the rotator cuff. See [Findings by word](#findings-by-word) and [Open questions](#open-questions).
 
 ## How a word is chosen
 
@@ -43,7 +43,7 @@ mostly reconstructed by comparing the sources.
 | [Elgoibar][elgoibar], [Binke][binke]             | A town hall on its calisthenics park; a magazine on CrossFit         | What people really write           | One text each                                     |
 | [Vivifrail passport E][vivifrail], 2023          | Exercise program for older people                                    | Names of barbell exercises in use  | Five exercises                                    |
 | [Osakidetza, physiotherapists][osakidetza], 2016 | Handbook of the public health service, with a short glossary         | How movements are told to patients | Few gym words                                     |
-| [Basque Wikipedia][wiki]                         | Encyclopedia anyone can edit                                         | Alternatives                       | Some titles seem coined for it                    |
+| [Basque Wikipedia][wiki]                         | Encyclopedia anyone can edit                                         | Alternatives                       | Not a dictionary                                  |
 
 Euskalterm shows a number beside each term, such as (4), the highest seen here.
 
@@ -61,8 +61,7 @@ Euskalterm shows a number beside each term, such as (4), the highest seen here.
 | `kokorikatze`, `kukubilkatze` | Elhuyar's first two equivalents; `kokorikatze` is the title in [Wikipedia][wiki-squat], where `squat` and `sentadilla` lead to it | Long in compounds, and suggests staying down in a crouch: `kokoriko` is "crouching" in all three dictionaries |
 | `eserialdi`                   | [Binke][binke]                                                                                                                    | Found only there                                                                                              |
 
-`sentadilla` is the strongest rival: it is what the four institutions we found write, and only the glossary has `squata`. Search engines may favor it too, but
-nobody has measured that.
+Nobody has measured which word people search for.
 
 ### Dumbbell: `mankuerna`
 
@@ -74,8 +73,7 @@ nobody has measured that.
 | `haltera`   | Euskalterm (`halterak`, 4), the sports equipment dictionary, [Osakidetza][osakidetza] and Elhuyar, all for _mancuerna_ | Euskaltzaindia defines it as the bar with discs at both ends used in weightlifting, so, a barbell |
 | `pisua`     | Elhuyar, for the English _dumbbell_                                                                                    | Also "weight" in general, which the app needs for loads                                           |
 
-The app must tell dumbbell and barbell exercises apart, and `haltera` blurs exactly that. This is a good reason to stay, although
-four sources prefer the other word. [Wikipedia][wiki-dumbbell] accepts `haltera`, `eskuko pisua` and `mankuerna`, in that order.
+The app must tell dumbbell and barbell exercises apart, and `haltera` blurs exactly that. [Wikipedia][wiki-dumbbell] gives `haltera`, `eskuko pisua` and `mankuerna` as names of the same thing, in that order.
 
 ### Plank: `ohola`
 
@@ -96,8 +94,7 @@ four sources prefer the other word. [Wikipedia][wiki-dumbbell] accepts `haltera`
 | `zangokada`         | Euskalterm (4) and the physical education dictionary of 2012, for _zancada_                  | There it is only the stride of a runner, in length and frequency, and the coach training manual uses it the same way; not in Euskaltzaindia |
 | `urratsa`, `pausoa` | Elhuyar, for _zancada_; [Vivifrail][vivifrail] calls the barbell lunge `urratsak barrarekin` | Any step at all                                                                                                                             |
 
-`zangokada` deserves a question to a Basque-speaking coach: it would serve every direction, but the official sources have it only
-for running. Never use
+The official sources have `zangokada` only for running. Never use
 `luzaketa` for a lunge, as some of our texts once did: it is a stretch.
 
 ### Deadlift: `pisu hila`
@@ -134,7 +131,7 @@ for running. Never use
 - **Against `beso-tolestura`:** it cannot name the leg and wrist curls, and in Elhuyar `tolestura` is a fold or a pleat. We still use
   `aldaka-tolestura` for the hip hinge.
 - **Against `fondoa`:** it comes from Spanish, where _fondos_ may also be push-ups.
-- [Elgoibar][elgoibar] writes `fondoak`, and no source we could read supports `dip-a`. It is the choice with the least evidence.
+- [Elgoibar][elgoibar] writes `fondoak`, and no source we could read supports `dip-a`.
 
 ## The well-supported ones
 
@@ -202,19 +199,69 @@ for running. Never use
 | `heldura` (grip)                      | `heltzea`                           | The old word means help or progress                              |
 | `Errotadore-kaxa` (rotator cuff)      | `Errotatzaileen zorroa`             | The old name was a box                                           |
 
+## Findings by word
+
+What each source writes, read on 2027-01-01. This is a record, not a choice: nothing here is decided.
+
+| Word         | In the source                                                | Source                                                                                                                                                                                                                  |
+| ------------ | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Squat        | `squata`                                                     | [Nudo Cero][nudo]                                                                                                                                                                                                       |
+|              | `sentadilla`, `sentadilak`                                   | [Elhuyar](https://hiztegiak.elhuyar.eus/es_eu/sentadilla), [Bizkaia][bizkaia], [Elgoibar][elgoibar], [Vivifrail][vivifrail], [Mondragon][mond]                                                                          |
+|              | `kokorikatze`                                                | [Elhuyar](https://hiztegiak.elhuyar.eus/es_eu/sentadilla); [Wikipedia, its article][wiki-squat]; [Wikipedia, strength training][wiki], as `kokorikatzeak (squatak)`                                                     |
+|              | `sentadilla`, _front squat_                                  | [Wikipedia, weightlifting][wiki-lifting]                                                                                                                                                                                |
+|              | `eserialdiak`                                                | [Binke][binke]                                                                                                                                                                                                          |
+|              | `kokoriko`, only for crouching                               | [Physical education dictionary][pe], [Osakidetza][osakidetza]                                                                                                                                                           |
+| Lunge        | `aurrerapausoa`; `atzerako urratsa` to the back              | [Nudo Cero][nudo]                                                                                                                                                                                                       |
+|              | `urratsak barrarekin`                                        | [Vivifrail][vivifrail]                                                                                                                                                                                                  |
+|              | `zangokada`, only for a running stride                       | [Physical education dictionary][pe], [coach training manual][coach]                                                                                                                                                     |
+| Dip          | `fondoak`                                                    | [Elgoibar][elgoibar]                                                                                                                                                                                                    |
+| Curl         | `bizeps barrarekin`                                          | [Vivifrail][vivifrail]                                                                                                                                                                                                  |
+|              | `kurl alternoa`                                              | [Wikipedia, Ronnie Coleman][wiki-coleman]                                                                                                                                                                               |
+| Deadlift     | `pisu hila`                                                  | [Vivifrail][vivifrail], [Binke][binke], [Wikipedia, strength training][wiki]                                                                                                                                            |
+|              | `lurretiko jasoaldi`                                         | [Wikipedia, its article][wiki-deadlift]                                                                                                                                                                                 |
+| Pull-up      | `dominadak`                                                  | [Elgoibar][elgoibar], [Wikipedia, strength training][wiki]                                                                                                                                                              |
+|              | `besozko altxaldi`                                           | [Wikipedia, its article][wiki-pullup]                                                                                                                                                                                   |
+| Row          | `arrauna barrarekin`                                         | [Vivifrail][vivifrail]                                                                                                                                                                                                  |
+| Snatch       | `erauzketa`                                                  | [Binke][binke]                                                                                                                                                                                                          |
+|              | `abiada`                                                     | [Wikipedia, weightlifting][wiki-lifting]                                                                                                                                                                                |
+| Clean        | `kargatzea`                                                  | [Binke][binke]                                                                                                                                                                                                          |
+| Dumbbell     | `mankuerna`                                                  | [Nudo Cero][nudo]; [coach training manual][coach], once; [Wikipedia, strength training][wiki]                                                                                                                           |
+|              | `haltera`                                                    | [Sports equipment dictionary][equipment], [Osakidetza][osakidetza], [Elhuyar](https://hiztegiak.elhuyar.eus/es_eu/mancuerna), [Euskalterm][euskalterm]; [Wikipedia][wiki-dumbbell], with `eskuko pisua` and `mankuerna` |
+| Raise        | `muskulu jasotzaile`, the muscle that raises                 | [Traumatology dictionary][trauma]                                                                                                                                                                                       |
+|              | `sorbalda-jasotzeak`                                         | [Vivifrail][vivifrail]                                                                                                                                                                                                  |
+|              | `jaso`, `igo` for _elevar_; `altxatu`, `jaso` for _levantar_ | [Osakidetza][osakidetza]                                                                                                                                                                                                |
+|              | `sorbaldak altxatzen ditu`, of the trapezius                 | [Coach training manual][coach]                                                                                                                                                                                          |
+| Extension    | `estentsio`                                                  | [Physical education dictionary][pe], [coach training manual][coach]                                                                                                                                                     |
+|              | `hedapen`                                                    | [Traumatology dictionary][trauma]                                                                                                                                                                                       |
+| Grip         | `heltze`, `oratze`                                           | [Elhuyar](https://hiztegiak.elhuyar.eus/es_eu/agarre)                                                                                                                                                                   |
+|              | `oratu`, `heldu` for _agarrar_                               | [Osakidetza][osakidetza]                                                                                                                                                                                                |
+| Pulley       | `txirrika`, `polea`                                          | [Osakidetza][osakidetza], [Euskalterm][euskalterm]                                                                                                                                                                      |
+| Rotator cuff | `errotatzaileen zorroa`                                      | [San Juan de Dios hospital][sjd], [IMQ][imq], [Hi Mugi][himugi]                                                                                                                                                         |
+|              | `errotadoreen zorroa`                                        | [Azula][azula]                                                                                                                                                                                                          |
+|              | `birakarien zorroa`                                          | [Bizkaia talk on the shoulder][shoulder], slide 25                                                                                                                                                                      |
+|              | `biratzaileen mahukatxoa`                                    | [Coach training manual][coach]                                                                                                                                                                                          |
+|              | `errotatzaileen mahuka`, `errotatzaileen mahukatxoa`         | [Wikipedia, subacromial bursitis][wiki-bursitis]                                                                                                                                                                        |
+|              | `mahuka birakaria`                                           | [Miren Altuna][altuna]                                                                                                                                                                                                  |
+|              | No entry                                                     | [Traumatology dictionary][trauma], [Elhuyar][elhuyar], [Euskalterm][euskalterm]                                                                                                                                         |
+
+Notes on the sources:
+
+- The shoulder talk lists `biribil handia` (teres major) under the cuff, a muscle that is not part of it.
+- The pages in Basque of four gyms name no exercise: [Sparta Zarautz](https://spartasportcenter.com/zarautz/eu/cross-training/),
+  [CDO](https://cdo-fitness.com/eu/servicio/cross-training/), [KS CrossFit](https://kscrossfit.eus/eu/) and
+  [Komunity Errenteria](https://www.komunityfitness.com/eu/komunity-errenteria-box).
+
+Not read:
+
+- [Gipuzkoa Council, strength exercises for teenagers][gipuzkoa]: the site was down. A search engine quotes `Bizeps Curl-a`, `Tricep dips`
+  and `sentadilak` from the council's material, not checked.
+- Theses of the university, in its repository ADDI: it asks for a human check.
+- [A manual of the Basque School of Sport][manual]: it did not open.
+
 ## Open questions
 
-- **Rotator cuff.** We use `errotatzaileen zorroa`, as a [hospital][sjd], a [health insurer][imq] and a [physiotherapy clinic][himugi] do;
-  [another one][azula] writes `errotadoreen zorroa`, and a [Bizkaia talk on the shoulder][shoulder] `birakarien zorroa`: most agree on
-  `zorroa`, and only the first word changes. But the coach training manual has `biratzaileen mahukatxoa`, and Wikipedia
-  `errotatzaileen mahuka`. The traumatology dictionary has no entry. Ask a Basque-speaking health professional.
-- **Squat, lunge and dip.** Ask Basque-speaking coaches what they say in class: `squata`, `sentadilla` or `kokorikatzea`; `aurrerapausoa`
-  or `zangokada`; `dip-a` or `fondoa`. The squat matters most: it is in 19 names, and the sources split three ways.
-- **To read:** the strength exercises for teenagers of the [Gipuzkoa Council][gipuzkoa]. Its site was down on 2027-01-01. A search engine
-  quotes `Bizeps Curl-a`, `Tricep dips` and `sentadilak` from it, not checked.
-- **Not reachable by a program:** the theses of the university (ADDI) ask for a human check, and a [manual of the Basque School of
-  Sport][manual] did not open. Worth reading by hand.
-- **Gyms do not help:** the pages in Basque that we read, of four gyms, name no exercise.
+- **For Basque-speaking coaches:** what they say in class for the squat, the lunge and the dip.
+- **For a Basque-speaking health professional:** the name of the rotator cuff. The app has `errotatzaileen zorroa`.
 
 **Changing a name** means a new voice clip as well (`docs/workout-model.md`, the voice section), and the Basque address of a page
 never changes once live.
@@ -264,3 +311,9 @@ never changes once live.
 [osakidetza]: https://www.osakidetza.euskadi.eus/contenidos/informacion/osk_ii_euskara_plana/eu_def/adjuntos/Fisioterapeutak-euskaraz.pdf
 [shoulder]: https://www.bizkaia.eus/Home2/archivos/DPTO4/Temas/CHARLA%20CINTURA%20ESCAPULAR%20eusk.pdf?idioma=EU
 [manual]: https://www.euskadi.eus/contenidos/informacion/kirol_eskola_prestakuntza_jard/eu_def/adjuntos/manual-EUSK-ULTIMA.pdf
+[wiki-lifting]: https://eu.wikipedia.org/wiki/Halterofilia
+[wiki-coleman]: https://eu.wikipedia.org/wiki/Ronnie_Coleman
+[wiki-deadlift]: https://eu.wikipedia.org/wiki/Lurretiko_jasoaldi
+[wiki-pullup]: https://eu.wikipedia.org/wiki/Besozko_altxaldi
+[wiki-bursitis]: https://eu.wikipedia.org/wiki/Burtsitis_subakromial
+[altuna]: https://www.fisioterapia.eus/sorbalda-fisioterapia-donostia/
