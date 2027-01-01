@@ -2200,7 +2200,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Skull crusher',
       es: 'Extensión de tríceps tumbado',
-      eu: 'Trizeps estentsioa etzanda',
+      eu: 'Press frantsesa',
     },
     description: {
       en: 'Lying on a bench, bend only the elbows to lower a bar toward the forehead, then straighten the arms.',
