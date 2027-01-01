@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
@@ -37,6 +38,13 @@ describe('SportPage', () => {
 
     fireEvent.click(within(list).getByText('Goblet squat'))
     expect(await within(list).findByText('Equipment')).toBeInTheDocument()
+  })
+
+  it('has a picture for each theme, and both files exist', () => {
+    open('/sports/skiing')
+    const sources = screen.getAllByRole('presentation').map((image) => image.getAttribute('src'))
+    expect(sources).toEqual(['/pictures/skiing.svg', '/pictures/skiing-dark.svg'])
+    for (const source of sources) expect(existsSync(`public${source}`)).toBe(true)
   })
 
   it('keeps the short texts of a sport without a hub', () => {

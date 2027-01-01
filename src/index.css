@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 
 /* Room for bars that stay on screen: false on landscape phones and with very large text. */
+@custom-variant dark (&:where(.dark, .dark *));
 @custom-variant tall (@media (height >= 30rem));
 
 /* Wider than tall: the workout puts the figure beside the numbers instead of above them. */

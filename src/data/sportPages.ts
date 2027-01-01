@@ -16,6 +16,8 @@ export type SportPageText = {
   intro: LocalizedText
   /** With a hub, the rule under its weeks. */
   when: LocalizedText
+  /** Name of its picture in `public/pictures`, which has a dark one too (`tools/sportPictures.ts`). */
+  picture?: string
 } & (
   | { why: LocalizedText; train: LocalizedText; hub?: undefined }
   /** Everything about how to train for the sport, in place of the two short texts. */
@@ -228,6 +230,7 @@ export const sportPageTexts: Record<SportPageId, SportPageText> = {
       es: 'Empieza entre seis y ocho semanas antes de la nieve. Deja un día libre entre la fuerza y el esquí, antes y después.',
       eu: 'Hasi elurra baino sei edo zortzi aste lehenago. Utzi egun libre bat indarraren eta eskiaren artean, aurretik eta ondoren.',
     },
+    picture: 'skiing',
     hub: skiingHub,
   },
   surfing: {

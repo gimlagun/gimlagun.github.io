@@ -10,6 +10,31 @@ import { primaryButton, textLink } from '@/lib/styles'
 
 const points = ['why', 'train', 'when'] as const
 
+/** Only decoration, so it has no text of its own. The one that is not shown is not downloaded either. */
+function SportPicture({ name }: { name: string }) {
+  const look = 'mt-4 h-auto w-full rounded-2xl'
+  return (
+    <>
+      <img
+        src={`/pictures/${name}.svg`}
+        alt=""
+        width={1250}
+        height={530}
+        loading="lazy"
+        className={`${look} dark:hidden`}
+      />
+      <img
+        src={`/pictures/${name}-dark.svg`}
+        alt=""
+        width={1250}
+        height={530}
+        loading="lazy"
+        className={`${look} hidden dark:block`}
+      />
+    </>
+  )
+}
+
 /** A sport: how to train for it, and the plans and routines for it. */
 export function SportPage() {
   const { t, i18n } = useTranslation()
@@ -38,6 +63,7 @@ export function SportPage() {
           {localizedText(page.title, language)}
         </h1>
         <p className="mt-2 text-reading">{localizedText(page.intro, language)}</p>
+        {page.picture ? <SportPicture name={page.picture} /> : null}
       </header>
 
       {page.hub ? (
