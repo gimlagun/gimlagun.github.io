@@ -12,7 +12,7 @@ Dictionaries were consulted on 2027-01-01. No Basque-speaking coach or terminolo
   it, this page says so.
 - **Well supported:** `luzaketa`, `berotzea`, `sokasaltoa`, `flexioa`, `baloi medizinala`, `orkatila`, `bikiak`, `ahalegina`, `tartea`.
 - **Our most debatable choices:** `squata`, `mankuerna`, `ohola`, `aurrerapausoa`. See [The debatable ones](#the-debatable-ones).
-- **Still open:** the name of the rotator cuff, and `zangokada` for lunges. See [Open questions](#open-questions).
+- **Still open:** the squat, the lunge, the dip and the rotator cuff. See [Open questions](#open-questions).
 
 ## How a word is chosen
 
@@ -40,6 +40,8 @@ mostly reconstructed by comparing the sources.
 | [Traumatology dictionary][trauma], 2017         | Official terms of the Basque Government                              | Muscles and joints                | No rotator cuff                                   |
 | [Coach training manual][coach]                  | Common block of the Basque School of Sport, level I                  | What coaches are taught           | Running text, not a list of terms                 |
 | [Mondragon Unibertsitatea, fitball sheet][mond] | Exercise sheet of the university sports service                      | What people really write          | One sheet, a handful of names                     |
+| [Elgoibar][elgoibar], [Binke][binke]            | A town hall on its calisthenics park; a magazine on CrossFit         | What people really write          | One text each                                     |
+| [Basque Wikipedia][wiki]                        | Encyclopedia anyone can edit                                         | Alternatives                      | Some titles seem coined for it                    |
 
 Euskalterm shows a number beside each term, such as (4), the highest seen here.
 
@@ -51,12 +53,13 @@ Euskalterm shows a number beside each term, such as (4), the highest seen here.
 - **Against:** Euskaltzaindia has no `squat`, and Elhuyar's Basque entry for it means a squatter of houses. The physical education
   dictionary has no word for the exercise, only `kokoriko` (4), crouching.
 
-| Alternative                   | Support                                                                              | Problem                                                  |
-| ----------------------------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------- |
-| `sentadilla`                  | Elhuyar (marked southern); [Bizkaia][bizkaia]; Mondragon, spelled `sentadilak`       | A Spanish loan, unfamiliar in the north                  |
-| `kokorikatze`, `kukubilkatze` | Elhuyar's first two equivalents; `kokoriko` is "crouching" in all three dictionaries | Long in compounds, and suggests staying down in a crouch |
+| Alternative                   | Support                                                                                                                           | Problem                                                                                                       |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `sentadilla`                  | Elhuyar (marked southern); [Bizkaia][bizkaia]; [Elgoibar][elgoibar]; Mondragon, spelled `sentadilak`                              | A Spanish loan, unfamiliar in the north                                                                       |
+| `kokorikatze`, `kukubilkatze` | Elhuyar's first two equivalents; `kokorikatze` is the title in [Wikipedia][wiki-squat], where `squat` and `sentadilla` lead to it | Long in compounds, and suggests staying down in a crouch: `kokoriko` is "crouching" in all three dictionaries |
+| `eserialdi`                   | [Binke][binke]                                                                                                                    | Found only there                                                                                              |
 
-`sentadilla` is the strongest rival: it is what the two institutions we found write. Search engines may favor it too, but
+`sentadilla` is the strongest rival: it is what the three institutions we found write. Search engines may favor it too, but
 nobody has measured that.
 
 ### Dumbbell: `mankuerna`
@@ -70,7 +73,7 @@ nobody has measured that.
 | `pisua`     | Elhuyar, for the English _dumbbell_                                                          | Also "weight" in general, which the app needs for loads                                           |
 
 The app must tell dumbbell and barbell exercises apart, and `haltera` blurs exactly that. This is a good reason to stay, although
-three sources prefer the other word.
+three sources prefer the other word. [Wikipedia][wiki-dumbbell] accepts `haltera`, `eskuko pisua` and `mankuerna`, in that order.
 
 ### Plank: `ohola`
 
@@ -99,13 +102,16 @@ for running. Never use
 
 - **Why:** it is the glossary's word (in `pisu hil errumaniarra`), a literal translation of _peso muerto_ that bilingual gym users recognize.
 - **Beware:** Euskalterm has `pisu hil` (4) under sport, but there it is a ship's deadweight tonnage. It does not support our use.
-- **Alternative:** `deadlift-a`.
+- **Use:** [Binke][binke] and the strength training article of [Wikipedia][wiki] write it.
+- **Alternatives:** `lurretiko jasoaldi`, the title of Wikipedia's own article, where `pisu hil` leads to it; `deadlift-a`.
 
 ### Pull-up: `dominada`
 
 - **Why:** it is the glossary's word. It replaced `tiraketa` (a pull), which is still needed for the pulldown, `lat tiraketa`.
 - **Against:** Elhuyar has no entry, and in Euskalterm we only found _clase dominada_, from sociology.
-- **Alternatives:** `tiraketa` with an explanation, or `pull-up-a`.
+- **Use:** [Elgoibar][elgoibar] and the strength training article of [Wikipedia][wiki] write it.
+- **Alternatives:** `besozko altxaldi`, the title of Wikipedia's own article, where `dominada` leads to it; `tiraketa` with an
+  explanation; `pull-up-a`.
 
 ### Extension: `estentsioa`
 
@@ -125,7 +131,7 @@ for running. Never use
 - **Against `beso-tolestura`:** it cannot name the leg and wrist curls, and in Elhuyar `tolestura` is a fold or a pleat. We still use
   `aldaka-tolestura` for the hip hinge.
 - **Against `fondoa`:** it comes from Spanish, where _fondos_ may also be push-ups.
-- No source we found supports `dip-a` either. It is the choice with the least evidence.
+- [Elgoibar][elgoibar] writes `fondoak`, and no source we could read supports `dip-a`. It is the choice with the least evidence.
 
 ## The well-supported ones
 
@@ -165,7 +171,8 @@ for running. Never use
   against Euskaltzaindia's spelling rules.
 - **Kettlebell** takes its endings without a hyphen: `kettlebellarekin`. The address `kettlebell-aren-oinarriak` is live and keeps it.
 - **Snatch** is the exception: `arrankada`, from Spanish _arrancada_, beside an English `clean`. Elhuyar and Euskalterm have
-  _arrancada_ only as a rush, a start or a boat's momentum, so nothing we found supports it for the lift.
+  _arrancada_ only as a rush, a start or a boat's momentum, so nothing we found supports it for the lift. [Binke][binke] glosses the snatch as
+  `erauzketa` and the clean as `kargatzea`.
 
 ## Words we replaced
 
@@ -197,7 +204,11 @@ for running. Never use
 - **Rotator cuff.** We use `errotatzaileen zorroa`, as a [hospital][sjd], a [health insurer][imq] and a [physiotherapy clinic][himugi] do;
   [another one][azula] writes `errotadoreen zorroa`. But the coach training manual has `biratzaileen mahukatxoa`, and Wikipedia
   `errotatzaileen mahuka`. The traumatology dictionary has no entry. Ask a Basque-speaking health professional.
-- **Lunge.** Ask a Basque-speaking coach about `zangokada`.
+- **Squat, lunge and dip.** Ask Basque-speaking coaches what they say in class: `squata`, `sentadilla` or `kokorikatzea`; `aurrerapausoa`
+  or `zangokada`; `dip-a` or `fondoa`. The squat matters most: it is in 19 names, and the sources split three ways.
+- **To read:** the strength exercises for teenagers of the [Gipuzkoa Council][gipuzkoa]. Its site was down on 2027-01-01. A search engine
+  quotes `Bizeps Curl-a`, `Tricep dips` and `sentadilak` from it, not checked.
+- **Gyms do not help:** the pages in Basque that we read, of four gyms, name no exercise.
 
 **Changing a name** means a new voice clip as well (`docs/workout-model.md`, the voice section), and the Basque address of a page
 never changes once live.
@@ -237,3 +248,9 @@ never changes once live.
 [imq]: https://www.imq.es/corporativo/eu_ES/bezeroa/imq-korporatiboa/prentsa-aretoa/Albisteak/euskadiko-bost-herritarretik-batek-sorbaldako-nahasmendu-muskuloeskeletiko-bat-izango-du-bizitzan-zehar
 [himugi]: https://himugifisioterapia.com/eu/sorbaldako-mina/
 [azula]: https://azula.eus/eu/lesio-muskulo-eskeletikoak/errotadoreen-zorroko-lesioak/
+[elgoibar]: https://elgoibar.eus/altzolak-kirol-espazio-berri-bat-izango-du/
+[binke]: https://binke.eus/crossfit-a-moda-bat-baino-gehiago/
+[wiki]: https://eu.wikipedia.org/wiki/Indar-entrenamendu
+[wiki-squat]: https://eu.wikipedia.org/wiki/Kokorikatze
+[wiki-dumbbell]: https://eu.wikipedia.org/wiki/Haltera_(argipena)
+[gipuzkoa]: https://www.gipuzkoa.eus/documents/4004868/19215966/06+indarra.pdf
