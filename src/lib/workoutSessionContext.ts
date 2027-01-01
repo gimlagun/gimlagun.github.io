@@ -25,13 +25,13 @@ export function loadPastPerformance(): PerformanceSource[] {
   ]
 }
 
-/** Asks before ending a workout with work missing. True when it can be finished. */
-export function confirmFinish(
+/** What to ask before ending a workout with work missing. Null when it can be finished. */
+export function finishQuestion(
   t: TFunction,
   doneSets: number,
   totalSets: number,
   missingAmraps: number,
-): boolean {
+): string | null {
   const missing = totalSets - doneSets
   const parts: string[] = []
 
@@ -44,7 +44,7 @@ export function confirmFinish(
     parts.push(t('workout.finishAnyway'))
   }
 
-  return parts.length === 0 || window.confirm(parts.join(' '))
+  return parts.length === 0 ? null : parts.join(' ')
 }
 
 /** A rest or a countdown into work is running. */

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 import { useActiveWorkout } from '@/hooks/useActiveWorkout'
+import { useConfirm } from '@/hooks/useConfirm'
 import { useRoutines } from '@/hooks/useRoutines'
 import { WorkoutConflict } from '@/components/workout/WorkoutConflict'
 import { WorkoutRun } from '@/components/workout/WorkoutRun'
@@ -19,7 +20,7 @@ import { countEvent } from '@/lib/usage'
 import { appendSession, loadSessions, saveSessions } from '@/lib/routines'
 import { primaryButton } from '@/lib/styles'
 import {
-  confirmFinish,
+  finishQuestion,
   loadPastPerformance,
   type FinishedWorkout,
 } from '@/lib/workoutSessionContext'
@@ -33,6 +34,7 @@ export function WorkoutPage() {
 /** Holds the workout back while another routine's workout is still running. */
 function WorkoutGate() {
   const { t, i18n } = useTranslation()
+  const { ask, confirmDialog } = useConfirm()
   const { routineId } = useParams()
   const { getRoutine } = useRoutines()
   const [conflict, setConflict] = useState(() =>
@@ -59,10 +61,21 @@ function WorkoutGate() {
   })
 
   function finishRunning() {
-    if (!confirmFinish(t, doneSets, setsAsked, missingAmraps)) {
-      return
+    const question = finishQuestion(t, doneSets, setsAsked, missingAmraps)
+    if (question) {
+      ask({
+        message: question,
+        confirm: t('workout.finish'),
+        keep: t('workout.keepTraining'),
+        safe: true,
+        onConfirm: saveRunning,
+      })
+    } else {
+      saveRunning()
     }
+  }
 
+  function saveRunning() {
     if (!appendSession(record)) {
       setError(t('workout.saveError'))
       return
@@ -74,20 +87,28 @@ function WorkoutGate() {
   }
 
   return (
-    <WorkoutConflict
-      runningId={running.id}
-      runningName={running.name}
-      doneSets={doneSets}
-      nextName={next.name}
-      error={error}
-      onFinish={record.items.length > 0 ? finishRunning : undefined}
-      onDiscard={() => {
-        if (window.confirm(t('workout.discardConfirm'))) {
-          clearActiveWorkout()
-          setConflict(null)
-        }
-      }}
-    />
+    <>
+      <WorkoutConflict
+        runningId={running.id}
+        runningName={running.name}
+        doneSets={doneSets}
+        nextName={next.name}
+        error={error}
+        onFinish={record.items.length > 0 ? finishRunning : undefined}
+        onDiscard={() => {
+          ask({
+            message: t('workout.discardConfirm'),
+            confirm: t('workout.discardAction'),
+            keep: t('common.keepIt'),
+            onConfirm: () => {
+              clearActiveWorkout()
+              setConflict(null)
+            },
+          })
+        }}
+      />
+      {confirmDialog}
+    </>
   )
 }
 

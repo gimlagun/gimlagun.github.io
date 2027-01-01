@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { usePlans } from '@/hooks/usePlans'
@@ -20,13 +20,14 @@ import { SuggestedRoutines } from '@/components/home/SuggestedRoutines'
 import { VisitReasonQuestion } from '@/components/home/VisitReasonQuestion'
 import { RoutineCard } from '@/components/RoutineCard'
 import { SessionSets } from '@/components/SessionSets'
+import { UndoNotice } from '@/components/UndoNotice'
 
 /** From this many routines on, the list gets a search box. */
 const SEARCH_THRESHOLD = 10
 
 export function RoutinesPage() {
   const { t } = useTranslation()
-  const { routines, deleteRoutine } = useRoutines()
+  const { routines, deleteRoutine, deleted, undoDelete } = useRoutines()
   const { plans, currentPlan } = usePlans()
   const activeWorkout = useActiveWorkout()
   const [query, setQuery] = useState('')
@@ -38,28 +39,34 @@ export function RoutinesPage() {
       ),
     [routines, showSearch, query],
   )
-  const listRef = useRef<HTMLUListElement>(null)
+  const [restored, setRestored] = useState<string | null>(null)
   const sessions = useSessions().slice(0, 5)
 
-  function handleDelete(routineId: string, routineName: string) {
-    const planCount = plansUsingRoutine(plans, routineId).length
-    const message =
-      planCount > 0
-        ? t('routines.deleteConfirmPlans', { name: routineName, count: planCount })
-        : t('routines.deleteConfirm', { name: routineName })
-
-    if (window.confirm(message)) {
-      // The deleted card had focus: hand it to a neighbour instead of losing it.
-      const index = visibleRoutines.findIndex((routine) => routine.id === routineId)
-      const cards = listRef.current?.children
-      const next = cards?.[index + 1] ?? cards?.[index - 1] ?? document.querySelector('h1')
-      if (next instanceof HTMLElement) {
-        next.tabIndex = -1
-        next.focus({ preventScroll: true })
+  const undoNotice = deleted ? (
+    <UndoNotice
+      key={deleted.routine.id}
+      message={
+        deleted.keptForPlans
+          ? t('routines.deletedKept', {
+              name: deleted.routine.name,
+              count: plansUsingRoutine(plans, deleted.routine.id).length,
+            })
+          : t('routines.deleted', { name: deleted.routine.name })
       }
-      deleteRoutine(routineId, { keepForPlans: planCount > 0 })
+      onUndo={() => {
+        undoDelete()
+        setRestored(deleted.routine.id)
+      }}
+    />
+  ) : null
+
+  // The Undo button is gone: the routine that came back takes the focus.
+  useEffect(() => {
+    if (restored) {
+      document.getElementById(`routine-${restored}`)?.focus()
+      setRestored(null)
     }
-  }
+  }, [restored])
 
   // The training bar leads back to a workout in progress, so nothing else is suggested then.
   const inProgress = activeWorkout !== null && activeWorkout.startedAt !== null
@@ -113,6 +120,7 @@ export function RoutinesPage() {
         <StarterPicker />
         {sessions.length === 0 ? <VisitReasonQuestion /> : null}
         {recent}
+        {undoNotice}
       </div>
     )
   }
@@ -163,12 +171,16 @@ export function RoutinesPage() {
                   ? t('library.results', { count: visibleRoutines.length })
                   : ''}
             </p>
-            <ul ref={listRef} className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
               {visibleRoutines.map((routine) => (
                 <li key={routine.id}>
                   <RoutineCard
                     routine={routine}
-                    onDelete={() => handleDelete(routine.id, routine.name)}
+                    onDelete={() =>
+                      deleteRoutine(routine.id, {
+                        keepForPlans: plansUsingRoutine(plans, routine.id).length > 0,
+                      })
+                    }
                   />
                 </li>
               ))}
@@ -178,6 +190,7 @@ export function RoutinesPage() {
       </section>
 
       {recent}
+      {undoNotice}
     </div>
   )
 }

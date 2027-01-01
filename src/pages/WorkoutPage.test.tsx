@@ -1,8 +1,8 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { StrictMode } from 'react'
 import { MemoryRouter } from 'react-router-dom'
-import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
-import { closeRoutine, openRoutine, pressFinish, tickSet } from '@/test/routineMap'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { askToFinish, closeRoutine, openRoutine, pressFinish, tickSet } from '@/test/routineMap'
 import App from '@/App'
 import { setReadySeconds } from '@/lib/readySeconds'
 import { currentSegment, runPhase } from '@/lib/runTimeline'
@@ -34,6 +34,7 @@ import {
   type ExerciseRef,
   type Routine,
 } from '@/lib/routines'
+import { answerQuestion, askedQuestion, confirmIfAsked } from '@/test/question'
 
 await import('@/pages/WorkoutPage')
 
@@ -172,18 +173,14 @@ function idle(): boolean {
   )
 }
 
-let confirm: MockInstance<typeof window.confirm>
-
 beforeEach(() => {
   vi.useFakeTimers()
-  confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
   // The countdown into work only gets in the way of the clock these tests watch.
   setReadySeconds(0)
   save([first, second, timed, holds])
 })
 
 afterEach(() => {
-  confirm.mockRestore()
   vi.useRealTimers()
 })
 
@@ -269,6 +266,7 @@ describe('a workout already in progress', () => {
   it('can be finished or discarded before starting the other routine', async () => {
     const page = await runAlphaThenOpen('/workout/b')
     click('Finish Alpha')
+    confirmIfAsked()
     expect(loadSessions()).toHaveLength(1)
     expect(screen.getByRole('heading', { level: 1, name: 'Beta' })).toBeInTheDocument()
     click('Start workout')
@@ -277,6 +275,7 @@ describe('a workout already in progress', () => {
     await open('/workout/a')
     expect(screen.queryByRole('button', { name: 'Finish Beta' })).not.toBeInTheDocument()
     click('Discard Beta and continue')
+    answerQuestion('Discard workout')
     expect(screen.getByRole('heading', { level: 1, name: 'Alpha' })).toBeInTheDocument()
     expect(loadSessions()).toHaveLength(1)
   })
@@ -805,15 +804,30 @@ describe('finishing', () => {
   })
 
   it('asks when sets are missing', async () => {
-    confirm.mockReturnValue(false)
     await open('/workout/a')
     start()
     click('Done')
-    pressFinish()
+    askToFinish()
 
-    expect(confirm).toHaveBeenCalledWith('2 of 3 sets are not done. Finish anyway?')
+    expect(askedQuestion()).toBe('2 of 3 sets are not done. Finish anyway?')
+    answerQuestion('Keep training')
+    expect(askedQuestion()).toBeNull()
     expect(loadSessions()).toHaveLength(0)
     expect(draftDone()).toBe(1)
+  })
+
+  it('goes on behind the question, and saves what the workout is when it is answered', async () => {
+    await open('/workout/a')
+    start()
+    click('Done')
+    askToFinish()
+
+    act(() => vi.advanceTimersByTime(60_000))
+    answerQuestion('Finish workout')
+
+    const [session] = loadSessions()
+    expect(session?.durationSeconds).toBeGreaterThanOrEqual(60)
+    expect(getActiveWorkout()).toBeNull()
   })
 
   it('goes back to the workout and saves it only once', async () => {

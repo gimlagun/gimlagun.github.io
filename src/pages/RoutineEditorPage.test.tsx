@@ -295,8 +295,7 @@ describe('routine editor blocks', () => {
 })
 
 describe('deleting a routine', () => {
-  it('moves focus to a neighbouring card', () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
+  it('offers Undo, which has the focus', () => {
     saveRoutines([store('One', [squat]), store('Two', [circuit])])
     open('/routines')
 
@@ -308,7 +307,7 @@ describe('deleting a routine', () => {
     fireEvent.click(within(card).getByRole('button', { name: 'Delete' }))
 
     expect(screen.queryByRole('heading', { name: 'One' })).toBeNull()
-    expect(screen.getByRole('heading', { name: 'Two' }).closest('li')).toHaveFocus()
+    expect(screen.getByRole('button', { name: 'Undo' })).toHaveFocus()
   })
 })
 

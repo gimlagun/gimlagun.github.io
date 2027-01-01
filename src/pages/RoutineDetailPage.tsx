@@ -14,7 +14,7 @@ import { downloadGarminWorkout, garminWorkoutSteps } from '@/lib/garmin'
 import { isFromLibrary } from '@/lib/libraryVersion'
 import { plansUsingRoutine } from '@/lib/plans'
 import { isRecord } from '@/lib/validators'
-import { bottomBar, primaryButton, secondaryButton } from '@/lib/styles'
+import { bottomBar, dangerButton, primaryButton, secondaryButton } from '@/lib/styles'
 
 /** Rare actions at the end of the page: text only, so they do not compete with the routine. */
 const quietButton =
@@ -75,17 +75,9 @@ export function RoutineDetailPage() {
       return
     }
 
-    const planCount = plansUsingRoutine(plans, routine.id).length
-    const message =
-      planCount > 0
-        ? t('routines.deleteConfirmPlans', { name: routine.name, count: planCount })
-        : t('routines.deleteConfirm', { name: routine.name })
-
-    if (!window.confirm(message)) {
-      return
-    }
-
-    deleteRoutine(routine.id, { keepForPlans: planCount > 0 })
+    deleteRoutine(routine.id, {
+      keepForPlans: plansUsingRoutine(plans, routine.id).length > 0,
+    })
     navigate('/routines')
   }
 
@@ -155,7 +147,7 @@ export function RoutineDetailPage() {
           {t('routines.exportGarmin')}
         </button>
         {routine.planOnly ? null : (
-          <button type="button" onClick={handleDelete} className={`${quietButton} text-danger`}>
+          <button type="button" onClick={handleDelete} className={dangerButton}>
             {t('routines.delete')}
           </button>
         )}

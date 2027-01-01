@@ -5,6 +5,7 @@ import { PlansProvider } from '@/components/PlansProvider'
 import { RoutinesProvider } from '@/components/RoutinesProvider'
 import { PlanEditorPage } from './PlanEditorPage'
 import { RoutineEditorPage } from './RoutineEditorPage'
+import { answerQuestion } from '@/test/question'
 
 function open(path: string) {
   return render(
@@ -72,8 +73,8 @@ describe('form drafts in the editors', () => {
     const second = open('/routines/new')
     expect(screen.queryByRole('button', { name: 'Restore' })).toBeNull()
     type('Routine name', 'Arm day')
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
     fireEvent.click(screen.getByRole('link', { name: 'Cancel' }))
+    answerQuestion('Discard changes')
     second.unmount()
 
     open('/routines/new')
@@ -91,9 +92,8 @@ describe('form drafts in the editors', () => {
     expect(screen.getByLabelText('Plan name')).toHaveValue('My plan')
     expect(screen.getByText('1. Full body A')).toBeInTheDocument()
 
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
     fireEvent.click(screen.getByRole('link', { name: 'Cancel' }))
-    expect(confirm).toHaveBeenCalled()
+    answerQuestion('Keep editing')
     expect(screen.getByLabelText('Plan name')).toHaveValue('My plan')
   })
 

@@ -23,6 +23,14 @@ afterEach(async () => {
 })
 
 if (hasDom) {
+  // jsdom has the element but not its methods. The focus is left to the browser.
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true
+  }
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false
+  }
+
   // jsdom does not implement scrolling.
   Object.defineProperty(window, 'scrollTo', {
     writable: true,

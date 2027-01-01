@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AiAnswerForm } from '@/components/AiAnswerForm'
 import { AiMessage } from '@/components/AiMessage'
 import { BackLink } from '@/components/BackLink'
+import { Disclosure } from '@/components/Disclosure'
 import { DraftNotice } from '@/components/DraftNotice'
 import { WeeklyVolume } from '@/components/WeeklyVolume'
 import { NumberInput } from '@/components/NumberInput'
@@ -11,6 +12,7 @@ import { PlanSourcePreview } from '@/components/PlanSourcePreview'
 import { TimesPerWeekPicker } from '@/components/TimesPerWeekPicker'
 import { equipmentIds, exerciseCatalog, type EquipmentId } from '@/data/exercises'
 import { experienceLevelIds, presetForEquipment, type ExperienceLevel } from '@/data/planTemplates'
+import { useConfirm } from '@/hooks/useConfirm'
 import { useFormDraft } from '@/hooks/useFormDraft'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
@@ -145,6 +147,7 @@ function PlanImportForm({
   onStartOver: () => void
 }) {
   const { t, i18n } = useTranslation()
+  const { ask, confirmDialog } = useConfirm()
   const navigate = useNavigate()
   const { routines, getRoutine } = useRoutines()
   // The plan may use routines that were deleted from the user's list.
@@ -277,12 +280,20 @@ function PlanImportForm({
   const textError = errors.find(({ code }) => TEXT_ERRORS.has(code))
 
   function startOver() {
-    if (draft.dirty && !window.confirm(t('editor.unsavedConfirm'))) {
-      return
+    const restart = () => {
+      draft.clear()
+      onStartOver()
     }
-
-    draft.clear()
-    onStartOver()
+    if (draft.dirty) {
+      ask({
+        message: t('editor.unsavedConfirm'),
+        confirm: t('editor.discardChanges'),
+        keep: t('editor.keepEditing'),
+        onConfirm: restart,
+      })
+    } else {
+      restart()
+    }
   }
 
   const swapOptions = useMemo(
@@ -489,11 +500,15 @@ function PlanImportForm({
           />
         </div>
 
-        <details className="rounded-xl border border-line p-3">
-          <summary className="cursor-pointer text-detail font-medium">
-            {t('planImport.equipment')}
-            <span className="font-normal text-ink-muted"> · {equipmentSummary}</span>
-          </summary>
+        <Disclosure
+          boxed
+          summary={
+            <>
+              {t('planImport.equipment')}
+              <span className="font-normal text-ink-muted"> · {equipmentSummary}</span>
+            </>
+          }
+        >
           <div className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-3">
             {equipmentIds.map((id) => (
               <label key={id} className="flex items-center gap-2 text-detail">
@@ -512,7 +527,7 @@ function PlanImportForm({
               </label>
             ))}
           </div>
-        </details>
+        </Disclosure>
 
         <div className="flex flex-col gap-1.5">
           <label htmlFor="brief-notes" className="text-detail font-medium">
@@ -658,6 +673,7 @@ function PlanImportForm({
           />
         </section>
       ) : null}
+      {confirmDialog}
     </div>
   )
 }

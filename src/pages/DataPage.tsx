@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { BackLink } from '@/components/BackLink'
 import { useActiveWorkout } from '@/hooks/useActiveWorkout'
 import { SyncCard } from '@/components/sync/SyncCard'
+import { useConfirm } from '@/hooks/useConfirm'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import { useSync } from '@/hooks/useSync'
@@ -145,6 +146,7 @@ function ImportReview({
 
 export function DataPage() {
   const { t } = useTranslation()
+  const { ask, confirmDialog } = useConfirm()
   const { reloadRoutines } = useRoutines()
   const { reloadPlans } = usePlans()
   const [counts, setCounts] = useState(() => ({
@@ -214,24 +216,30 @@ export function DataPage() {
   }
 
   function handleDeleteAll() {
-    if (!window.confirm(t('data.dangerConfirm'))) {
-      return
-    }
-
-    deleteAllData()
-    setPending(null)
-    refreshData()
-    setStatus({ kind: 'success', message: t('data.deleted'), where: 'danger' })
+    ask({
+      message: t('data.dangerConfirm'),
+      confirm: t('data.dangerAction'),
+      keep: t('data.keepData'),
+      onConfirm: () => {
+        deleteAllData()
+        setPending(null)
+        refreshData()
+        setStatus({ kind: 'success', message: t('data.deleted'), where: 'danger' })
+      },
+    })
   }
 
   function handleClearQuarantine() {
-    if (!window.confirm(t('data.quarantineClearConfirm'))) {
-      return
-    }
-
-    clearQuarantine()
-    setQuarantine([])
-    setStatus({ kind: 'success', message: t('data.quarantineCleared'), where: 'quarantine' })
+    ask({
+      message: t('data.quarantineClearConfirm'),
+      confirm: t('data.quarantineClear'),
+      keep: t('common.keepIt'),
+      onConfirm: () => {
+        clearQuarantine()
+        setQuarantine([])
+        setStatus({ kind: 'success', message: t('data.quarantineCleared'), where: 'quarantine' })
+      },
+    })
   }
 
   return (
@@ -328,11 +336,7 @@ export function DataPage() {
             >
               {t('data.quarantineDownload')}
             </button>
-            <button
-              type="button"
-              onClick={handleClearQuarantine}
-              className={`${dangerButton} border border-line`}
-            >
+            <button type="button" onClick={handleClearQuarantine} className={dangerButton}>
               {t('data.quarantineClear')}
             </button>
           </div>
@@ -345,15 +349,12 @@ export function DataPage() {
         {syncStatus !== 'off' ? (
           <p className="mt-2 text-reading text-ink-muted">{t('data.dangerSynced')}</p>
         ) : null}
-        <button
-          type="button"
-          onClick={handleDeleteAll}
-          className={`${dangerButton} mt-4 border border-line`}
-        >
+        <button type="button" onClick={handleDeleteAll} className={`${dangerButton} mt-4`}>
           {t('data.dangerAction')}
         </button>
         {status?.where === 'danger' ? <StatusMessage status={status} /> : null}
       </section>
+      {confirmDialog}
     </div>
   )
 }

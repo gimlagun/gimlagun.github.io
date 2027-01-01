@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { BackLink } from '@/components/BackLink'
+import { Disclosure } from '@/components/Disclosure'
 import { DraftNotice } from '@/components/DraftNotice'
 import {
   BalancePicker,
@@ -18,6 +19,7 @@ import { TailorBlocks } from '@/components/TailorBlocks'
 import { defaultRoutineEstimatedMinutes } from '@/data/defaultRoutines'
 import { sportIds, type SportId, localizedText } from '@/data/exercises'
 import { experienceLevelIds } from '@/data/planTemplates'
+import { useConfirm } from '@/hooks/useConfirm'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import { useSessions } from '@/hooks/useSessions'
@@ -80,6 +82,7 @@ const legendClass = 'mb-2 text-detail font-semibold'
 
 export function RoutineGeneratorPage() {
   const { t, i18n } = useTranslation()
+  const { ask, confirmDialog } = useConfirm()
   const language = i18n.resolvedLanguage ?? i18n.language
   const navigate = useNavigate()
   const { currentPlan } = usePlans()
@@ -194,8 +197,18 @@ export function RoutineGeneratorPage() {
     }
   }, [options, edited, recent])
 
-  function mayDiscard(): boolean {
-    return !edited || window.confirm(t('routineGenerator.page.discardConfirm'))
+  /** Does it at once, unless the user's changes would go with it. */
+  function discardThen(action: () => void) {
+    if (edited) {
+      ask({
+        message: t('routineGenerator.page.discardConfirm'),
+        confirm: t('editor.discardChanges'),
+        keep: t('editor.keepEditing'),
+        onConfirm: action,
+      })
+    } else {
+      action()
+    }
   }
 
   function show(next: RoutineGeneratorOptions) {
@@ -205,10 +218,10 @@ export function RoutineGeneratorPage() {
   }
 
   function answer(patch: Partial<RoutineGeneratorOptions>) {
-    if (mayDiscard()) {
+    discardThen(() => {
       show({ ...options, earlier: [], ...patch })
       setStatus('none')
-    }
+    })
   }
 
   function another() {
@@ -219,20 +232,22 @@ export function RoutineGeneratorPage() {
     )
     if (seed === null) {
       setStatus('no-other')
-    } else if (mayDiscard()) {
-      show(withNextSeed(options, seed))
-      setStatus('changed')
+    } else {
+      discardThen(() => {
+        show(withNextSeed(options, seed))
+        setStatus('changed')
+      })
     }
   }
 
   function startOver() {
-    if (mayDiscard()) {
+    discardThen(() => {
       setEdited(null)
       setKept(null)
       setResets((count) => count + 1)
       // The pressed button goes with the changes.
       headingRef.current?.focus({ preventScroll: true })
-    }
+    })
   }
 
   function changeBlocks(next: Block[]) {
@@ -410,11 +425,15 @@ export function RoutineGeneratorPage() {
         </fieldset>
       ) : null}
 
-      <details className="rounded-xl border border-line p-3">
-        <summary className="cursor-pointer text-detail">
-          <span className="font-semibold">{t('routineGenerator.page.more')}</span>
-          <span className="block text-ink-muted">{summary}</span>
-        </summary>
+      <Disclosure
+        boxed
+        summary={
+          <>
+            <span className="font-semibold">{t('routineGenerator.page.more')}</span>
+            <span className="block text-ink-muted">{summary}</span>
+          </>
+        }
+      >
         <div className="mt-4 flex flex-col gap-5">
           <fieldset className="flex flex-col gap-2">
             <legend className={legendClass}>{t('planGenerator.equipment')}</legend>
@@ -462,7 +481,7 @@ export function RoutineGeneratorPage() {
             />
           </fieldset>
         </div>
-      </details>
+      </Disclosure>
 
       {readyMade ? (
         <Link
@@ -559,6 +578,7 @@ export function RoutineGeneratorPage() {
           </button>
         </div>
       )}
+      {confirmDialog}
     </div>
   )
 }

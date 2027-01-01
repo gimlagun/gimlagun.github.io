@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { Disclosure } from '@/components/Disclosure'
 import { equipmentPresets } from '@/data/planTemplates'
 import type { EquipmentId } from '@/data/exercises'
 import { usePlans } from '@/hooks/usePlans'
@@ -21,7 +22,7 @@ import type { GeneratorOptions } from '@/lib/planGenerator'
 import { swapPreferences } from '@/lib/suggestions'
 import { editBlocks, type BlockEdit } from '@/lib/swapExercise'
 import { routineEstimate } from '@/lib/timeEstimate'
-import { chipClass, compactButton } from '@/lib/styles'
+import { choiceChip, compactButton } from '@/lib/styles'
 import { withoutEquipment } from '@/lib/withoutEquipment'
 import { ExerciseSwapPicker } from './ExerciseSwapPicker'
 import { RoutineBlockSummary } from './RoutineBlockSummary'
@@ -355,11 +356,14 @@ export function TailorBlocks({
   return (
     <div ref={listRef} tabIndex={-1} className="flex flex-col gap-3 focus:outline-none">
       {/* Closed at first: the routine comes before the ways to change it. */}
-      <details>
-        <summary className="flex min-h-11 w-fit cursor-pointer items-center gap-2 text-detail font-medium text-ink-muted transition-colors hover:text-ink">
-          <CustomizeIcon />
-          {t('tailor.customize')}
-        </summary>
+      <Disclosure
+        summary={
+          <span className="flex items-center gap-2">
+            <CustomizeIcon />
+            {t('tailor.customize')}
+          </span>
+        }
+      >
         <div className="flex flex-col gap-3 pt-1 pb-2">
           {needed.length > 0 ? (
             <div className="flex flex-col gap-2">
@@ -373,7 +377,7 @@ export function TailorBlocks({
                     type="button"
                     aria-label={t('tailor.dontHave', { equipment: t(`catalog.equipment.${id}`) })}
                     onClick={() => lacking(id)}
-                    className={`${chipClass(false)} min-h-11 px-4`}
+                    className={`${choiceChip(false)} min-h-11 px-4`}
                   >
                     {t(`catalog.equipment.${id}`)}
                   </button>
@@ -394,7 +398,7 @@ export function TailorBlocks({
                   key={direction}
                   type="button"
                   onClick={() => adjust(direction)}
-                  className={`${chipClass(false)} min-h-11 px-4`}
+                  className={`${choiceChip(false)} min-h-11 px-4`}
                 >
                   {t(`tailor.${direction}`)}
                 </button>
@@ -415,7 +419,7 @@ export function TailorBlocks({
             </Link>
           ) : null}
         </div>
-      </details>
+      </Disclosure>
       {blocks.map((block, blockIndex) => (
         <Fragment key={block.id}>
           {lineBefore === blockIndex ? line : null}

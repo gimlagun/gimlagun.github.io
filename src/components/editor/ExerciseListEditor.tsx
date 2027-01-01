@@ -52,7 +52,7 @@ export function ExerciseListEditor({
               ]
                 .filter(Boolean)
                 .join(', ')}
-              className={`${dangerButton} px-2 text-detail`}
+              className={dangerButton}
             >
               {t('editor.removeExercise')}
             </button>

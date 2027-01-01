@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
-import { openRoutine, pressFinish } from '@/test/routineMap'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { askToFinish, openRoutine, pressFinish } from '@/test/routineMap'
 import App from '@/App'
 import { setReadySeconds } from '@/lib/readySeconds'
 import { getActiveWorkout } from '@/lib/activeWorkout'
@@ -19,6 +19,7 @@ import {
 import { createRun } from '@/lib/runClock'
 import type { RoutineBlock } from '@/lib/upgrade/oldModel'
 import { buildSession } from '@/lib/workout'
+import { askedQuestion } from '@/test/question'
 
 await import('@/pages/WorkoutPage')
 
@@ -108,18 +109,14 @@ const now = () => within(screen.getByRole('region', { name: 'Now' }))
 
 const progress = () => screen.getByRole('progressbar').getAttribute('aria-valuenow')
 
-let confirm: MockInstance<typeof window.confirm>
-
 beforeEach(() => {
   vi.useFakeTimers()
-  confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
   // The countdown into work only gets in the way of the clock these tests watch.
   setReadySeconds(0)
   saveRoutines([strength, conditioning, timed, window2, superset])
 })
 
 afterEach(() => {
-  confirm.mockRestore()
   vi.useRealTimers()
 })
 
@@ -222,8 +219,8 @@ describe('an AMRAP block', () => {
 
     expect(now().getByText(/AMRAP/)).toBeInTheDocument()
     expect(progress()).toBe('50')
-    pressFinish()
-    expect(confirm).toHaveBeenCalledWith('The AMRAP has not been run. Finish anyway?')
+    askToFinish()
+    expect(askedQuestion()).toBe('The AMRAP has not been run. Finish anyway?')
   })
 
   it('logs rounds from the main button and ends with its clock', async () => {

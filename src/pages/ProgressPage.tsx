@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router-dom'
+import { Disclosure } from '@/components/Disclosure'
 import { ExerciseRow } from '@/components/history/ExerciseRow'
 import { PeriodSelect } from '@/components/history/PeriodSelect'
 import { ProgressSummary } from '@/components/history/ProgressSummary'
@@ -173,19 +174,17 @@ export function ProgressPage() {
             ) : null}
             {renderRows(found)}
             {!searching && other.length > 0 ? (
-              <details
+              <Disclosure
+                boxed
                 open={otherOpen}
-                onToggle={(event) => setOtherOpen(event.currentTarget.open)}
-                className="rounded-2xl border border-dashed border-line px-3 py-3 sm:px-4"
+                onToggle={setOtherOpen}
+                summary={<>{t('progress.otherExercises', { count: other.length })}</>}
               >
-                <summary className="cursor-pointer text-detail font-medium text-accent">
-                  {t('progress.otherExercises', { count: other.length })}
-                </summary>
                 <p className="my-2 text-detail text-ink-muted">
                   {t('progress.otherExercisesHint')}
                 </p>
                 {renderRows(other)}
-              </details>
+              </Disclosure>
             ) : null}
           </section>
           <button

@@ -1,7 +1,7 @@
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CheckIcon } from '@/components/CheckIcon'
-import { chipClass } from '@/lib/styles'
+import { choiceChip } from '@/lib/styles'
 
 export type FilterOption<T extends string = string> = {
   id: T
@@ -50,7 +50,7 @@ export function FilterChips<T extends string>({
           type="button"
           aria-pressed={selected.length === 0}
           onClick={onClear}
-          className={chipClass(selected.length === 0)}
+          className={choiceChip(selected.length === 0)}
         >
           {allLabel}
         </button>
@@ -63,7 +63,7 @@ export function FilterChips<T extends string>({
               type="button"
               aria-pressed={active}
               onClick={() => onToggle(option.id)}
-              className={chipClass(active)}
+              className={choiceChip(active)}
             >
               {active ? <CheckIcon /> : null}
               {option.label}

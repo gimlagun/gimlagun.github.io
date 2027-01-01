@@ -16,6 +16,7 @@ import { loadRoutines, saveRoutines, saveSessions } from '@/lib/routines'
 import { LibraryPage } from './LibraryPage'
 import { RoutineGeneratorPage } from './RoutineGeneratorPage'
 import { RoutinesPage } from './RoutinesPage'
+import { answerQuestion } from '@/test/question'
 
 function Location() {
   const { pathname, state } = useLocation()
@@ -96,21 +97,21 @@ describe('RoutineGeneratorPage', () => {
   })
 
   it('asks before dropping edits', () => {
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
     renderPage()
     press('Full body')
     editRoutine()
     const edited = exercises()
 
     press('45 min')
+    answerQuestion('Keep editing')
     press('Another one')
+    answerQuestion('Keep editing')
 
-    expect(confirm).toHaveBeenCalledTimes(2)
     expect(exercises()).toBe(edited)
     expect(routineName()).toBe('Full body, 30 min')
 
-    confirm.mockReturnValue(true)
     press('45 min')
+    answerQuestion('Discard changes')
     expect(routineName()).toBe('Full body, 45 min')
   })
 
@@ -205,7 +206,6 @@ describe('RoutineGeneratorPage', () => {
   })
 
   it('brings the edits back until starting over', () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
     const first = renderPage()
     press('Full body')
     const generated = exercises()
@@ -216,6 +216,7 @@ describe('RoutineGeneratorPage', () => {
 
     expect(exercises()).toBe(edited)
     press('Start over')
+    answerQuestion('Discard changes')
     expect(exercises()).toBe(generated)
     second.unmount()
     renderPage()

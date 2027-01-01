@@ -11,6 +11,7 @@ import { catalogExerciseRef, loadRoutines, saveRoutines, type Routine } from '@/
 import { LibraryRoutinePage } from './LibraryRoutinePage'
 import { RoutineDetailPage } from './RoutineDetailPage'
 import { RoutineImportPage } from './RoutineImportPage'
+import { answerQuestion } from '@/test/question'
 
 const block = (id: string, value: number, weightKg: number | null = null) =>
   createBlock(
@@ -170,15 +171,15 @@ describe('RoutineImportPage', () => {
     bring(answerWith('Mystery press'))
     fireEvent.click(screen.getByRole('button', { name: 'Shorter' }))
 
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
     const select = screen.getByLabelText('Exercise for Mystery press')
     const option = select.querySelector<HTMLOptionElement>('option:not([value="free"])')?.value
     if (!option) throw new Error('a suggestion for a press')
     fireEvent.change(select, { target: { value: option } })
+    answerQuestion('Keep my changes')
     expect(select).toHaveValue('free')
 
-    confirm.mockReturnValue(true)
     fireEvent.change(select, { target: { value: option } })
+    answerQuestion('Discard changes')
     expect(select).toHaveValue(option)
     fireEvent.click(screen.getByRole('button', { name: 'Save changes' }))
     expect(catalogIds(loadRoutines()[0])).toEqual([option, 'bench-press'])

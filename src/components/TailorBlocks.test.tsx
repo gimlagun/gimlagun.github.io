@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import { useState } from 'react'
 import { describe, expect, it } from 'vitest'
 import { PlansProvider } from '@/components/PlansProvider'
@@ -40,6 +41,7 @@ function renderBench(sets: number, reps: number, preferences?: GeneratorOptions)
         <Controlled initial={[block]} preferences={preferences} />
       </PlansProvider>
     </RoutinesProvider>,
+    { wrapper: MemoryRouter },
   )
 }
 
@@ -118,6 +120,7 @@ describe('TailorBlocks', () => {
           <TailorBlocks name="Mine" blocks={[block]} onChange={() => {}} />
         </PlansProvider>
       </RoutinesProvider>,
+      { wrapper: MemoryRouter },
     )
 
     expect(screen.getByText('Warm-up:').parentElement).toHaveTextContent(
@@ -153,6 +156,7 @@ it('names what is ready for a light dumbbell when Harder runs out', () => {
         <Controlled initial={[block]} preferences={preferences} />
       </PlansProvider>
     </RoutinesProvider>,
+    { wrapper: MemoryRouter },
   )
 
   press('Harder')

@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useConfirm } from '@/hooks/useConfirm'
 import { BackLink } from '@/components/BackLink'
 import { DraftNotice } from '@/components/DraftNotice'
 import { PlanSourcePreview } from '@/components/PlanSourcePreview'
@@ -56,6 +57,7 @@ export function PlanRefreshPage() {
 
 function RefreshBody({ plan, config }: { plan: TrainingPlan; config: PlanGeneratorConfig }) {
   const { t, i18n } = useTranslation()
+  const { ask, confirmDialog } = useConfirm()
   const language = i18n.resolvedLanguage ?? i18n.language
   const navigate = useNavigate()
   const { getRoutine } = useRoutines()
@@ -196,9 +198,22 @@ function RefreshBody({ plan, config }: { plan: TrainingPlan; config: PlanGenerat
 
   const nothingToChange = swaps.every((list) => list.length === 0) && kept.length === 0
 
+  function askToRestore() {
+    if (draft.dirty) {
+      ask({
+        message: t('editor.unsavedConfirm'),
+        confirm: t('editor.discardChanges'),
+        keep: t('editor.keepEditing'),
+        onConfirm: restoreDraft,
+      })
+    } else {
+      restoreDraft()
+    }
+  }
+
   function restoreDraft() {
     const offer = draft.offer
-    if (!offer || (draft.dirty && !window.confirm(t('editor.unsavedConfirm')))) {
+    if (!offer) {
       return
     }
 
@@ -216,7 +231,7 @@ function RefreshBody({ plan, config }: { plan: TrainingPlan; config: PlanGenerat
       <DraftNotice
         offered={draft.offer !== null}
         saveFailed={draft.saveFailed}
-        onRestore={restoreDraft}
+        onRestore={askToRestore}
         onDiscard={draft.dismissOffer}
       />
 
@@ -267,6 +282,7 @@ function RefreshBody({ plan, config }: { plan: TrainingPlan; config: PlanGenerat
           </div>
         }
       />
+      {confirmDialog}
     </div>
   )
 }

@@ -41,7 +41,7 @@ import {
 import { applyPlanSwaps, NO_PLAN_SWAPS, planSwapKey, type PlanSwaps } from '@/lib/planSwaps'
 import { exerciseName } from '@/lib/exerciseRef'
 import type { Routine } from '@/lib/routines'
-import { compactButton, inputField, primaryButton } from '@/lib/styles'
+import { bottomBar, compactButton, inputField, primaryButton } from '@/lib/styles'
 import type { BlockEdit } from '@/lib/swapExercise'
 
 const NO_OVERRIDES: Record<string, ExerciseOverride> = {}
@@ -352,210 +352,224 @@ export function PlanSourcePreview({
   return (
     <form
       onSubmit={handleSave}
-      className="flex flex-col gap-5 rounded-2xl border border-line bg-surface-raised p-5 sm:p-6"
+      // Out of the layout, so that the bar is in reach on the whole page and not only from here down.
+      className="contents"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2
-          ref={headingRef}
-          tabIndex={headingRef ? -1 : undefined}
-          className="scroll-mt-24 text-heading font-semibold tracking-tight outline-none"
-        >
-          {heading ?? t('planImport.previewTitle')}
-        </h2>
-        {toolbar}
-      </div>
-
-      <div>
-        <div className="flex flex-col gap-1.5 sm:max-w-sm">
-          <label htmlFor="preview-plan-name" className="text-detail font-medium">
-            {t('planImport.planName')}
-          </label>
-          <input
-            id="preview-plan-name"
-            value={planName}
-            onChange={(event) => {
-              setPlanName(event.target.value)
-              onNameChange?.(event.target.value)
-            }}
-            className={inputField}
-          />
+      <div className="flex flex-col gap-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2
+            ref={headingRef}
+            tabIndex={headingRef ? -1 : undefined}
+            className="scroll-mt-24 text-heading font-semibold tracking-tight outline-none"
+          >
+            {heading ?? t('planImport.previewTitle')}
+          </h2>
+          {toolbar}
         </div>
-      </div>
 
-      <div className="flex flex-col gap-2">
         <div>
-          <h3 className="text-detail font-semibold">
-            {t('plans.sessionsHeading')} · {t('plans.timesPerWeek', { count: source.timesPerWeek })}
-          </h3>
-          <p className="text-detail text-ink-muted">{t('plans.sessionsHint')}</p>
+          <div className="flex flex-col gap-1.5 sm:max-w-sm">
+            <label htmlFor="preview-plan-name" className="text-detail font-medium">
+              {t('planImport.planName')}
+            </label>
+            <input
+              id="preview-plan-name"
+              value={planName}
+              onChange={(event) => {
+                setPlanName(event.target.value)
+                onNameChange?.(event.target.value)
+              }}
+              className={inputField}
+            />
+          </div>
         </div>
-        <ol className="flex flex-col divide-y divide-line overflow-hidden rounded-xl border border-line">
-          {source.days.map((sourceDay, index) => {
-            const day = compiled.days[index]
-            const routineName = day?.routineName ?? null
-            const swapKey = planSwapKey(sourceDay)
-            const routine = routineName ? routineFor(routineName, day?.routineId) : undefined
-            const created =
-              routineName && !day?.routineId
-                ? compiled.routines.some(
-                    (entry) =>
-                      normalizeExerciseQuery(entry.name) === normalizeExerciseQuery(routineName),
-                  )
-                : false
-            const panelId = `${dayPanelId}-${index}`
-            const isOpen = openDay === index
 
-            return (
-              <li key={swapKey}>
-                <button
-                  type="button"
-                  onClick={() => setOpenDay(isOpen ? null : index)}
-                  aria-expanded={isOpen}
-                  aria-controls={panelId}
-                  className="flex w-full flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-left text-detail transition-colors hover:bg-surface"
-                >
-                  <span className="min-w-0">
-                    <span className="block font-medium">
-                      {index + 1}. {routineName ?? t('plans.missingRoutine')}
-                    </span>
-                    {routine && !created ? (
-                      <span className="block text-detail text-ink-muted">
-                        {t('planImport.willReuse')}
-                      </span>
-                    ) : null}
-                  </span>
-                  <span className="flex items-center gap-2 text-detail text-ink-muted">
-                    {routine ? (
-                      <span className="tabular-nums">
-                        {t('plans.exerciseCount', { count: exerciseCount(routine.blocks) })} ·{' '}
-                        {formatEstimate(routineEstimate(routine.blocks))}
-                      </span>
-                    ) : null}
-                    <Chevron open={isOpen} />
-                  </span>
-                </button>
-                {isOpen ? (
-                  <div
-                    id={panelId}
-                    tabIndex={-1}
-                    className="flex flex-col gap-3 border-t border-line bg-surface px-4 py-3 focus:outline-none"
+        <div className="flex flex-col gap-2">
+          <div>
+            <h3 className="text-detail font-semibold">
+              {t('plans.sessionsHeading')} ·{' '}
+              {t('plans.timesPerWeek', { count: source.timesPerWeek })}
+            </h3>
+            <p className="text-detail text-ink-muted">{t('plans.sessionsHint')}</p>
+          </div>
+          <ol className="flex flex-col divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface-raised">
+            {source.days.map((sourceDay, index) => {
+              const day = compiled.days[index]
+              const routineName = day?.routineName ?? null
+              const swapKey = planSwapKey(sourceDay)
+              const routine = routineName ? routineFor(routineName, day?.routineId) : undefined
+              const created =
+                routineName && !day?.routineId
+                  ? compiled.routines.some(
+                      (entry) =>
+                        normalizeExerciseQuery(entry.name) === normalizeExerciseQuery(routineName),
+                    )
+                  : false
+              const panelId = `${dayPanelId}-${index}`
+              const isOpen = openDay === index
+
+              return (
+                <li key={swapKey}>
+                  <button
+                    type="button"
+                    onClick={() => setOpenDay(isOpen ? null : index)}
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    className="flex w-full flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-left text-detail transition-colors hover:bg-surface"
                   >
-                    {renderDayAction ? renderDayAction(index, sourceDay) : null}
-                    {routine ? (
-                      <>
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <RoutineStats routine={routine} />
-                          {created ? (
-                            <span className="text-detail font-medium text-ink-muted">
-                              {t('planImport.willCreate')}
-                            </span>
-                          ) : null}
-                        </div>
-                        {routine.blocks.map((block, blockIndex) => (
-                          <Fragment key={block.id}>
-                            {removalStatus(swapKey, panelId, blockIndex, routine, true)}
-                            <RoutineBlockSummary
-                              block={block}
-                              canRemove={exerciseCount(routine.blocks) > 1}
-                              noteFor={
-                                exerciseNote
-                                  ? (exercise) => exerciseNote(exercise, swapKey)
-                                  : undefined
-                              }
-                              swap={
-                                onEdit
-                                  ? {
-                                      options: swapOptions,
-                                      onUse: (exerciseIndex, exerciseId) =>
-                                        onEdit(swapKey, { blockIndex, exerciseIndex, exerciseId }),
-                                      onPick: (exerciseIndex) => {
-                                        const exercise = block.exercises[exerciseIndex]
-                                        if (exercise) {
-                                          setSwapping({
-                                            key: swapKey,
+                    <span className="min-w-0">
+                      <span className="block font-medium">
+                        {index + 1}. {routineName ?? t('plans.missingRoutine')}
+                      </span>
+                      {routine && !created ? (
+                        <span className="block text-detail text-ink-muted">
+                          {t('planImport.willReuse')}
+                        </span>
+                      ) : null}
+                    </span>
+                    <span className="flex items-center gap-2 text-detail text-ink-muted">
+                      {routine ? (
+                        <span className="tabular-nums">
+                          {t('plans.exerciseCount', { count: exerciseCount(routine.blocks) })} ·{' '}
+                          {formatEstimate(routineEstimate(routine.blocks))}
+                        </span>
+                      ) : null}
+                      <Chevron open={isOpen} />
+                    </span>
+                  </button>
+                  {isOpen ? (
+                    <div
+                      id={panelId}
+                      tabIndex={-1}
+                      className="flex flex-col gap-3 border-t border-line bg-surface px-4 py-3 focus:outline-none"
+                    >
+                      {renderDayAction ? renderDayAction(index, sourceDay) : null}
+                      {routine ? (
+                        <>
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <RoutineStats routine={routine} />
+                            {created ? (
+                              <span className="text-detail font-medium text-ink-muted">
+                                {t('planImport.willCreate')}
+                              </span>
+                            ) : null}
+                          </div>
+                          {routine.blocks.map((block, blockIndex) => (
+                            <Fragment key={block.id}>
+                              {removalStatus(swapKey, panelId, blockIndex, routine, true)}
+                              <RoutineBlockSummary
+                                block={block}
+                                canRemove={exerciseCount(routine.blocks) > 1}
+                                noteFor={
+                                  exerciseNote
+                                    ? (exercise) => exerciseNote(exercise, swapKey)
+                                    : undefined
+                                }
+                                swap={
+                                  onEdit
+                                    ? {
+                                        options: swapOptions,
+                                        onUse: (exerciseIndex, exerciseId) =>
+                                          onEdit(swapKey, {
                                             blockIndex,
                                             exerciseIndex,
-                                            exercise,
-                                          })
-                                        }
-                                      },
-                                    }
-                                  : undefined
-                              }
-                              onEdit={
-                                onEdit
-                                  ? (exerciseIndex, edit) =>
-                                      editExercise(
-                                        swapKey,
-                                        routine,
-                                        blockIndex,
-                                        exerciseIndex,
-                                        edit,
-                                      )
-                                  : undefined
-                              }
-                            />
-                            {removalStatus(swapKey, panelId, blockIndex, routine, false)}
-                          </Fragment>
-                        ))}
-                        {removalStatus(swapKey, panelId, routine.blocks.length, routine, true)}
-                      </>
-                    ) : (
-                      <p className="text-reading text-ink-muted">{t('plans.missingRoutineBody')}</p>
-                    )}
-                  </div>
-                ) : null}
+                                            exerciseId,
+                                          }),
+                                        onPick: (exerciseIndex) => {
+                                          const exercise = block.exercises[exerciseIndex]
+                                          if (exercise) {
+                                            setSwapping({
+                                              key: swapKey,
+                                              blockIndex,
+                                              exerciseIndex,
+                                              exercise,
+                                            })
+                                          }
+                                        },
+                                      }
+                                    : undefined
+                                }
+                                onEdit={
+                                  onEdit
+                                    ? (exerciseIndex, edit) =>
+                                        editExercise(
+                                          swapKey,
+                                          routine,
+                                          blockIndex,
+                                          exerciseIndex,
+                                          edit,
+                                        )
+                                    : undefined
+                                }
+                              />
+                              {removalStatus(swapKey, panelId, blockIndex, routine, false)}
+                            </Fragment>
+                          ))}
+                          {removalStatus(swapKey, panelId, routine.blocks.length, routine, true)}
+                        </>
+                      ) : (
+                        <p className="text-reading text-ink-muted">
+                          {t('plans.missingRoutineBody')}
+                        </p>
+                      )}
+                    </div>
+                  ) : null}
+                </li>
+              )
+            })}
+          </ol>
+        </div>
+
+        {volume}
+        {notes}
+
+        {compiled.warnings.length > 0 ? (
+          <ul className="flex flex-col gap-1 rounded-xl border border-line bg-surface p-4 text-detail">
+            {compiled.warnings.map((warning, index) => (
+              <li key={`${warning.code}-${index}`} className="text-ink-muted">
+                {t(`planImport.warnings.${warning.code}`, warning.params ?? {})}
               </li>
-            )
-          })}
-        </ol>
+            ))}
+          </ul>
+        ) : null}
+
+        <UnknownExercises
+          names={exerciseRows}
+          choices={overrides}
+          onChoose={(query, choice) =>
+            onExerciseOverridesChange?.({ ...overrides, [query]: choice })
+          }
+        />
+
+        <PlanDisclaimer />
+
+        <ExerciseSwapPicker
+          exercise={swapping?.exercise ?? null}
+          options={swapOptions}
+          onClose={() => setSwapping(null)}
+          onSelect={(exerciseId) => {
+            if (swapping) {
+              onEdit?.(swapping.key, {
+                blockIndex: swapping.blockIndex,
+                exerciseIndex: swapping.exerciseIndex,
+                exerciseId,
+              })
+            }
+          }}
+        />
+
+        {currentPlan ? (
+          <p className="text-reading text-ink-muted">
+            {t('plans.willWait', { plan: currentPlan.name })}
+          </p>
+        ) : null}
       </div>
 
-      {volume}
-      {notes}
-
-      {compiled.warnings.length > 0 ? (
-        <ul className="flex flex-col gap-1 rounded-xl border border-line bg-surface p-4 text-detail">
-          {compiled.warnings.map((warning, index) => (
-            <li key={`${warning.code}-${index}`} className="text-ink-muted">
-              {t(`planImport.warnings.${warning.code}`, warning.params ?? {})}
-            </li>
-          ))}
-        </ul>
-      ) : null}
-
-      <UnknownExercises
-        names={exerciseRows}
-        choices={overrides}
-        onChoose={(query, choice) => onExerciseOverridesChange?.({ ...overrides, [query]: choice })}
-      />
-
-      <PlanDisclaimer />
-
-      <ExerciseSwapPicker
-        exercise={swapping?.exercise ?? null}
-        options={swapOptions}
-        onClose={() => setSwapping(null)}
-        onSelect={(exerciseId) => {
-          if (swapping) {
-            onEdit?.(swapping.key, {
-              blockIndex: swapping.blockIndex,
-              exerciseIndex: swapping.exerciseIndex,
-              exerciseId,
-            })
-          }
-        }}
-      />
-
-      {currentPlan ? (
-        <p className="text-reading text-ink-muted">
-          {t('plans.willWait', { plan: currentPlan.name })}
-        </p>
-      ) : null}
-
-      <button type="submit" className={`${primaryButton} self-start`}>
-        {t('planImport.save')}
-      </button>
+      <div data-bottom-bar className={bottomBar}>
+        <button type="submit" className={primaryButton}>
+          {t('planImport.save')}
+        </button>
+      </div>
     </form>
   )
 }

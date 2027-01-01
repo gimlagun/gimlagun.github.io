@@ -1,6 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router-dom'
+import { Disclosure } from '@/components/Disclosure'
 import { deleteAllData } from '@/lib/backup'
 import { downloadRawData } from '@/lib/persistence'
 import { dangerButton, primaryButton, secondaryButton } from '@/lib/styles'
@@ -55,12 +56,11 @@ function ErrorFallback({ error }: { error: Error }) {
         <h1 className="text-title font-semibold tracking-tight">{t('error.title')}</h1>
         <p className="mt-2 text-detail text-ink-muted">{t('error.body')}</p>
 
-        <details className="mt-4 text-xs text-ink-muted">
-          <summary className="cursor-pointer font-medium">{t('error.details')}</summary>
+        <Disclosure className="mt-4 text-xs text-ink-muted" summary={<>{t('error.details')}</>}>
           <pre className="mt-2 overflow-auto rounded-lg bg-surface p-3 whitespace-pre-wrap">
             {error.message}
           </pre>
-        </details>
+        </Disclosure>
 
         <div className="mt-6 flex flex-wrap gap-3">
           <button type="button" onClick={() => window.location.reload()} className={primaryButton}>

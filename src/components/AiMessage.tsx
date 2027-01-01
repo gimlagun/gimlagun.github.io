@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Disclosure } from '@/components/Disclosure'
 import { inputField, primaryButton, secondaryButton } from '@/lib/styles'
 
 type Outcome = { text: string; result: 'copied' | 'shared' | 'failed' }
@@ -89,12 +90,7 @@ export function AiMessage({
       >
         {result ? t(`planImport.handoff.${result}`) : null}
       </p>
-      <details
-        open={open}
-        onToggle={(event) => setOpen(event.currentTarget.open)}
-        className="rounded-xl border border-line p-3"
-      >
-        <summary className="cursor-pointer text-detail font-medium">{showLabel}</summary>
+      <Disclosure boxed open={open} onToggle={setOpen} summary={<>{showLabel}</>}>
         <textarea
           readOnly
           rows={10}
@@ -103,7 +99,7 @@ export function AiMessage({
           onFocus={(event) => event.target.select()}
           className={`${inputField} mt-3 py-3 font-mono text-xs`}
         />
-      </details>
+      </Disclosure>
     </div>
   )
 }

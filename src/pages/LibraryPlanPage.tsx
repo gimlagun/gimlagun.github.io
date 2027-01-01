@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useConfirm } from '@/hooks/useConfirm'
 import { BackLink } from '@/components/BackLink'
 import { DraftNotice } from '@/components/DraftNotice'
 import { PlanSourcePreview } from '@/components/PlanSourcePreview'
@@ -23,6 +24,7 @@ import { countEvent } from '@/lib/usage'
 
 export function LibraryPlanPage() {
   const { t, i18n } = useTranslation()
+  const { ask, confirmDialog } = useConfirm()
   const { libraryPlanId } = useParams()
   const language = i18n.resolvedLanguage ?? i18n.language
   const navigate = useNavigate()
@@ -64,9 +66,22 @@ export function LibraryPlanPage() {
     routines: [],
   }
 
+  function askToRestore() {
+    if (draft.dirty) {
+      ask({
+        message: t('editor.unsavedConfirm'),
+        confirm: t('editor.discardChanges'),
+        keep: t('editor.keepEditing'),
+        onConfirm: restoreDraft,
+      })
+    } else {
+      restoreDraft()
+    }
+  }
+
   function restoreDraft() {
     const offer = draft.offer
-    if (!offer || (draft.dirty && !window.confirm(t('editor.unsavedConfirm')))) {
+    if (!offer) {
       return
     }
 
@@ -105,7 +120,7 @@ export function LibraryPlanPage() {
       <DraftNotice
         offered={draft.offer !== null}
         saveFailed={draft.saveFailed}
-        onRestore={restoreDraft}
+        onRestore={askToRestore}
         onDiscard={draft.dismissOffer}
       />
 
@@ -169,6 +184,7 @@ export function LibraryPlanPage() {
           ) : null
         }
       />
+      {confirmDialog}
     </div>
   )
 }

@@ -8,7 +8,7 @@ import {
 } from '@/data/exercises'
 import { findExerciseAnimation } from '@/lib/exerciseAnimation'
 import type { GeneratorOptions } from '@/lib/planGenerator'
-import { chipClass, primaryButton } from '@/lib/styles'
+import { choiceChip, primaryButton } from '@/lib/styles'
 import { swapChoices } from '@/lib/swapChoices'
 import { ExerciseFigure } from './ExerciseFigure'
 import { ExerciseInstructions } from './ExerciseInstructions'
@@ -149,7 +149,7 @@ export function ExerciseDetails({
     : alternativeExercises(shown)
   // Small to the eye, with a taller area to tap.
   const alternativeChip = swap
-    ? `${chipClass(false)} relative text-left after:absolute after:-inset-x-0.5 after:-inset-y-1`
+    ? `${choiceChip(false)} relative text-left after:absolute after:-inset-x-0.5 after:-inset-y-1`
     : `${chip} transition-colors hover:border-accent hover:text-accent`
 
   // Focus follows the panel: the way back when an alternative opens, and the

@@ -13,6 +13,7 @@ import { saveStarterAnswers } from '@/lib/starter'
 import { updateProfile } from '@/lib/profile'
 import { testPlan } from '@/test/plans'
 import { PlanImportPage } from './PlanImportPage'
+import { answerQuestion } from '@/test/question'
 
 const DRAFTS = 'gimlagun:form-drafts'
 const RESUMED = 'Picked up where you left off.'
@@ -151,12 +152,11 @@ describe('PlanImportPage', () => {
     type('Goal', 'Hyrox in May')
     first.unmount()
 
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
     renderPage()
     type('Goal', 'Hyrox in June')
     fireEvent.click(screen.getByRole('button', { name: 'Start over' }))
 
-    expect(confirm).toHaveBeenCalledOnce()
+    answerQuestion('Keep editing')
     expect(screen.getByLabelText('Goal')).toHaveValue('Hyrox in June')
   })
 

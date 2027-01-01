@@ -10,6 +10,7 @@ import { loadRoutines } from '@/lib/routines'
 import { swapExerciseNumber } from '@/test/swapHelpers'
 import { testPlan } from '@/test/plans'
 import { PlanGeneratorPage } from './PlanGeneratorPage'
+import { answerQuestion } from '@/test/question'
 
 const DRAFTS = 'gimlagun:form-drafts'
 
@@ -121,8 +122,8 @@ describe('PlanGeneratorPage drafts', () => {
 
     renderPage()
     fireEvent.click(screen.getByRole('button', { name: 'Restore' }))
-    window.confirm = () => true
     fireEvent.click(screen.getByRole('button', { name: 'Change answers' }))
+    answerQuestion('Discard changes')
 
     expect(screen.getByRole('button', { name: 'Build muscle' })).toHaveAttribute(
       'aria-pressed',
@@ -137,8 +138,8 @@ describe('PlanGeneratorPage drafts', () => {
     swapOnFirst()
     expect(Object.keys(storedDrafts())).toEqual(['generate'])
 
-    window.confirm = () => true
     fireEvent.click(screen.getByRole('button', { name: 'Change answers' }))
+    answerQuestion('Discard changes')
 
     expect(storedDrafts()).toEqual({})
   })

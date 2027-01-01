@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AiAnswerForm } from '@/components/AiAnswerForm'
 import { AiMessage } from '@/components/AiMessage'
+import { Disclosure } from '@/components/Disclosure'
 import { answerSummary } from '@/components/answerSummary'
 import { BackLink } from '@/components/BackLink'
 import { DraftNotice } from '@/components/DraftNotice'
@@ -16,6 +17,7 @@ import { createRoutineFromDefault, libraryRoutine } from '@/data/defaultRoutines
 import { equipmentIds, type EquipmentId } from '@/data/exercises'
 import { experienceLevelIds, type EaseOnArea, type ExperienceLevel } from '@/data/planTemplates'
 import { useActiveWorkout } from '@/hooks/useActiveWorkout'
+import { useConfirm } from '@/hooks/useConfirm'
 import { useFormDraft } from '@/hooks/useFormDraft'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
@@ -47,7 +49,14 @@ import {
   routineChanges,
 } from '@/lib/routineSource'
 import type { ExerciseRef, Routine, RoutineInput } from '@/lib/routines'
-import { chipClass, compactButton, inputField, primaryButton, secondaryButton } from '@/lib/styles'
+import {
+  bottomBar,
+  choiceChip,
+  compactButton,
+  inputField,
+  primaryButton,
+  secondaryButton,
+} from '@/lib/styles'
 import { routineEstimate } from '@/lib/timeEstimate'
 import { buildTrainingSummary } from '@/lib/trainingSummary'
 import { countEvent } from '@/lib/usage'
@@ -131,6 +140,7 @@ function RoutineImportForm({
   onStartOver: () => void
 }) {
   const { t, i18n } = useTranslation()
+  const { ask, confirmDialog } = useConfirm()
   const navigate = useNavigate()
   const { routines, createRoutine, updateRoutine } = useRoutines()
   const { plans } = usePlans()
@@ -242,12 +252,20 @@ function RoutineImportForm({
   )
 
   function startOver() {
-    if (draft.dirty && !window.confirm(t('editor.unsavedConfirm'))) {
-      return
+    const restart = () => {
+      draft.clear()
+      onStartOver()
     }
-
-    draft.clear()
-    onStartOver()
+    if (draft.dirty) {
+      ask({
+        message: t('editor.unsavedConfirm'),
+        confirm: t('editor.discardChanges'),
+        keep: t('editor.keepEditing'),
+        onConfirm: restart,
+      })
+    } else {
+      restart()
+    }
   }
 
   /** Another answer is another routine: the errors and the review of the previous one go. */
@@ -276,13 +294,21 @@ function RoutineImportForm({
   }
 
   function chooseExercise(query: string, choice: ExerciseOverride) {
-    // The changes were made on the blocks that this choice builds again.
-    if (edited && !window.confirm(t('routineImport.choiceResets'))) {
-      return
+    const choose = () => {
+      setEdited(null)
+      setOverrides((previous) => ({ ...previous, [query]: choice }))
     }
-
-    setEdited(null)
-    setOverrides((previous) => ({ ...previous, [query]: choice }))
+    // The changes were made on the blocks that this choice builds again.
+    if (edited) {
+      ask({
+        message: t('routineImport.choiceResets'),
+        confirm: t('editor.discardChanges'),
+        keep: t('routineImport.keepChanges'),
+        onConfirm: choose,
+      })
+    } else {
+      choose()
+    }
   }
 
   /** Where something is in the routine, in the user's words. */
@@ -410,7 +436,7 @@ function RoutineImportForm({
                     setSessionMinutes(example.minutes)
                   }
                 }}
-                className={`${chipClass(false)} min-h-11 px-4 text-left`}
+                className={`${choiceChip(false)} min-h-11 px-4 text-left`}
               >
                 {t(`routineImport.examples.${id}`)}
               </button>
@@ -433,14 +459,20 @@ function RoutineImportForm({
           />
         </div>
 
-        <details className="rounded-xl border border-line p-3">
-          <summary className="cursor-pointer text-detail font-medium">
-            {t('routineImport.answers')}
-            <span className="font-normal text-ink-muted">
-              {' · '}
-              {[summary.experience, summary.equipment, summary.easeOn].filter(Boolean).join(' · ')}
-            </span>
-          </summary>
+        <Disclosure
+          boxed
+          summary={
+            <>
+              {t('routineImport.answers')}
+              <span className="font-normal text-ink-muted">
+                {' · '}
+                {[summary.experience, summary.equipment, summary.easeOn]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </span>
+            </>
+          }
+        >
           <div className="mt-3 flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
               <label htmlFor="routine-experience" className="text-detail font-medium">
@@ -472,7 +504,7 @@ function RoutineImportForm({
               <EaseOnPicker easeOn={easeOn} onChange={setEaseOn} />
             </fieldset>
           </div>
-        </details>
+        </Disclosure>
 
         {training ? (
           <label className="flex items-start gap-3 text-detail">
@@ -538,7 +570,7 @@ function RoutineImportForm({
       ) : null}
 
       {review && compiled ? (
-        <section className="flex flex-col gap-5 rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
+        <section className="flex flex-col gap-5">
           <h2
             ref={reviewRef}
             tabIndex={-1}
@@ -595,7 +627,7 @@ function RoutineImportForm({
               {t('tailor.usedInPlans', { count: planCount })}
             </p>
           ) : null}
-          <div className="flex flex-wrap gap-3">
+          <div data-bottom-bar className={bottomBar}>
             {ownId ? (
               <button type="button" onClick={() => save(false)} className={primaryButton}>
                 {t('routineImport.save')}
@@ -611,6 +643,7 @@ function RoutineImportForm({
           </div>
         </section>
       ) : null}
+      {confirmDialog}
     </div>
   )
 }

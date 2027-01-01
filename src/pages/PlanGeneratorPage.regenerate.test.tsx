@@ -8,6 +8,7 @@ import { loadPlans } from '@/lib/plans'
 import { loadRoutines } from '@/lib/routines'
 import { swapExerciseNumber } from '@/test/swapHelpers'
 import { PlanGeneratorPage } from './PlanGeneratorPage'
+import { answerQuestion } from '@/test/question'
 
 function open(path = '/plans/generate') {
   return render(
@@ -119,9 +120,8 @@ describe('PlanGeneratorPage regenerating', () => {
     firstExercises()
     const alternative = swapExerciseNumber()
 
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
     click('Change answers')
-    expect(confirm).toHaveBeenCalled()
+    answerQuestion('Keep editing')
 
     click('Save plan')
     const ids = loadRoutines()

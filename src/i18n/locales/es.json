@@ -18,7 +18,8 @@
     "cancel": "Cancelar",
     "loading": "Cargando…",
     "showAll": "Ver todos ({{count}})",
-    "showLess": "Ver menos"
+    "showLess": "Ver menos",
+    "keepIt": "Conservar"
   },
   "metrics": {
     "reps": "Repeticiones",
@@ -195,9 +196,6 @@
     "searchEmpty": "Ninguna rutina coincide con la búsqueda.",
     "edit": "Editar",
     "delete": "Eliminar",
-    "deleteConfirm": "¿Eliminar esta rutina?",
-    "deleteConfirmPlans_one": "¿Eliminar esta rutina? Se quita de tu lista, pero {{count}} plan la sigue usando.",
-    "deleteConfirmPlans_other": "¿Eliminar esta rutina? Se quita de tu lista, pero {{count}} planes la siguen usando.",
     "planOnlyNotice": "Esta rutina no está en tu lista. Solo se conserva porque la usa un plan.",
     "addToMine": "Añadir a mis rutinas",
     "exportGarmin": "Exportar a Garmin",
@@ -216,7 +214,10 @@
       "rest": "Descanso",
       "restBetweenExercises": "Descanso entre ejercicios",
       "restBetweenRounds": "Descanso entre rondas"
-    }
+    },
+    "deleted": "{{name}} eliminada.",
+    "deletedKept_one": "{{name}} ya no está en tu lista. {{count}} plan la sigue usando.",
+    "deletedKept_other": "{{name}} ya no está en tu lista. {{count}} planes la siguen usando."
   },
   "drafts": {
     "found": "Tienes cambios sin guardar de la última vez.",
@@ -358,7 +359,9 @@
     "errorRange": "Un rango no puede terminar por debajo de donde empieza.",
     "notFound": "Rutina no encontrada",
     "backToRoutines": "Volver a las rutinas",
-    "saveForPlan": "Guardar una copia para este plan"
+    "saveForPlan": "Guardar una copia para este plan",
+    "discardChanges": "Descartar cambios",
+    "keepEditing": "Seguir editando"
   },
   "workout": {
     "elapsed": "Tiempo",
@@ -528,7 +531,9 @@
       "afterBreak": "sigue con {{weight}}, o hazlo más ligero",
       "useFor": "Usar la sugerencia · {{name}}",
       "undoFor": "Deshacer la sugerencia · {{name}}"
-    }
+    },
+    "keepTraining": "Seguir entrenando",
+    "discardAction": "Descartar entreno"
   },
   "data": {
     "title": "Datos y copia de seguridad",
@@ -588,7 +593,8 @@
     "shareAction": "Compartir copia",
     "shareFailed": "No se pudo compartir la copia. Prueba con Descargar copia.",
     "importSynced": "La sincronización con Google Drive está activa: reemplazar los datos aquí también los reemplazará en tus otros dispositivos sincronizados.",
-    "dangerSynced": "La copia de tu Google Drive se conserva y la sincronización se desactiva en este dispositivo. Si quieres borrarla también, usa Eliminar copia en la nube en Sincronización con Google Drive."
+    "dangerSynced": "La copia de tu Google Drive se conserva y la sincronización se desactiva en este dispositivo. Si quieres borrarla también, usa Eliminar copia en la nube en Sincronización con Google Drive.",
+    "keepData": "Conservar mis datos"
   },
   "library": {
     "title": "Biblioteca",
@@ -715,9 +721,7 @@
     "showOlder": "Ver anteriores",
     "delete": "Eliminar entreno",
     "deleteSession": "Eliminar entreno: {{name}}, {{date}}",
-    "deleteConfirm": "¿Eliminar el entreno {{name}} del {{date}}?",
     "deleted": "{{name}} eliminado.",
-    "undo": "Deshacer",
     "saveError": "No se ha podido guardar: el almacenamiento del navegador está lleno o no disponible.",
     "loggedByHand": "Anotado a mano",
     "manage": "Editar o eliminar",
@@ -748,7 +752,8 @@
     "emptyBody": "Aún no hay resultados registrados.",
     "delete": "Eliminar el resultado de {{name}}",
     "deleteConfirm": "¿Eliminar este resultado de {{name}}?",
-    "backToProgress": "Volver al progreso"
+    "backToProgress": "Volver al progreso",
+    "deleteAction": "Eliminar resultado"
   },
   "progress": {
     "bodyWeightRatio": "≈ {{ratio}} × tu peso corporal",
@@ -1257,8 +1262,6 @@
     "daysAgo_one": "ayer",
     "daysAgo_other": "hace {{count}} días",
     "chooseAnother": "Elegir otra",
-    "moveUp": "Subir",
-    "moveDown": "Bajar",
     "moveUpLabel": "Subir {{routine}}",
     "moveDownLabel": "Bajar {{routine}}",
     "offer": {
@@ -1484,7 +1487,8 @@
     "fixesTitle": "La IA dio un rango. La rutina empieza por el valor más bajo:",
     "save": "Guardar cambios",
     "saveNew": "Guardar como rutina nueva",
-    "choiceResets": "Esto deshace los cambios que has hecho en la revisión. ¿Continuar?"
+    "choiceResets": "Esto deshace los cambios que has hecho en la revisión. ¿Continuar?",
+    "keepChanges": "Conservar mis cambios"
   },
   "planGenerator": {
     "goals": {

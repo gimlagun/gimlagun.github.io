@@ -1,6 +1,7 @@
 import { useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
+import { Chevron } from '@/components/Chevron'
 import { ExerciseThumbnail } from '@/components/ExerciseThumbnail'
 import { CheckIcon } from '@/components/CheckIcon'
 import { FilterChips } from '@/components/FilterChips'
@@ -40,7 +41,7 @@ import { formatEstimate } from '@/lib/format'
 import { routineExerciseNames, routineFigureId } from '@/lib/routineSummary'
 import { pairDays } from '@/lib/starter'
 import { swapPreferences } from '@/lib/suggestions'
-import { chipClass, inputField, primaryButton, secondaryButton } from '@/lib/styles'
+import { choiceChip, inputField, primaryButton, secondaryButton } from '@/lib/styles'
 
 type LibraryFilters = {
   query: string
@@ -332,7 +333,7 @@ export function LibraryPage() {
               type="button"
               aria-pressed={usingPreset}
               onClick={() => updateFilters({ equipment: usingPreset ? [] : preset })}
-              className={chipClass(usingPreset)}
+              className={choiceChip(usingPreset)}
             >
               {usingPreset ? <CheckIcon /> : null}
               {t('library.myEquipment')}
@@ -356,18 +357,7 @@ export function LibraryPage() {
                 </span>
               ) : null}
             </span>
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 16 16"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className={`size-4 transition-transform ${showMoreFilters ? 'rotate-180' : ''}`}
-            >
-              <path d="m4 6 4 4 4-4" />
-            </svg>
+            <Chevron open={showMoreFilters} />
           </button>
 
           <div

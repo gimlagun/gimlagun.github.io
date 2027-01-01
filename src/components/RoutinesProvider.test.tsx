@@ -1,4 +1,5 @@
 import { act, render } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import { useContext, useLayoutEffect } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PlansProvider } from '@/components/PlansProvider'
@@ -31,6 +32,7 @@ describe('RoutinesProvider and storage', () => {
       <RoutinesProvider>
         <Probe />
       </RoutinesProvider>,
+      { wrapper: MemoryRouter },
     )
     return seen
   }
@@ -69,6 +71,7 @@ describe('PlansProvider and storage', () => {
           <Probe />
         </PlansProvider>
       </RoutinesProvider>,
+      { wrapper: MemoryRouter },
     )
     expect(seen.ctx?.saveFailed).toBe(false)
 
@@ -115,6 +118,7 @@ describe('a delete from another tab', () => {
           <OtherTab />
         </PlansProvider>
       </RoutinesProvider>,
+      { wrapper: MemoryRouter },
     )
 
     deleteNext = true

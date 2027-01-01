@@ -5,6 +5,7 @@ import { ExerciseCatalogPicker } from '@/components/ExerciseCatalogPicker'
 import { SaveError } from '@/components/history/SaveError'
 import { NumberInput } from '@/components/NumberInput'
 import { exerciseCatalog, localizedText, type CatalogExercise } from '@/data/exercises'
+import { useConfirm } from '@/hooks/useConfirm'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
 import { catalogIdForName, exerciseTakesWeight } from '@/lib/exerciseRef'
 import { MAX_TARGET_VALUE } from '@/lib/limits'
@@ -19,7 +20,7 @@ import {
 import { formatMetricValue, metricOptions } from '@/lib/metrics'
 import { localDateKey } from '@/lib/dateKey'
 import { catalogExerciseRef, loadSessions, type Metric } from '@/lib/routines'
-import { inputField, primaryButton, secondaryButton } from '@/lib/styles'
+import { dangerButton, inputField, primaryButton, secondaryButton } from '@/lib/styles'
 import { formatWeight, toKilograms } from '@/lib/units'
 import { weightInputMax } from '@/lib/weightInput'
 
@@ -44,23 +45,6 @@ function performedAtFromDate(dateKey: string): string {
   return new Date(Number(year), Number(month) - 1, Number(day), 12).toISOString()
 }
 
-function TrashIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.8}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="size-5"
-    >
-      <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
-    </svg>
-  )
-}
-
 function MinusIcon() {
   return (
     <svg
@@ -79,6 +63,7 @@ function MinusIcon() {
 
 export function LogPage() {
   const { t, i18n } = useTranslation()
+  const { ask, confirmDialog } = useConfirm()
   const unit = useWeightUnit()
   const language = i18n.resolvedLanguage ?? i18n.language
   const idPrefix = useId()
@@ -176,13 +161,16 @@ export function LogPage() {
   }
 
   function handleDelete(result: LoggedResult) {
-    if (!window.confirm(t('log.deleteConfirm', { name: result.exerciseName }))) {
-      return
-    }
-
-    setSaved(false)
-    setFailed(removeLoggedResult(result.id) ? null : 'delete')
-    setResults(loadLoggedResults())
+    ask({
+      message: t('log.deleteConfirm', { name: result.exerciseName }),
+      confirm: t('log.deleteAction'),
+      keep: t('common.keepIt'),
+      onConfirm: () => {
+        setSaved(false)
+        setFailed(removeLoggedResult(result.id) ? null : 'delete')
+        setResults(loadLoggedResults())
+      },
+    })
   }
 
   return (
@@ -391,9 +379,9 @@ export function LogPage() {
                     type="button"
                     onClick={() => handleDelete(result)}
                     aria-label={t('log.delete', { name: result.exerciseName })}
-                    className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-ink-muted transition-colors hover:bg-surface hover:text-danger"
+                    className={dangerButton}
                   >
-                    <TrashIcon />
+                    {t('routines.delete')}
                   </button>
                 </article>
               </li>
@@ -401,6 +389,7 @@ export function LogPage() {
           </ol>
         )}
       </section>
+      {confirmDialog}
     </div>
   )
 }

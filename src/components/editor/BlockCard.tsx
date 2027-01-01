@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Chevron } from '@/components/Chevron'
+import { MoveButtons } from '@/components/MoveButtons'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
 import {
   blockLegendKeys,
@@ -10,7 +11,7 @@ import {
 } from '@/lib/routineForm'
 import type { Block } from '@/lib/blockModel'
 import { blockPreset } from '@/lib/blockPreset'
-import { dangerButton, iconButton } from '@/lib/styles'
+import { dangerButton } from '@/lib/styles'
 import { BlockFields } from './BlockFields'
 
 /** One block of the editor: a one-line summary that opens into its fields. */
@@ -61,26 +62,13 @@ export function BlockCard({
             <Chevron open={open} />
           </button>
         </h3>
-        <button
-          id={`${block.id}-up`}
-          type="button"
-          onClick={() => onMove(-1)}
-          disabled={index === 0}
-          aria-label={`${t('editor.moveUp')}: ${label}`}
-          className={`${iconButton} shrink-0`}
-        >
-          ↑
-        </button>
-        <button
-          id={`${block.id}-down`}
-          type="button"
-          onClick={() => onMove(1)}
-          disabled={index === count - 1}
-          aria-label={`${t('editor.moveDown')}: ${label}`}
-          className={`${iconButton} shrink-0`}
-        >
-          ↓
-        </button>
+        <MoveButtons
+          index={index}
+          count={count}
+          upLabel={`${t('editor.moveUp')}: ${label}`}
+          downLabel={`${t('editor.moveDown')}: ${label}`}
+          onMove={onMove}
+        />
       </div>
 
       {open ? (

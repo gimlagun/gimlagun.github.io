@@ -18,7 +18,8 @@
     "cancel": "Cancel",
     "loading": "Loading…",
     "showAll": "Show all ({{count}})",
-    "showLess": "Show less"
+    "showLess": "Show less",
+    "keepIt": "Keep it"
   },
   "metrics": {
     "reps": "Reps",
@@ -195,9 +196,6 @@
     "searchEmpty": "No routines match your search.",
     "edit": "Edit",
     "delete": "Delete",
-    "deleteConfirm": "Delete this routine?",
-    "deleteConfirmPlans_one": "Delete this routine? It leaves your list, but {{count}} plan keeps using it.",
-    "deleteConfirmPlans_other": "Delete this routine? It leaves your list, but {{count}} plans keep using it.",
     "planOnlyNotice": "This routine is not in your list. It is only kept because a plan uses it.",
     "addToMine": "Add to my routines",
     "exportGarmin": "Export to Garmin",
@@ -216,7 +214,10 @@
       "rest": "Rest",
       "restBetweenExercises": "Rest between exercises",
       "restBetweenRounds": "Rest between rounds"
-    }
+    },
+    "deleted": "{{name}} deleted.",
+    "deletedKept_one": "{{name}} is off your list. {{count}} plan keeps using it.",
+    "deletedKept_other": "{{name}} is off your list. {{count}} plans keep using it."
   },
   "drafts": {
     "found": "You have unsaved changes from last time.",
@@ -358,7 +359,9 @@
     "errorRange": "A range cannot end below where it starts.",
     "notFound": "Routine not found",
     "backToRoutines": "Back to routines",
-    "saveForPlan": "Save a copy for this plan"
+    "saveForPlan": "Save a copy for this plan",
+    "discardChanges": "Discard changes",
+    "keepEditing": "Keep editing"
   },
   "workout": {
     "elapsed": "Elapsed",
@@ -528,7 +531,9 @@
       "afterBreak": "no more than {{weight}}, or go lighter",
       "useFor": "Use the suggestion · {{name}}",
       "undoFor": "Undo the suggestion · {{name}}"
-    }
+    },
+    "keepTraining": "Keep training",
+    "discardAction": "Discard workout"
   },
   "data": {
     "title": "Data & backup",
@@ -588,7 +593,8 @@
     "shareAction": "Share backup",
     "shareFailed": "The backup could not be shared. Try Download backup instead.",
     "importSynced": "Google Drive sync is on: replacing the data here will also replace it on your other synced devices.",
-    "dangerSynced": "The copy in your Google Drive stays, and sync is turned off on this device. Delete the cloud copy under Google Drive sync if you want it gone too."
+    "dangerSynced": "The copy in your Google Drive stays, and sync is turned off on this device. Delete the cloud copy under Google Drive sync if you want it gone too.",
+    "keepData": "Keep my data"
   },
   "library": {
     "title": "Library",
@@ -715,9 +721,7 @@
     "showOlder": "Show older",
     "delete": "Delete workout",
     "deleteSession": "Delete workout: {{name}}, {{date}}",
-    "deleteConfirm": "Delete the {{name}} workout from {{date}}?",
     "deleted": "{{name}} deleted.",
-    "undo": "Undo",
     "saveError": "Could not save: browser storage is full or unavailable.",
     "loggedByHand": "Logged by hand",
     "manage": "Edit or delete",
@@ -748,7 +752,8 @@
     "emptyBody": "No results logged yet.",
     "delete": "Delete {{name}} result",
     "deleteConfirm": "Delete this {{name}} result?",
-    "backToProgress": "Back to progress"
+    "backToProgress": "Back to progress",
+    "deleteAction": "Delete result"
   },
   "progress": {
     "bodyWeightRatio": "≈ {{ratio}} × your body weight",
@@ -1257,8 +1262,6 @@
     "daysAgo_one": "yesterday",
     "daysAgo_other": "{{count}} days ago",
     "chooseAnother": "Choose another",
-    "moveUp": "Move up",
-    "moveDown": "Move down",
     "moveUpLabel": "Move {{routine}} up",
     "moveDownLabel": "Move {{routine}} down",
     "offer": {
@@ -1484,7 +1487,8 @@
     "fixesTitle": "The AI gave a range. The routine starts at the low end:",
     "save": "Save changes",
     "saveNew": "Save as a new routine",
-    "choiceResets": "This undoes the changes you made in the review. Continue?"
+    "choiceResets": "This undoes the changes you made in the review. Continue?",
+    "keepChanges": "Keep my changes"
   },
   "planGenerator": {
     "goals": {

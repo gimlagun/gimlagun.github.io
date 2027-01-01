@@ -110,6 +110,10 @@ all pass.
   (14 px: labels, chips, buttons). `text-xs` is only for what nobody needs to read. What people choose by, such as time,
   level and equipment, goes in normal ink. Numbers that change or line up take `tabular-nums`, never `font-mono`. The
   running workout has its own sizes, which follow the screen.
+- Shared parts, one of each. `useConfirm` asks before what cannot be undone, with buttons that name the action, and never
+  `window.confirm` (only `AppErrorBoundary`, which works when the app does not). A routine or a workout is deleted at once, with
+  `UndoNotice`. `Disclosure` is what opens in place, or `Chevron` when the line that opens it is not a plain `<details>`. `choiceChip`
+  is every chip, `MoveButtons` reorders, `dangerButton` deletes or removes, and `bottomBar` holds the main action of a long page.
 - Color: `accent` (indigo) is only for the main action, the chosen option and links. `effort` (orange) is for effort,
   progress and records: `bg-effort` as a fill, `text-effort-strong` for text and thin lines, `bg-effort-soft` behind them.
 - Responsive: mobile-first. Default styles target phones; add `sm:`, `md:`, `lg:` and `display:`

@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { MAX_TARGET_VALUE, MAX_WEIGHT_KG } from '@/lib/limits'
 import { loadLoggedResults, saveLoggedResults, type LoggedResult } from '@/lib/loggedResults'
 import { LogPage } from './LogPage'
+import { answerQuestion } from '@/test/question'
 
 function renderPage() {
   return render(
@@ -59,10 +60,10 @@ describe('LogPage', () => {
 
   it('deletes a logged result after confirming', () => {
     saveLoggedResults([savedResult])
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
     renderPage()
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete Pull-up result' }))
+    answerQuestion('Delete result')
 
     expect(loadLoggedResults()).toEqual([])
     expect(screen.queryByRole('heading', { name: 'Pull-up' })).not.toBeInTheDocument()
@@ -70,10 +71,10 @@ describe('LogPage', () => {
 
   it('keeps a result when deletion is cancelled', () => {
     saveLoggedResults([savedResult])
-    vi.spyOn(window, 'confirm').mockReturnValue(false)
     renderPage()
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete Pull-up result' }))
+    answerQuestion('Keep it')
 
     expect(loadLoggedResults()).toEqual([savedResult])
   })

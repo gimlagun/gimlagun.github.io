@@ -26,6 +26,7 @@ import {
   saveSessions,
   type Routine,
 } from '@/lib/routines'
+import { answerQuestion, askedQuestion } from '@/test/question'
 
 // Warm every lazily loaded route once so renders resolve on a microtask,
 // even in tests that switch on fake timers before rendering.
@@ -67,13 +68,6 @@ function at<T>(items: T[], index: number): T {
     throw new Error(`Expected an item at index ${index}`)
   }
   return item
-}
-
-/** Finishes the workout, accepting the question about sets that are not done. */
-function finishWorkout() {
-  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
-  pressFinish()
-  confirm.mockRestore()
 }
 
 type BlockKind = 'sets' | 'circuit' | 'interval' | 'amrap' | 'emom' | 'ladder' | 'forTime'
@@ -564,7 +558,7 @@ describe('App', () => {
       tickSet(/kettlebell swing.*round 1/i)
       expect(screen.getByText('1 / 4 sets')).toBeInTheDocument()
 
-      finishWorkout()
+      pressFinish()
 
       const session = loadSessions()[0]
       expect(session?.items).toHaveLength(1)
@@ -611,7 +605,7 @@ describe('App', () => {
       act(() => vi.advanceTimersByTime(59_000))
       expect(screen.getByText('1 / 2 sets')).toBeInTheDocument()
 
-      finishWorkout()
+      pressFinish()
 
       const session = loadSessions()[0]
       expect(session?.items).toHaveLength(1)
@@ -653,7 +647,7 @@ describe('App', () => {
       fireEvent.click(screen.getByRole('button', { name: /undo/i }))
       expect(screen.getByText('Rounds: 1')).toBeInTheDocument()
 
-      finishWorkout()
+      pressFinish()
       expect(loadSessions()[0]?.items).toHaveLength(1)
     } finally {
       vi.useRealTimers()
@@ -675,7 +669,7 @@ describe('App', () => {
       fireEvent.click(screen.getByRole('button', { name: 'AMRAP · More' }))
       fireEvent.click(screen.getByRole('button', { name: 'AMRAP · More' }))
       fireEvent.click(screen.getByRole('button', { name: 'AMRAP · Less' }))
-      finishWorkout()
+      pressFinish()
       expect(loadSessions()[0]?.items).toHaveLength(1)
     } finally {
       vi.useRealTimers()
@@ -701,7 +695,7 @@ describe('App', () => {
       act(() => vi.advanceTimersByTime(60_000))
       expect(emom()).toHaveTextContent('Done')
 
-      finishWorkout()
+      pressFinish()
       expect(loadSessions()[0]?.items).toHaveLength(4)
     } finally {
       vi.useRealTimers()
@@ -725,7 +719,7 @@ describe('App', () => {
       ).toBeInTheDocument()
 
       tickSet(/thruster.*round 1/i)
-      finishWorkout()
+      pressFinish()
 
       expect(loadSessions()[0]?.items[0]?.target.value).toBe(2)
     } finally {
@@ -742,7 +736,7 @@ describe('App', () => {
 
       expect(screen.getByText(/time cap/i)).toBeInTheDocument()
       tickSet(/burpee.*round 1/i)
-      finishWorkout()
+      pressFinish()
 
       const session = loadSessions()[0]
       expect(session?.items).toHaveLength(1)
@@ -1038,7 +1032,7 @@ describe('App', () => {
 
     tickSet(/bench press.*set 1/i)
     fireEvent.click(screen.getByRole('button', { name: 'Solid' }))
-    finishWorkout()
+    pressFinish()
 
     expect(loadSessions()[0]?.items[0]?.actual.rpe).toBe(8)
 
@@ -1111,18 +1105,19 @@ describe('App', () => {
   })
 
   it('guards unsaved editor changes', async () => {
-    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false)
+    await renderAt('/routines/new')
+    fireEvent.change(screen.getByLabelText('Routine name'), { target: { value: 'Draft' } })
+    fireEvent.click(screen.getByRole('link', { name: /cancel/i }))
 
-    try {
-      await renderAt('/routines/new')
-      fireEvent.change(screen.getByLabelText('Routine name'), { target: { value: 'Draft' } })
-      fireEvent.click(screen.getByRole('link', { name: /cancel/i }))
+    answerQuestion('Keep editing')
+    expect(askedQuestion()).toBeNull()
+    expect(screen.getByRole('heading', { level: 1, name: /new routine/i })).toBeInTheDocument()
 
-      expect(confirmSpy).toHaveBeenCalled()
-      expect(screen.getByRole('heading', { level: 1, name: /new routine/i })).toBeInTheDocument()
-    } finally {
-      confirmSpy.mockRestore()
-    }
+    fireEvent.click(screen.getByRole('link', { name: /cancel/i }))
+    answerQuestion('Discard changes')
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /what do you want to train/i }),
+    ).toBeInTheDocument()
   })
 
   it('shows the last performance for an exercise', async () => {
@@ -1433,7 +1428,7 @@ describe('App', () => {
       tickSet(/bench press.*set 1/i)
       expect(screen.getByText('1 / 2 sets')).toBeInTheDocument()
 
-      finishWorkout()
+      pressFinish()
 
       expect(screen.getByRole('heading', { name: 'Workout saved' })).toBeInTheDocument()
 
@@ -1459,7 +1454,7 @@ describe('App', () => {
       tickSet(/bench press.*set 1/i)
       tickSet(/bench press.*set 2/i)
       expect(screen.getByText('2 / 2 sets')).toBeInTheDocument()
-      finishWorkout()
+      pressFinish()
 
       expect(screen.getByRole('heading', { name: 'Workout complete' })).toBeInTheDocument()
     } finally {
@@ -1691,7 +1686,7 @@ describe('App', () => {
 
     await renderAt(`/workout/${pushDay.id}`)
     tickSet(/bench press.*set 1/i)
-    finishWorkout()
+    pressFinish()
 
     expect(screen.getByText('Next: Pull day')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Open plan' })).toHaveAttribute('href', '/plans/plan-1')
@@ -1738,10 +1733,9 @@ describe('routines list and storage failures', () => {
     return { ...pushDay, id, name }
   }
 
-  it('moves focus to the neighbouring visible card when deleting while searching', async () => {
+  it('deletes at once while searching, and Undo puts the routine back in its place', async () => {
     const filler = Array.from({ length: 8 }, (_, index) => named(`f${index}`, `Filler ${index}`))
     saveRoutines([...filler, named('z1', 'Zeta one'), named('z2', 'Zeta two')])
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
     await renderAt('/routines')
 
     fireEvent.change(screen.getByRole('searchbox', { name: /search routines/i }), {
@@ -1749,15 +1743,17 @@ describe('routines list and storage failures', () => {
     })
     fireEvent.click(screen.getByRole('button', { name: /more options · zeta one/i }))
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
-    confirm.mockRestore()
 
-    const remaining = screen.getByRole('heading', { name: 'Zeta two' }).closest('li')
-    expect(remaining).toHaveFocus()
+    expect(screen.queryByRole('heading', { name: 'Zeta one' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Undo' })).toHaveFocus()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    expect(screen.getByRole('heading', { name: 'Zeta one' })).toHaveFocus()
+    expect(loadRoutines().map(({ id }) => id)).toEqual([...filler.map(({ id }) => id), 'z1', 'z2'])
   })
 
   it('shows one alert on every page when a routine cannot be stored', async () => {
     saveRoutines([pushDay, circuitDay])
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
     await renderAt('/routines')
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 
@@ -1767,7 +1763,6 @@ describe('routines list and storage failures', () => {
     fireEvent.click(screen.getByRole('button', { name: /more options · circuit day/i }))
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
     await act(async () => {})
-    confirm.mockRestore()
 
     expect(screen.getAllByRole('alert')).toHaveLength(1)
     expect(screen.getByRole('alert')).toHaveTextContent(/could not save/i)

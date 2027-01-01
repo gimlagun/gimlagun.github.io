@@ -1,6 +1,7 @@
 import { memo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { Disclosure } from '@/components/Disclosure'
 import { BlockTimesList } from '@/components/workout/BlockTimesList'
 import { totalEntries } from '@/lib/blockHelpers'
 import { exercisePath } from '@/lib/exercisePath'
@@ -96,14 +97,18 @@ export const SessionCard = memo(function SessionCard({
         </p>
       ) : null}
 
-      <details className="mt-4 border-t border-line pt-3">
-        <summary className="cursor-pointer text-detail font-medium text-accent">
-          {t('history.details')}
-          <span className="sr-only">
-            {' '}
-            · {session.routineName} · {date}
-          </span>
-        </summary>
+      <Disclosure
+        className="mt-4 border-t border-line pt-1"
+        summary={
+          <>
+            {t('history.details')}
+            <span className="sr-only">
+              {' '}
+              · {session.routineName} · {date}
+            </span>
+          </>
+        }
+      >
         <NoteField note={session.notes} onSave={saveNotes} />
         <ul className="mt-3 flex flex-col gap-3">
           {groupItems(session.items).map((group) => (
@@ -130,17 +135,13 @@ export const SessionCard = memo(function SessionCard({
         </ul>
         <button
           type="button"
-          onClick={() => {
-            if (window.confirm(t('history.deleteConfirm', { name: session.routineName, date }))) {
-              onDelete(session.id)
-            }
-          }}
+          onClick={() => onDelete(session.id)}
           aria-label={t('history.deleteSession', { name: session.routineName, date })}
-          className={`${dangerButton} mt-4 border border-line`}
+          className={`${dangerButton} mt-4`}
         >
           {t('history.delete')}
         </button>
-      </details>
+      </Disclosure>
     </article>
   )
 })

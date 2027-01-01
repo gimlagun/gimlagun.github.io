@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
+import { useConfirm } from '@/hooks/useConfirm'
 import { useSync, useSyncMessage } from '@/hooks/useSync'
 import { formatDate } from '@/lib/locale'
 import { dangerButton, primaryButton, secondaryButton } from '@/lib/styles'
@@ -8,6 +9,7 @@ import { connectSync, deleteCloudCopy, disconnectSync, prepareConnect, syncNow }
 
 export function SyncCard() {
   const { t } = useTranslation()
+  const { ask, confirmDialog } = useConfirm()
   const sync = useSync()
   const message = useSyncMessage()
   const [open, setOpen] = useState(false)
@@ -38,11 +40,16 @@ export function SyncCard() {
     void connectSync()
   }
 
-  async function handleDeleteCloud() {
-    if (!window.confirm(t('sync.deleteConfirm'))) {
-      return
-    }
+  function askDeleteCloud() {
+    ask({
+      message: t('sync.deleteConfirm'),
+      confirm: t('sync.deleteCloud'),
+      keep: t('common.keepIt'),
+      onConfirm: () => void handleDeleteCloud(),
+    })
+  }
 
+  async function handleDeleteCloud() {
     const deleted = await deleteCloudCopy()
     setNotice(deleted ? t('sync.deleted') : t('sync.deleteFailed'))
   }
@@ -81,11 +88,7 @@ export function SyncCard() {
             >
               {t('sync.disconnect')}
             </button>
-            <button
-              type="button"
-              onClick={() => void handleDeleteCloud()}
-              className={`${dangerButton} border border-line`}
-            >
+            <button type="button" onClick={askDeleteCloud} className={dangerButton}>
               {t('sync.deleteCloud')}
             </button>
           </div>
@@ -136,6 +139,7 @@ export function SyncCard() {
       >
         {notice ?? message}
       </p>
+      {confirmDialog}
     </section>
   )
 }

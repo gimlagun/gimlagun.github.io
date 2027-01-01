@@ -2,6 +2,7 @@ import { useMemo, useState, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { BackLink } from '@/components/BackLink'
+import { Disclosure } from '@/components/Disclosure'
 import { ExerciseDetails } from '@/components/ExerciseDetails'
 import { ExerciseChart } from '@/components/history/ExerciseChart'
 import { PeriodSelect } from '@/components/history/PeriodSelect'
@@ -200,20 +201,18 @@ function ExerciseScreen({ slug }: { slug: string }) {
       </header>
 
       {catalog ? (
-        <details
+        <Disclosure
+          boxed
           open={showDetails}
-          onToggle={(event) => setShowDetails(event.currentTarget.open)}
-          className="rounded-2xl border border-line px-4 py-3"
+          onToggle={setShowDetails}
+          summary={<>{t('workout.howTo')}</>}
         >
-          <summary className="cursor-pointer text-detail font-medium text-accent">
-            {t('workout.howTo')}
-          </summary>
           {showDetails ? (
             <div className="mt-3 max-w-2xl">
               <ExerciseDetails exercise={catalog} />
             </div>
           ) : null}
-        </details>
+        </Disclosure>
       ) : null}
 
       {!exercise || !series ? (

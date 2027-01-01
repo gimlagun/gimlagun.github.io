@@ -1,6 +1,7 @@
 import { Fragment, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { MoveButtons } from '@/components/MoveButtons'
 import { useCopyRoutine } from '@/hooks/useCopyRoutine'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
@@ -240,26 +241,13 @@ function PlanRoutineRow({
                     {t('routines.edit')}
                   </Link>
                 )}
-                {index > 0 ? (
-                  <button
-                    type="button"
-                    onClick={() => move(-1)}
-                    aria-label={t('plans.moveUpLabel', { routine: routine.name })}
-                    className={compactButton}
-                  >
-                    {t('plans.moveUp')}
-                  </button>
-                ) : null}
-                {index < plan.routineIds.length - 1 ? (
-                  <button
-                    type="button"
-                    onClick={() => move(1)}
-                    aria-label={t('plans.moveDownLabel', { routine: routine.name })}
-                    className={compactButton}
-                  >
-                    {t('plans.moveDown')}
-                  </button>
-                ) : null}
+                <MoveButtons
+                  index={index}
+                  count={plan.routineIds.length}
+                  upLabel={t('plans.moveUpLabel', { routine: routine.name })}
+                  downLabel={t('plans.moveDownLabel', { routine: routine.name })}
+                  onMove={move}
+                />
               </div>
             </>
           ) : (

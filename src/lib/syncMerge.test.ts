@@ -141,6 +141,19 @@ describe('mergeSync', () => {
     expect(names(mergeSync(deleted, editedLater, keep).data)).toEqual(['B'])
   })
 
+  it('keeps a deleted item that Undo brought back, also where the delete had arrived', () => {
+    const data = dataWith([routine('r1', 'A')])
+    const base = snapshot(data)
+    const deleted = { data: dataWith([]), meta: touchMeta(base.meta, dataWith([]), T + 5000) }
+    // The same item, unchanged, and even with the clock standing still.
+    const undone = { data, meta: touchMeta(deleted.meta, data, T + 5000) }
+
+    for (const other of [base, deleted]) {
+      expect(names(mergeSync(undone, other, keep).data)).toEqual(['A'])
+      expect(names(mergeSync(other, undone, keep).data)).toEqual(['A'])
+    }
+  })
+
   it('breaks a tie on the hash, the same way on both sides', () => {
     const a = {
       data: dataWith([routine('r1', 'A')]),

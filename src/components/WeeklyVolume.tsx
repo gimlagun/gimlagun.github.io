@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { Disclosure } from '@/components/Disclosure'
 import { formatNumber } from '@/lib/locale'
 import type { MuscleVolume } from '@/lib/planVolume'
 
@@ -31,12 +32,9 @@ export function WeeklyVolume({
   )
 
   return folded ? (
-    <details>
-      <summary className="cursor-pointer text-detail font-medium text-accent">
-        {t('planGenerator.volumeTitle')}
-      </summary>
+    <Disclosure summary={<>{t('planGenerator.volumeTitle')}</>}>
       <div className="mt-2">{chips}</div>
-    </details>
+    </Disclosure>
   ) : (
     <section className="flex flex-col gap-2">
       <h3 className="text-detail font-semibold">{t('planGenerator.volumeTitle')}</h3>

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { Disclosure } from '@/components/Disclosure'
 import { equipmentIds, sportIds, type EquipmentId, type SportId } from '@/data/exercises'
 import {
   easeOnAreaIds,
@@ -43,10 +44,7 @@ export function EquipmentPicker({
           </button>
         ))}
       </div>
-      <details className="rounded-xl border border-line p-3">
-        <summary className="cursor-pointer text-detail font-medium">
-          {t('planGenerator.editEquipment')}
-        </summary>
+      <Disclosure boxed summary={<>{t('planGenerator.editEquipment')}</>}>
         <div className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-3">
           {equipmentIds.map((id) => (
             <label key={id} className="flex items-center gap-2 text-detail">
@@ -60,7 +58,7 @@ export function EquipmentPicker({
           ))}
         </div>
         <p className="mt-3 text-detail text-ink-muted">{t('planGenerator.doorHint')}</p>
-      </details>
+      </Disclosure>
     </>
   )
 }

@@ -13,6 +13,7 @@ import { saveStarterAnswers } from '@/lib/starter'
 import { swapExerciseNumber } from '@/test/swapHelpers'
 import { testPlan } from '@/test/plans'
 import { PlanGeneratorPage } from './PlanGeneratorPage'
+import { answerQuestion } from '@/test/question'
 
 function renderPage(path = '/') {
   return render(
@@ -174,8 +175,8 @@ describe('PlanGeneratorPage', () => {
     swapExerciseNumber()
     expect(scrollTo).toHaveBeenCalledTimes(1)
 
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
     fireEvent.click(screen.getByRole('button', { name: 'Change answers' }))
+    answerQuestion('Discard changes')
     expect(scrollTo).toHaveBeenCalledTimes(2)
   })
 })

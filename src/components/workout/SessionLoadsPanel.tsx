@@ -1,5 +1,6 @@
 import { useState, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Disclosure } from '@/components/Disclosure'
 import { NextStepRow } from '@/components/workout/NextStepRow'
 import { StepperField } from '@/components/workout/SetFields'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
@@ -157,12 +158,14 @@ export function SessionLoadsPanel({
         <ul className="mt-2 flex flex-col divide-y divide-line">{main.map(loadRow)}</ul>
       ) : null}
       {optional.length > 0 ? (
-        <details open={main.length === 0} className="mt-2 border-t border-line">
-          <summary className="flex min-h-11 cursor-pointer items-center text-base font-medium text-accent roomy:min-h-12 roomy:text-lg display:min-h-16 display:text-2xl">
-            {t('workout.optionalLoads')}
-          </summary>
+        <Disclosure
+          open={main.length === 0}
+          summaryClassName="min-h-11 text-base font-medium roomy:min-h-12 roomy:text-lg display:min-h-16 display:text-2xl"
+          className="mt-2 border-t border-line"
+          summary={<>{t('workout.optionalLoads')}</>}
+        >
           <ul className="flex flex-col divide-y divide-line">{optional.map(loadRow)}</ul>
-        </details>
+        </Disclosure>
       ) : null}
     </section>
   )

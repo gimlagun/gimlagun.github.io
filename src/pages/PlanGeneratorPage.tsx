@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { useConfirm } from '@/hooks/useConfirm'
 import { BackLink } from '@/components/BackLink'
 import { DraftNotice } from '@/components/DraftNotice'
 import { PlanDisclaimer } from '@/components/PlanDisclaimer'
@@ -52,7 +53,7 @@ import { hashString } from '@/lib/random'
 import { loadSessions } from '@/lib/routines'
 import { loadStarterAnswers } from '@/lib/starter'
 import type { BlockEdit } from '@/lib/swapExercise'
-import { choiceChip, inputField, primaryButton, secondaryButton } from '@/lib/styles'
+import { bottomBar, choiceChip, inputField, primaryButton, secondaryButton } from '@/lib/styles'
 import { countEvent } from '@/lib/usage'
 import { longestRunSeconds, runLimitSeconds } from '@/lib/runs'
 
@@ -96,6 +97,7 @@ function performedIdsFromSessions(): string[] {
 
 export function PlanGeneratorPage() {
   const { t, i18n } = useTranslation()
+  const { ask, confirmDialog } = useConfirm()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const { getPlan } = usePlans()
@@ -239,9 +241,22 @@ export function PlanGeneratorPage() {
     isDraft: isGeneratedPlanDraft,
   })
 
+  function askToRestore() {
+    if (draft.dirty) {
+      ask({
+        message: t('editor.unsavedConfirm'),
+        confirm: t('editor.discardChanges'),
+        keep: t('editor.keepEditing'),
+        onConfirm: restoreDraft,
+      })
+    } else {
+      restoreDraft()
+    }
+  }
+
   function restoreDraft() {
     const offer = draft.offer
-    if (!offer || (draft.dirty && !window.confirm(t('editor.unsavedConfirm')))) {
+    if (!offer) {
       return
     }
 
@@ -273,7 +288,7 @@ export function PlanGeneratorPage() {
     <DraftNotice
       offered={draft.offer !== null}
       saveFailed={draft.saveFailed}
-      onRestore={restoreDraft}
+      onRestore={askToRestore}
       onDiscard={draft.dismissOffer}
     />
   )
@@ -322,12 +337,22 @@ export function PlanGeneratorPage() {
     show(preview.options, next, false)
   }
 
-  function buildCustom() {
-    if (edited && !window.confirm(t('planGenerator.changeAnswersConfirm'))) {
-      return
+  /** Does it at once, unless the user's changes would go with it. */
+  function discardThen(action: () => void) {
+    if (edited) {
+      ask({
+        message: t('planGenerator.changeAnswersConfirm'),
+        confirm: t('editor.discardChanges'),
+        keep: t('editor.keepEditing'),
+        onConfirm: action,
+      })
+    } else {
+      action()
     }
+  }
 
-    regenerateAll()
+  function buildCustom() {
+    discardThen(regenerateAll)
   }
 
   function regenerateOneDay(index: number) {
@@ -367,14 +392,12 @@ export function PlanGeneratorPage() {
   }
 
   function changeAnswers() {
-    if (edited && !window.confirm(t('planGenerator.changeAnswersConfirm'))) {
-      return
-    }
-
-    setPreview(null)
-    setEdited(false)
-    setSwaps({})
-    setGeneration(0)
+    discardThen(() => {
+      setPreview(null)
+      setEdited(false)
+      setSwaps({})
+      setGeneration(0)
+    })
   }
 
   const isLibraryPlan = preview?.notes.some((note) => note.code === 'library-plan') ?? false
@@ -494,6 +517,7 @@ export function PlanGeneratorPage() {
           onUndoEdit={undoEdit}
           swapOptions={withJumpLimits(preview.options, { age, jumps })}
         />
+        {confirmDialog}
       </div>
     )
   }
@@ -636,7 +660,7 @@ export function PlanGeneratorPage() {
 
       <PlanDisclaimer />
 
-      <div>
+      <div data-bottom-bar className={bottomBar}>
         <button type="submit" className={primaryButton}>
           {t('planGenerator.generate')}
         </button>
@@ -666,6 +690,7 @@ export function PlanGeneratorPage() {
           </ul>
         </section>
       )}
+      {confirmDialog}
     </form>
   )
 }

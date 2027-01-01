@@ -40,7 +40,6 @@ describe('HistoryPage and replaced data', () => {
     })
     expect(screen.getAllByText('Pull day').length).toBeGreaterThan(0)
 
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
     act(() => {
       screen.getByRole('button', { name: /^Delete workout: Legs/ }).click()
     })

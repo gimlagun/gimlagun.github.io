@@ -35,6 +35,9 @@ on the user's situation; the first match wins:
 | Routines, no plan, something finished today | Done today, and the next routine with a quieter Start |
 | Routines, no plan                           | The next routine, **Start**                           |
 
+- **Deleting a routine** asks nothing. `UndoNotice`, a bar at the bottom, says it and puts it back in its place until the user
+  goes to another screen (`undoDelete` of `RoutinesProvider`). Deleting it on its own page opens the home, with the same bar. A
+  routine that a plan uses only leaves the list, and the bar says so.
 - **`PlanCheckNote`**, one line under `PlanNextCard` about the plan's optional check ("Seeing that it worked" in
   `docs/training-plans.md`), never before the first workout.
 - **`InstallInvitation`**, one row under the card for people who came back ("Installing the app", below).

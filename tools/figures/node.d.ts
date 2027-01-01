@@ -4,6 +4,7 @@ declare module 'node:child_process' {
   export function spawn(command: string, args: string[], options: { stdio: 'ignore' }): Child
 }
 declare module 'node:fs' {
+  export function rmSync(path: string, options?: { recursive?: boolean; force?: boolean }): void
   export function existsSync(path: string): boolean
   export function mkdirSync(path: string, options: { recursive: true }): void
   export function readFileSync(path: string, encoding: 'utf8' | 'base64'): string

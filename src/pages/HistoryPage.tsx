@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router-dom'
+import { UndoNotice } from '@/components/UndoNotice'
 import { BackupReminder } from '@/components/history/BackupReminder'
 import { LoggedCard } from '@/components/history/LoggedCard'
 import { SaveError } from '@/components/history/SaveError'
@@ -18,7 +19,7 @@ import {
   type PerformedItem,
   type WorkoutSession,
 } from '@/lib/routines'
-import { compactButton, inputField, primaryButton, secondaryButton } from '@/lib/styles'
+import { inputField, primaryButton, secondaryButton } from '@/lib/styles'
 import { toDisplayWeight } from '@/lib/units'
 
 /** Whole months are shown until at least this many entries are on screen. */
@@ -82,7 +83,6 @@ export function HistoryPage() {
   const [restored, setRestored] = useState<string | null>(null)
   const [deleteFailed, setDeleteFailed] = useState(false)
   const current = useRef(sessions)
-  const undoRef = useRef<HTMLButtonElement>(null)
 
   /** Stores the new history; the page only changes when that worked. */
   const commit = useCallback((next: WorkoutSession[]) => {
@@ -168,12 +168,6 @@ export function HistoryPage() {
   )
 
   useEffect(() => {
-    if (removed) {
-      undoRef.current?.focus()
-    }
-  }, [removed])
-
-  useEffect(() => {
     if (restored) {
       document.getElementById(`session-${restored}`)?.focus()
       setRestored(null)
@@ -253,17 +247,6 @@ export function HistoryPage() {
 
       <BackupReminder sessions={sessions} />
 
-      {removed ? (
-        <div
-          role="status"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface-raised px-4 py-3 text-detail"
-        >
-          <span>{t('history.deleted', { name: removed.routineName })}</span>
-          <button ref={undoRef} type="button" onClick={undoDelete} className={compactButton}>
-            {t('history.undo')}
-          </button>
-        </div>
-      ) : null}
       {deleteFailed ? <SaveError /> : null}
 
       {empty ? (
@@ -378,6 +361,14 @@ export function HistoryPage() {
           ) : null}
         </>
       )}
+
+      {removed ? (
+        <UndoNotice
+          key={removed.id}
+          message={t('history.deleted', { name: removed.routineName })}
+          onUndo={undoDelete}
+        />
+      ) : null}
     </div>
   )
 }

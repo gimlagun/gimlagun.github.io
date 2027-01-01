@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { downloadFile } from '@/lib/downloadFile'
 import { testPlan } from '@/test/plans'
@@ -15,6 +16,7 @@ beforeEach(() => {
     <RoutinesProvider>
       <PlanCalendar plan={testPlan({ timesPerWeek: 2 })} />
     </RoutinesProvider>,
+    { wrapper: MemoryRouter },
   )
   fireEvent.click(screen.getByRole('button', { name: 'Add to your calendar' }))
 })

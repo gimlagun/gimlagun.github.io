@@ -18,7 +18,8 @@
     "cancel": "Utzi",
     "loading": "Kargatzen…",
     "showAll": "Erakutsi guztiak ({{count}})",
-    "showLess": "Erakutsi gutxiago"
+    "showLess": "Erakutsi gutxiago",
+    "keepIt": "Mantendu"
   },
   "metrics": {
     "reps": "Errepikapenak",
@@ -195,9 +196,6 @@
     "searchEmpty": "Ez dago bilaketarekin bat datorren errutinarik.",
     "edit": "Editatu",
     "delete": "Ezabatu",
-    "deleteConfirm": "Errutina hau ezabatu?",
-    "deleteConfirmPlans_one": "Errutina hau ezabatu? Zure zerrendatik kenduko da, baina plan batek erabiltzen jarraituko du.",
-    "deleteConfirmPlans_other": "Errutina hau ezabatu? Zure zerrendatik kenduko da, baina {{count}} planek erabiltzen jarraituko dute.",
     "planOnlyNotice": "Errutina hau ez dago zure zerrendan. Plan batek erabiltzen duelako bakarrik gordetzen da.",
     "addToMine": "Gehitu nire errutinetara",
     "exportGarmin": "Esportatu Garmin-era",
@@ -216,7 +214,10 @@
       "rest": "Atsedena",
       "restBetweenExercises": "Atsedena ariketen artean",
       "restBetweenRounds": "Atsedena erronden artean"
-    }
+    },
+    "deleted": "{{name}} ezabatuta.",
+    "deletedKept_one": "{{name}} ez dago jada zure zerrendan. Plan batek erabiltzen jarraitzen du.",
+    "deletedKept_other": "{{name}} ez dago jada zure zerrendan. {{count}} planek erabiltzen jarraitzen dute."
   },
   "drafts": {
     "found": "Azken aldiko gorde gabeko aldaketak dituzu.",
@@ -358,7 +359,9 @@
     "errorRange": "Tarte batek ezin du hasi baino beherago amaitu.",
     "notFound": "Ez da errutina aurkitu",
     "backToRoutines": "Itzuli errutinetara",
-    "saveForPlan": "Gorde kopia bat plan honetarako"
+    "saveForPlan": "Gorde kopia bat plan honetarako",
+    "discardChanges": "Baztertu aldaketak",
+    "keepEditing": "Jarraitu editatzen"
   },
   "workout": {
     "elapsed": "Denbora",
@@ -528,7 +531,9 @@
       "afterBreak": "jarraitu berdin, {{weight}}, edo egin arinago",
       "useFor": "Erabili iradokizuna · {{name}}",
       "undoFor": "Desegin iradokizuna · {{name}}"
-    }
+    },
+    "keepTraining": "Jarraitu entrenatzen",
+    "discardAction": "Baztertu entrenamendua"
   },
   "data": {
     "title": "Datuak eta segurtasun-kopia",
@@ -588,7 +593,8 @@
     "shareAction": "Partekatu kopia",
     "shareFailed": "Ezin izan da kopia partekatu. Saiatu Deskargatu kopia erabiliz.",
     "importSynced": "Google Drive sinkronizazioa aktibo dago: hemengo datuak ordezkatzean, sinkronizatutako beste gailuetakoak ere ordezkatuko dira.",
-    "dangerSynced": "Zure Google Drive-ko kopia mantentzen da, eta gailu honetan sinkronizazioa desaktibatzen da. Hura ere ezabatu nahi baduzu, erabili Google Drive sinkronizazioko Ezabatu hodeiko kopia."
+    "dangerSynced": "Zure Google Drive-ko kopia mantentzen da, eta gailu honetan sinkronizazioa desaktibatzen da. Hura ere ezabatu nahi baduzu, erabili Google Drive sinkronizazioko Ezabatu hodeiko kopia.",
+    "keepData": "Mantendu nire datuak"
   },
   "library": {
     "title": "Liburutegia",
@@ -715,9 +721,7 @@
     "showOlder": "Ikusi zaharragoak",
     "delete": "Ezabatu entrenamendua",
     "deleteSession": "Ezabatu entrenamendua: {{name}}, {{date}}",
-    "deleteConfirm": "{{name}} entrenamendua ({{date}}) ezabatu?",
     "deleted": "{{name}} ezabatuta.",
-    "undo": "Desegin",
     "saveError": "Ezin izan da gorde: nabigatzailearen biltegia beteta dago edo ez dago erabilgarri.",
     "loggedByHand": "Eskuz erregistratua",
     "manage": "Editatu edo ezabatu",
@@ -748,7 +752,8 @@
     "emptyBody": "Oraindik ez dago emaitzarik erregistratuta.",
     "delete": "Ezabatu {{name}} emaitza",
     "deleteConfirm": "{{name}} emaitza hau ezabatu?",
-    "backToProgress": "Itzuli aurrerapenera"
+    "backToProgress": "Itzuli aurrerapenera",
+    "deleteAction": "Ezabatu emaitza"
   },
   "progress": {
     "bodyWeightRatio": "≈ zure gorputz-pisua × {{ratio}}",
@@ -1257,8 +1262,6 @@
     "daysAgo_one": "atzo",
     "daysAgo_other": "duela {{count}} egun",
     "chooseAnother": "Aukeratu beste bat",
-    "moveUp": "Igo",
-    "moveDown": "Jaitsi",
     "moveUpLabel": "Igo {{routine}}",
     "moveDownLabel": "Jaitsi {{routine}}",
     "offer": {
@@ -1484,7 +1487,8 @@
     "fixesTitle": "IAk tarte bat eman du. Errutina balio txikienetik hasten da:",
     "save": "Gorde aldaketak",
     "saveNew": "Gorde errutina berri gisa",
-    "choiceResets": "Honek berrikuspenean egindako aldaketak desegiten ditu. Jarraitu?"
+    "choiceResets": "Honek berrikuspenean egindako aldaketak desegiten ditu. Jarraitu?",
+    "keepChanges": "Mantendu nire aldaketak"
   },
   "planGenerator": {
     "goals": {

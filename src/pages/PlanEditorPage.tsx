@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { MoveButtons } from '@/components/MoveButtons'
+import { useConfirm } from '@/hooks/useConfirm'
 import { BackLink } from '@/components/BackLink'
 import { DraftNotice } from '@/components/DraftNotice'
 import { TimesPerWeekPicker } from '@/components/TimesPerWeekPicker'
@@ -15,11 +17,12 @@ import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import { isPlanDraft } from '@/lib/formDrafts'
 import type { TrainingPlanInput } from '@/lib/plans'
-import { compactButton, inputField, primaryButton, secondaryButton } from '@/lib/styles'
+import { bottomBar, dangerButton, inputField, primaryButton, secondaryButton } from '@/lib/styles'
 import { countEvent } from '@/lib/usage'
 
 export function PlanEditorPage() {
   const { t, i18n } = useTranslation()
+  const { ask, confirmDialog } = useConfirm()
   const { planId } = useParams()
   const navigate = useNavigate()
   const { getPlan, createPlan, updatePlan } = usePlans()
@@ -72,8 +75,21 @@ export function PlanEditorPage() {
     return routines.find((routine) => routine.libraryRoutineId === libraryId)?.id ?? choice
   }
 
+  function askToRestore() {
+    if (draft.dirty) {
+      ask({
+        message: t('editor.unsavedConfirm'),
+        confirm: t('editor.discardChanges'),
+        keep: t('editor.keepEditing'),
+        onConfirm: restoreDraft,
+      })
+    } else {
+      restoreDraft()
+    }
+  }
+
   function restoreDraft() {
-    if (!draft.offer || (draft.dirty && !window.confirm(t('editor.unsavedConfirm')))) {
+    if (!draft.offer) {
       return
     }
 
@@ -157,13 +173,14 @@ export function PlanEditorPage() {
     }
   }
 
+  const backPath = existing ? `/plans/${existing.id}` : '/plans'
   const addable = selectableRoutines.filter(({ id }) => !sessions.includes(id))
   const addableLibrary = availableLibrary.filter(({ id }) => !sessions.includes(`library:${id}`))
 
   return (
     <form onSubmit={handleSubmit} className="flex max-w-2xl flex-col gap-6 pb-6">
       <header>
-        <BackLink to={existing ? `/plans/${existing.id}` : '/plans'}>
+        <BackLink to={backPath}>
           {existing ? t('plans.backToPlan') : t('plans.backToPlans')}
         </BackLink>
         <h1 className="text-title font-semibold tracking-tight">
@@ -175,7 +192,7 @@ export function PlanEditorPage() {
       <DraftNotice
         offered={draft.offer !== null}
         saveFailed={draft.saveFailed}
-        onRestore={restoreDraft}
+        onRestore={askToRestore}
         onDiscard={draft.dismissOffer}
       />
 
@@ -226,31 +243,18 @@ export function PlanEditorPage() {
                     {index + 1}. {routine}
                   </span>
                   <div className="flex flex-wrap gap-2">
-                    {index > 0 ? (
-                      <button
-                        type="button"
-                        onClick={() => move(index, -1)}
-                        aria-label={t('plans.moveUpLabel', { routine })}
-                        className={compactButton}
-                      >
-                        {t('plans.moveUp')}
-                      </button>
-                    ) : null}
-                    {index < sessions.length - 1 ? (
-                      <button
-                        type="button"
-                        onClick={() => move(index, 1)}
-                        aria-label={t('plans.moveDownLabel', { routine })}
-                        className={compactButton}
-                      >
-                        {t('plans.moveDown')}
-                      </button>
-                    ) : null}
+                    <MoveButtons
+                      index={index}
+                      count={sessions.length}
+                      upLabel={t('plans.moveUpLabel', { routine })}
+                      downLabel={t('plans.moveDownLabel', { routine })}
+                      onMove={(direction) => move(index, direction)}
+                    />
                     <button
                       type="button"
                       onClick={() => setSessions(sessions.filter((_, at) => at !== index))}
                       aria-label={t('plans.editor.removeLabel', { routine })}
-                      className={compactButton}
+                      className={dangerButton}
                     >
                       {t('plans.editor.remove')}
                     </button>
@@ -298,34 +302,39 @@ export function PlanEditorPage() {
         </select>
       </section>
 
-      {error ? (
-        <p role="alert" className="text-detail font-medium text-danger">
-          {error}
-        </p>
-      ) : null}
-
-      <div className="flex flex-wrap items-center gap-3">
+      <div data-bottom-bar className={bottomBar}>
+        {error ? (
+          <p role="alert" className="w-full text-detail font-medium text-danger">
+            {error}
+          </p>
+        ) : null}
         <button type="submit" className={primaryButton}>
           {t('plans.editor.save')}
         </button>
         <Link
-          to={existing ? `/plans/${existing.id}` : '/plans'}
+          to={backPath}
           onClick={(event) => {
             if (!draft.dirty) {
               return
             }
 
-            if (window.confirm(t('editor.unsavedConfirm'))) {
-              draft.clear()
-            } else {
-              event.preventDefault()
-            }
+            event.preventDefault()
+            ask({
+              message: t('editor.unsavedConfirm'),
+              confirm: t('editor.discardChanges'),
+              keep: t('editor.keepEditing'),
+              onConfirm: () => {
+                draft.clear()
+                navigate(backPath)
+              },
+            })
           }}
           className={secondaryButton}
         >
           {t('common.cancel')}
         </Link>
       </div>
+      {confirmDialog}
     </form>
   )
 }

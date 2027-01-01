@@ -6,6 +6,7 @@ import { PlanCheckCard } from '@/components/PlanCheckCard'
 import { PlanDisclaimer } from '@/components/PlanDisclaimer'
 import { PlanRoutines } from '@/components/PlanRoutines'
 import { PlanNextCard } from '@/components/home/PlanNextCard'
+import { useConfirm } from '@/hooks/useConfirm'
 import { usePlans } from '@/hooks/usePlans'
 import { useSessions } from '@/hooks/useSessions'
 import { useToday } from '@/hooks/useToday'
@@ -23,6 +24,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 
 export function PlanDetailPage() {
   const { t } = useTranslation()
+  const { ask, confirmDialog } = useConfirm()
   const { planId } = useParams()
   const navigate = useNavigate()
   const { getPlan, currentPlan, deletePlan, choosePlan } = usePlans()
@@ -46,12 +48,19 @@ export function PlanDetailPage() {
   const { done, thisWeek } = planCounts(plan, sessions, today)
 
   function handleDelete() {
-    if (!plan || !window.confirm(t('plans.deleteConfirm'))) {
+    if (!plan) {
       return
     }
 
-    deletePlan(plan.id)
-    navigate('/plans')
+    ask({
+      message: t('plans.deleteConfirm'),
+      confirm: t('plans.delete'),
+      keep: t('common.keepIt'),
+      onConfirm: () => {
+        deletePlan(plan.id)
+        navigate('/plans')
+      },
+    })
   }
 
   return (
@@ -117,6 +126,7 @@ export function PlanDetailPage() {
       </div>
 
       <PlanDisclaimer />
+      {confirmDialog}
     </div>
   )
 }

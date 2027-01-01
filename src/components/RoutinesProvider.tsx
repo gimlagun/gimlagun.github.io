@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useLocation } from 'react-router-dom'
 import { subscribeDataReplaced } from '@/lib/dataEvents'
-import { RoutinesContext } from '@/hooks/useRoutines'
+import { RoutinesContext, type DeletedRoutine } from '@/hooks/useRoutines'
 import { followLibrary } from '@/lib/libraryVersion'
 import {
   createId,
@@ -31,6 +32,15 @@ export function RoutinesProvider({ children }: { children: ReactNode }) {
   // until the user actually changes something.
   const inStorage = useRef(new WeakSet([routines]))
   const [saveFailed, setSaveFailed] = useState(false)
+  const [deleted, setDeleted] = useState<DeletedRoutine | null>(null)
+  const { pathname } = useLocation()
+
+  // A routine is deleted on the home, or on its own page, which then opens the home.
+  useEffect(() => {
+    if (pathname !== '/routines') {
+      setDeleted(null)
+    }
+  }, [pathname])
 
   useEffect(() => {
     if (inStorage.current.has(routines)) {
@@ -79,11 +89,33 @@ export function RoutinesProvider({ children }: { children: ReactNode }) {
   }
 
   function deleteRoutine(id: string, { keepForPlans }: { keepForPlans: boolean }): void {
+    const index = routines.findIndex((routine) => routine.id === id)
+    const routine = routines[index]
+    setDeleted(routine ? { routine, index, keptForPlans: keepForPlans } : null)
     if (keepForPlans) {
       change(id, { planOnly: true })
     } else {
       setRoutines((previous) => previous.filter((routine) => routine.id !== id))
     }
+  }
+
+  function undoDelete(): void {
+    if (!deleted) {
+      return
+    }
+
+    const { routine, index } = deleted
+    setDeleted(null)
+    setRoutines((previous) =>
+      previous.some(({ id }) => id === routine.id)
+        ? // Kept for a plan, and maybe changed since: only its place in the list comes back.
+          previous.map((item) =>
+            item.id === routine.id
+              ? { ...item, planOnly: undefined, updatedAt: new Date().toISOString() }
+              : item,
+          )
+        : [...previous.slice(0, index), routine, ...previous.slice(index)],
+    )
   }
 
   function restoreRoutine(id: string): void {
@@ -110,6 +142,8 @@ export function RoutinesProvider({ children }: { children: ReactNode }) {
         createRoutine,
         updateRoutine,
         deleteRoutine,
+        deleted,
+        undoDelete,
         restoreRoutine,
         purgePlanOnlyRoutines,
         getRoutine,

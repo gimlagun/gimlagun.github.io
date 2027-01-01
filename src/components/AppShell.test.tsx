@@ -7,6 +7,7 @@ import { createBackup, deleteAllData } from '@/lib/backup'
 import { loadPlans, savePlans } from '@/lib/plans'
 import { testPlan } from '@/test/plans'
 import { loadRoutines, saveRoutines, type Routine } from '@/lib/routines'
+import { answerQuestion } from '@/test/question'
 
 const routine: Routine = {
   id: 'routine-1',
@@ -120,10 +121,10 @@ describe('app shell', { timeout: 20_000 }, () => {
 
   it('drops deleted data from the shared state without writing it back', async () => {
     saveRoutines([routine])
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
     await renderAt('/data')
 
     fireEvent.click(screen.getByRole('button', { name: /delete everything/i }))
+    answerQuestion('Delete everything')
     fireEvent.click(screen.getByRole('link', { name: 'Back to settings' }))
     await screen.findByRole('heading', { level: 1, name: 'Settings' })
     await goTo('Train', 'What do you want to train today?')

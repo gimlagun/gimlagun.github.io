@@ -8,6 +8,7 @@ import { quarantine } from '@/lib/persistence'
 import { saveRoutines, type Routine } from '@/lib/routines'
 import { readAllRaw, writeJson } from '@/lib/storage'
 import { DataPage } from './DataPage'
+import { answerQuestion } from '@/test/question'
 
 const backup = vi.hoisted(() => ({ canShare: true, result: 'shared' as string }))
 
@@ -87,7 +88,6 @@ describe('DataPage counts', () => {
 
 describe('DataPage delete everything', () => {
   it('leaves only the settings, with the whole app open and after leaving the page', async () => {
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
     writeJson('theme', 'dark')
     writeJson('routines', [{ id: 'old', name: 'Unreadable routine' }])
     writeJson('plans', 'unreadable')
@@ -102,7 +102,7 @@ describe('DataPage delete everything', () => {
     expect(await screen.findByRole('heading', { name: 'Unreadable data' })).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete everything' }))
-    confirm.mockRestore()
+    answerQuestion('Delete everything')
 
     expect(await screen.findByText('All data deleted.')).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Unreadable data' })).not.toBeInTheDocument()

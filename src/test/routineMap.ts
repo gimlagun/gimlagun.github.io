@@ -1,4 +1,5 @@
 import { fireEvent, screen } from '@testing-library/react'
+import { confirmIfAsked } from './question'
 
 /** Opens the full routine of the workout screen, if it is not open yet. */
 export function openRoutine() {
@@ -39,9 +40,15 @@ export function tickSet(name: RegExp) {
 }
 
 /** Finish workout is the main button once all is done, and at the end of the routine before. */
-export function pressFinish() {
+export function askToFinish() {
   if (!screen.queryByRole('button', { name: 'Finish workout' })) {
     openRoutine()
   }
   fireEvent.click(screen.getByRole('button', { name: 'Finish workout' }))
+}
+
+/** Finishes the workout, also with sets that are not done. */
+export function pressFinish() {
+  askToFinish()
+  confirmIfAsked()
 }

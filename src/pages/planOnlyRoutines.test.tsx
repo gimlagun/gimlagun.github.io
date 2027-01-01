@@ -15,6 +15,7 @@ import { RoutineEditorPage } from './RoutineEditorPage'
 import { RoutinesPage } from './RoutinesPage'
 import { testPlan } from '@/test/plans'
 import { WorkoutPage } from './WorkoutPage'
+import { answerQuestion } from '@/test/question'
 
 const stamp = '2026-01-01T00:00:00.000Z'
 
@@ -84,29 +85,36 @@ it('finds the plans that use a routine, waiting ones too', () => {
 })
 
 describe('deleting a routine', () => {
-  it('removes it when no plan uses it', () => {
+  it('removes it at once when no plan uses it, until Undo', () => {
     saveRoutines([routine('legs'), routine('arms')])
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
     open('/routines/legs')
     click('Delete')
 
-    expect(confirm).toHaveBeenCalledWith('Delete this routine?')
     expect(ids()).toEqual(['arms'])
+
+    // Its own page opens the home, which offers to take it back.
+    expect(screen.getByText('legs day deleted.')).toBeInTheDocument()
+    click('Undo')
+    expect(ids()).toEqual(['legs', 'arms'])
+    expect(legs()).toEqual(routine('legs'))
   })
 
   it('only takes it off the list when a plan uses it, even a waiting one', () => {
     saveRoutines([routine('legs'), routine('arms')])
     savePlans([plan('old', ['legs'], { currentSince: null })])
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
     open('/routines')
     click('More options · legs day')
     click('Delete')
 
-    expect(confirm.mock.calls[0]?.[0]).toContain('1 plan keeps using it')
+    expect(screen.getByText(/1 plan keeps using it/)).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'legs day' })).toBeNull()
     expect(screen.getAllByRole('link', { name: 'arms day' }).length).toBeGreaterThan(0)
     expect(legs()?.planOnly).toBe(true)
     expect(legs()?.updatedAt).not.toBe(stamp)
+
+    click('Undo')
+    expect(legs()?.planOnly).toBeUndefined()
+    expect(screen.getAllByRole('link', { name: 'legs day' }).length).toBeGreaterThan(0)
   })
 
   it('keeps the plan showing it and starting it', async () => {
@@ -154,9 +162,9 @@ describe('a routine kept only for a plan', () => {
 
   it('goes with the last plan that used it', () => {
     savePlans([plan('base', ['legs', 'arms'])])
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
     open('/plans/base')
     click('Delete plan')
+    answerQuestion('Delete plan')
 
     expect(loadPlans()).toEqual([])
     // The other routine is the user's own, so it stays.
@@ -165,9 +173,9 @@ describe('a routine kept only for a plan', () => {
 
   it.each([stamp, null])('stays while another plan uses it, current since %s', (currentSince) => {
     savePlans([plan('base', ['legs']), plan('other', ['legs'], { currentSince })])
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
     open('/plans/base')
     click('Delete plan')
+    answerQuestion('Delete plan')
     expect(ids()).toEqual(['legs', 'arms'])
   })
 
@@ -233,7 +241,6 @@ describe('a routine kept only for a plan', () => {
     writeJson('plans', [])
     open('/routines')
     // A later write saves the whole list, not only what is shown.
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
     click('More options · arms day')
     click('Delete')
     expect(ids()).toEqual(['legs'])

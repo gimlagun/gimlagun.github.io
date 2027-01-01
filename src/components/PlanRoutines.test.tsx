@@ -129,11 +129,12 @@ describe('PlanRoutines library routine', () => {
 describe('PlanRoutines order', () => {
   it('moves a session up and down, and stays open', () => {
     show({ routineIds: ['legs', 'arms'] })
-    expect(screen.queryByRole('button', { name: 'Move Legs up' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Move Legs up' })).toBeDisabled()
     fireEvent.click(screen.getByRole('button', { name: 'Move Legs down' }))
     expect(loadPlans()[0]?.routineIds).toEqual(['arms', 'legs'])
 
-    expect(screen.queryByRole('button', { name: 'Move Legs down' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Move Legs down' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Move Legs up' })).toHaveFocus()
     fireEvent.click(screen.getByRole('button', { name: 'Move Legs up' }))
     expect(loadPlans()[0]?.routineIds).toEqual(['legs', 'arms'])
   })

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
+import { useConfirm } from '@/hooks/useConfirm'
 import { useNow } from '@/hooks/useNow'
 import { usePlans } from '@/hooks/usePlans'
 import { ExerciseSwapPicker } from '@/components/ExerciseSwapPicker'
@@ -85,13 +86,13 @@ import { announce } from '@/lib/announcements'
 import { startingLoads } from '@/lib/startingLoads'
 import { swapPreferences } from '@/lib/suggestions'
 import { appendSession, loadSessions } from '@/lib/routines'
-import { dangerButton, primaryButton, stageButton } from '@/lib/styles'
+import { primaryButton, stageButton, stageDangerButton } from '@/lib/styles'
 import { useSoundTool } from '@/hooks/useSoundTool'
 import { primeSounds } from '@/lib/sounds'
 import { countEvent } from '@/lib/usage'
 import { hasFigures, isListBlock, workoutStage, type StageNext } from '@/lib/workoutStage'
 import {
-  confirmFinish,
+  finishQuestion,
   isResting,
   loadPastPerformance,
   type FinishedWorkout,
@@ -133,6 +134,7 @@ export function WorkoutRun({
   onFinished: (finished: FinishedWorkout) => void
 }) {
   const { t, i18n } = useTranslation()
+  const { ask, confirmDialog } = useConfirm()
   const language = i18n.resolvedLanguage ?? i18n.language
   const navigate = useNavigate()
   const now = useNow()
@@ -707,7 +709,8 @@ export function WorkoutRun({
     swap: setSwapping,
   }
 
-  function finishWorkout() {
+  /** Called again once confirmed: the clock went on behind the question, and may have logged a set. */
+  function finishWorkout(confirmed = false) {
     const run = act((value) => value)
     if (!run) {
       return
@@ -721,7 +724,15 @@ export function WorkoutRun({
       return
     }
 
-    if (!confirmFinish(t, countDoneSets(run), totalSets(run), unrunAmraps(run))) {
+    const question = finishQuestion(t, countDoneSets(run), totalSets(run), unrunAmraps(run))
+    if (question && !confirmed) {
+      ask({
+        message: question,
+        confirm: t('workout.finish'),
+        keep: t('workout.keepTraining'),
+        safe: true,
+        onConfirm: () => finishWorkout(true),
+      })
       return
     }
 
@@ -1101,19 +1112,24 @@ export function WorkoutRun({
                 <div className="flex flex-wrap items-center justify-center gap-2 px-4 pt-2 pb-4">
                   {/* Once everything is done it is the main button instead. */}
                   {stage.state !== 'done' || paused ? (
-                    <button type="button" onClick={finishWorkout} className={stageButton}>
+                    <button type="button" onClick={() => finishWorkout()} className={stageButton}>
                       {t('workout.finish')}
                     </button>
                   ) : null}
                   <button
                     type="button"
                     onClick={() => {
-                      if (window.confirm(t('workout.discardConfirm'))) {
-                        clearActiveWorkout()
-                        navigate('/routines')
-                      }
+                      ask({
+                        message: t('workout.discardConfirm'),
+                        confirm: t('workout.discardAction'),
+                        keep: t('common.keepIt'),
+                        onConfirm: () => {
+                          clearActiveWorkout()
+                          navigate('/routines')
+                        },
+                      })
                     }}
-                    className={dangerButton}
+                    className={stageDangerButton}
                   >
                     {t('workout.discard')}
                   </button>
@@ -1168,6 +1184,7 @@ export function WorkoutRun({
         onClose={() => setSwapping(null)}
         onSelect={swapFor}
       />
+      {confirmDialog}
     </div>
   )
 }

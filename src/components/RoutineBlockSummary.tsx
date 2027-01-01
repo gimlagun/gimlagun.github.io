@@ -20,6 +20,7 @@ import type { GeneratorOptions } from '@/lib/planGenerator'
 import type { Metric, WarmupSet } from '@/lib/routines'
 import { blockSets } from '@/lib/swapExercise'
 import { formatWeight, type WeightUnit } from '@/lib/units'
+import { dangerButton } from '@/lib/styles'
 import { Chevron } from './Chevron'
 import { ExerciseDetails } from './ExerciseDetails'
 
@@ -459,7 +460,7 @@ function ExerciseSummaryRow({
       <button
         type="button"
         onClick={() => onEdit({ remove: true })}
-        className="self-start py-2 text-detail font-medium text-danger underline-offset-4 hover:underline"
+        className={`${dangerButton} self-start`}
       >
         {t('planImport.removeExercise')}
       </button>

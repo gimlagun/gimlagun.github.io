@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useConfirm } from '@/hooks/useConfirm'
 import { BackLink } from '@/components/BackLink'
 import { DraftNotice } from '@/components/DraftNotice'
 import { AddBlock } from '@/components/editor/AddBlock'
@@ -104,6 +105,7 @@ export function RoutineEditorPage() {
 
 function RoutineForm() {
   const { t, i18n } = useTranslation()
+  const { ask, confirmDialog } = useConfirm()
   const language = i18n.resolvedLanguage ?? i18n.language
   const { routineId } = useParams()
   const navigate = useNavigate()
@@ -184,8 +186,21 @@ function RoutineForm() {
     )
   }
 
+  function askToRestore() {
+    if (dirty) {
+      ask({
+        message: t('editor.unsavedConfirm'),
+        confirm: t('editor.discardChanges'),
+        keep: t('editor.keepEditing'),
+        onConfirm: restoreDraft,
+      })
+    } else {
+      restoreDraft()
+    }
+  }
+
   function restoreDraft() {
-    if (!draft.offer || (dirty && !window.confirm(t('editor.unsavedConfirm')))) {
+    if (!draft.offer) {
       return
     }
 
@@ -222,10 +237,6 @@ function RoutineForm() {
         blockIndex === index ? other : blockIndex === target ? current : block,
       ),
     )
-
-    // At either end the pressed arrow becomes disabled, so focus goes to the other one.
-    const goesUp = target === 0 ? false : target === blocks.length - 1 ? true : direction === -1
-    pendingFocus.current = { id: `${current.id}-${goesUp ? 'up' : 'down'}`, align: 'nearest' }
   }
 
   function addBlock(preset: StartingPoint) {
@@ -389,7 +400,7 @@ function RoutineForm() {
         <DraftNotice
           offered={draft.offer !== null}
           saveFailed={draft.saveFailed}
-          onRestore={restoreDraft}
+          onRestore={askToRestore}
           onDiscard={draft.dismissOffer}
         />
 
@@ -527,11 +538,16 @@ function RoutineForm() {
                 return
               }
 
-              if (window.confirm(t('editor.unsavedConfirm'))) {
-                draft.clear()
-              } else {
-                event.preventDefault()
-              }
+              event.preventDefault()
+              ask({
+                message: t('editor.unsavedConfirm'),
+                confirm: t('editor.discardChanges'),
+                keep: t('editor.keepEditing'),
+                onConfirm: () => {
+                  draft.clear()
+                  void navigate(backPath)
+                },
+              })
             }}
             className={secondaryButton}
           >
@@ -544,6 +560,7 @@ function RoutineForm() {
             </button>
           ) : null}
         </div>
+        {confirmDialog}
       </form>
     </EditorContext.Provider>
   )

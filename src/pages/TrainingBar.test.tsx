@@ -15,6 +15,7 @@ import type { Run } from '@/lib/runState'
 import { currentSegment } from '@/lib/runTimeline'
 import { toRunRoutine } from '@/lib/activeWorkout'
 import { createCircuitBlock, createExercise as createOldExercise } from '@/lib/upgrade/oldFactories'
+import { answerQuestion } from '@/test/question'
 
 await import('@/pages/WorkoutPage')
 await import('@/pages/HistoryPage')
@@ -109,7 +110,6 @@ beforeEach(() => {
   announce(null)
   vi.useFakeTimers()
   vi.setSystemTime(T0)
-  vi.spyOn(window, 'confirm').mockReturnValue(true)
   saveRoutines([alpha, holds, emom, amrap, mixed])
   // The countdown into work only gets in the way of the clock these tests watch.
   setReadySeconds(0)
@@ -161,6 +161,7 @@ describe('where the training bar shows', () => {
     expect(bar()).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete everything' }))
+    answerQuestion('Delete everything')
     expect(bar()).not.toBeInTheDocument()
   })
 

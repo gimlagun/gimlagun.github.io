@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { SyncCard } from './SyncCard'
 import { createSyncMock } from './syncTestMock'
+import { answerQuestion } from '@/test/question'
 
 const mock = vi.hoisted(() => ({ current: null as ReturnType<typeof createSyncMock> | null }))
 
@@ -101,26 +102,25 @@ describe('SyncCard', () => {
 
   it('deletes the cloud copy only after confirming', async () => {
     sync().setState({ status: 'idle' })
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
     render(<SyncCard />)
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete cloud copy' }))
+    answerQuestion('Keep it')
     expect(sync().deleteCloudCopy).not.toHaveBeenCalled()
 
-    confirm.mockReturnValue(true)
     fireEvent.click(screen.getByRole('button', { name: 'Delete cloud copy' }))
+    answerQuestion('Delete cloud copy')
     expect(sync().deleteCloudCopy).toHaveBeenCalled()
     expect(await screen.findByText(/Cloud copy deleted/)).toBeInTheDocument()
-    confirm.mockRestore()
   })
 
   it('says when the cloud copy could not be deleted', async () => {
     sync().setState({ status: 'idle' })
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
     sync().deleteCloudCopy.mockResolvedValueOnce(false)
     render(<SyncCard />)
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete cloud copy' }))
+    answerQuestion('Delete cloud copy')
 
     expect(await screen.findByText(/could not be deleted/)).toBeInTheDocument()
   })

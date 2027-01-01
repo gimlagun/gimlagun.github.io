@@ -1,5 +1,6 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Disclosure } from '@/components/Disclosure'
 import { inputField, primaryButton, secondaryButton } from '@/lib/styles'
 import { AiMessage } from './AiMessage'
 
@@ -97,16 +98,13 @@ export function AiAnswerForm({
             <>
               <p className="font-semibold text-danger">{problem.title}</p>
               <p>{t('planImport.errorsBody')}</p>
-              <details className="w-full">
-                <summary className="cursor-pointer font-medium">
-                  {t('planImport.errorsDetail')}
-                </summary>
+              <Disclosure className="w-full" summary={<>{t('planImport.errorsDetail')}</>}>
                 <ul className="mt-2 flex flex-col gap-1">
                   {problem.details.map((detail, index) => (
                     <li key={index}>{detail}</li>
                   ))}
                 </ul>
-              </details>
+              </Disclosure>
             </>
           )}
           {problem.repair === null ? null : (
@@ -119,14 +117,7 @@ export function AiAnswerForm({
         </div>
       ) : null}
 
-      <details
-        open={byHand}
-        onToggle={(event) => setByHand(event.currentTarget.open)}
-        className="rounded-xl border border-line p-3"
-      >
-        <summary className="cursor-pointer text-detail font-medium">
-          {t('planImport.byHand')}
-        </summary>
+      <Disclosure boxed open={byHand} onToggle={setByHand} summary={<>{t('planImport.byHand')}</>}>
         <div className="mt-3 flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
             <label htmlFor="ai-answer" className="text-detail font-medium">
@@ -161,7 +152,7 @@ export function AiAnswerForm({
             />
           </label>
         </div>
-      </details>
+      </Disclosure>
     </form>
   )
 }
