@@ -5,7 +5,7 @@
  */
 
 /** A change to the clips is a new file name: a copy already downloaded is never looked at again. */
-const PACK_URL = '/voice/eu-3.pack'
+const PACK_URL = '/voice/eu-5.pack'
 
 /** Kept apart from the caches of the service worker, which every release replaces. */
 export const VOICE_CACHE = 'gimlagun-voice'

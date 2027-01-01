@@ -127,7 +127,7 @@ all pass.
 - Basque terminology: follow the
   [Nudo Cero glossary](https://nudocero.es/glosario-deportivo-castellano-euskera/) for sports and
   anatomy terms (`squata`, `ohola`, `dominada`, `luzaketa`, `gerrialdea`, ...), in the locale catalog
-  and in `src/data/`.
+  and in `src/data/`. `docs/basque-terminology.md` has the reasons, the alternatives and what to do with a word it lacks.
 - Persistence: keep browser storage behind `src/lib/storage.ts` (JSON values, `gimlagun:`
   namespace) and the load/save helpers in `src/lib`. Never store secrets or credentials.
 - Tests: colocate as `*.test.tsx` next to the code or under `src/`. Render routed components inside

@@ -10108,7 +10108,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Rowing intervals',
       es: 'Intervalos de remo',
-      eu: 'Erremu-tarteak',
+      eu: 'Arraun-tarteak',
     },
     description: {
       en: 'On a rowing machine, alternate hard rowing with easy rowing.',
