@@ -119,9 +119,9 @@ export const padelAndTennisHub: SportHub = {
       ],
       certainty: 'sport',
       certaintyNote: {
-        en: 'In tennis, strength training made players stronger. Most of them were teenagers. That calf raises protect you on the court is our reasoning.',
-        es: 'En tenis, entrenar la fuerza hizo más fuertes a los jugadores. La mayoría eran adolescentes. Que los ejercicios de gemelo te protejan en la pista es razonamiento nuestro.',
-        eu: 'Tenisean, indarra entrenatzeak jokalariak indartu zituen. Gehienak nerabeak ziren. Bikiak lantzeak pistan babesten zaituela gure arrazoibidea da.',
+        en: 'In tennis, strength training made players stronger. Most of them were teenagers. We found no studies on whether calf raises protect you on the court.',
+        es: 'En tenis, entrenar la fuerza hizo más fuertes a los jugadores. La mayoría eran adolescentes. No hemos encontrado estudios sobre si los ejercicios de gemelo te protegen en la pista.',
+        eu: 'Tenisean, indarra entrenatzeak jokalariak indartu zituen. Gehienak nerabeak ziren. Ez dugu aurkitu bikiak lantzeak pistan babesten zaituen aztertzen duen ikerketarik.',
       },
     },
     {

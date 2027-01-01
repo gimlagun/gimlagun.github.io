@@ -1128,11 +1128,10 @@
     "filter": "Filtrar estas rutinas en la biblioteca",
     "stage": "¿En qué momento estás?",
     "dose": "Cuánto",
-    "certainty": "Qué seguridad tenemos",
     "certainties": {
       "sport": "Estudiado en este deporte",
       "others": "Estudiado en otras personas o deportes",
-      "reasoned": "Razonamiento nuestro"
+      "reasoned": "Sin estudios directos"
     },
     "exercises": "Ejercicios",
     "startWith": "Empieza con",

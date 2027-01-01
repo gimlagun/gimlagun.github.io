@@ -1128,11 +1128,10 @@
     "filter": "Iragazi errutina hauek liburutegian",
     "stage": "Zein unetan zaude?",
     "dose": "Zenbat",
-    "certainty": "Zenbateko ziurtasuna dugun",
     "certainties": {
       "sport": "Kirol honetan aztertua",
       "others": "Beste pertsona edo kirol batzuetan aztertua",
-      "reasoned": "Gure arrazoibidea"
+      "reasoned": "Ikerketa zuzenik gabe"
     },
     "exercises": "Ariketak",
     "startWith": "Hasi honekin",

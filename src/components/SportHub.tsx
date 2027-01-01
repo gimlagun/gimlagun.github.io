@@ -135,15 +135,6 @@ export function SportTraining({ hub, rule }: { hub: SportHub; rule: LocalizedTex
                   <dt className="text-detail font-semibold">{t('sportPage.dose')}</dt>
                   <dd>{text(quality.dose)}</dd>
                 </div>
-                <div>
-                  <dt className="text-detail font-semibold">{t('sportPage.certainty')}</dt>
-                  <dd>
-                    <strong className="font-medium">
-                      {t(`sportPage.certainties.${quality.certainty}`)}.
-                    </strong>{' '}
-                    {text(quality.certaintyNote)}
-                  </dd>
-                </div>
               </dl>
               <ul
                 aria-label={t('sportPage.exercises')}
@@ -157,6 +148,12 @@ export function SportTraining({ hub, rule }: { hub: SportHub; rule: LocalizedTex
                 <p className="text-detail font-semibold">{t('sportPage.startWith')}</p>
                 <HubLinks links={quality.links} />
               </div>
+              <Disclosure
+                summary={t(`sportPage.certainties.${quality.certainty}`)}
+                summaryClassName="min-h-11 text-detail text-ink-muted"
+              >
+                <p className="text-detail text-ink-muted">{text(quality.certaintyNote)}</p>
+              </Disclosure>
             </li>
           ))}
         </ol>
