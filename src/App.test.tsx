@@ -638,8 +638,9 @@ describe('App', () => {
       saveRoutines([amrapDay])
       await renderAt('/workout/routine-4')
 
-      expect(screen.getByText('Rounds: 0')).toBeInTheDocument()
+      expect(screen.queryByText('Rounds: 0')).not.toBeInTheDocument()
       pressStart()
+      expect(screen.getByText('Rounds: 0')).toBeInTheDocument()
       fireEvent.click(screen.getByRole('button', { name: /complete round/i }))
       fireEvent.click(screen.getByRole('button', { name: /complete round/i }))
       expect(screen.getByText('Rounds: 2')).toBeInTheDocument()
@@ -709,7 +710,7 @@ describe('App', () => {
       saveRoutines([ladderDay])
       await renderAt('/workout/routine-6')
 
-      expect(screen.getByText('2 · 1')).toBeInTheDocument()
+      expect(screen.getByRole('region', { name: 'Now' })).toHaveTextContent('2 · 1 rep')
       setTick(/thruster.*round 1/i)
       expect(
         screen.getByRole('button', { name: /thruster · round 1 · 2 × 20 kg/i }),
@@ -734,7 +735,7 @@ describe('App', () => {
       saveRoutines([forTimeDay])
       await renderAt('/workout/routine-7')
 
-      expect(screen.getByText(/time cap/i)).toBeInTheDocument()
+      expect(screen.getAllByText(/time cap/i).length).toBeGreaterThan(0)
       tickSet(/burpee.*round 1/i)
       pressFinish()
 
@@ -890,7 +891,7 @@ describe('App', () => {
     expect(getActiveWorkout()?.loads).toEqual({ 'exercise-1': [50, 50] })
     // Setting loads up does not start the workout clock.
     expect(getActiveWorkout()?.startedAt).toBeNull()
-    expect(screen.getAllByText('0:00').length).toBeGreaterThan(0)
+    expect(screen.queryByText('0:00')).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Done' }))
     // The row says the weight the workout will use.
@@ -998,7 +999,8 @@ describe('App', () => {
       await renderAt('/workout/routine-1')
 
       act(() => vi.advanceTimersByTime(90_000))
-      expect(screen.getAllByText('0:00').length).toBeGreaterThan(0)
+      expect(screen.queryByText('0:00')).not.toBeInTheDocument()
+      expect(getActiveWorkout()?.startedAt).toBeNull()
 
       fireEvent.click(screen.getByRole('button', { name: /start workout/i }))
       act(() => vi.advanceTimersByTime(5_000))
@@ -1272,7 +1274,7 @@ describe('App', () => {
       saveRoutines([timeDay])
       await renderAt('/workout/routine-9')
 
-      expect(screen.getByRole('region', { name: 'Now' })).toHaveTextContent('Plank · Set 1')
+      expect(screen.getByRole('region', { name: 'Now' })).toHaveTextContent('Plank · 1 set45 s')
 
       pressStart()
       act(() => vi.advanceTimersByTime(1000))
@@ -1431,6 +1433,11 @@ describe('App', () => {
       pressFinish()
 
       expect(screen.getByRole('heading', { name: 'Workout saved' })).toBeInTheDocument()
+      // Told kindly, with a figure that rests.
+      expect(screen.getByText('What you did is saved, and it counts.')).toBeInTheDocument()
+      expect(screen.getByText('1 / 2')).toBeInTheDocument()
+      expect(screen.getByRole('img', { name: 'Bench press' })).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: 'Done' })).toHaveAttribute('href', '/routines')
 
       const session = loadSessions()[0]
       expect(session?.items).toHaveLength(1)
@@ -1457,6 +1464,7 @@ describe('App', () => {
       pressFinish()
 
       expect(screen.getByRole('heading', { name: 'Workout complete' })).toBeInTheDocument()
+      expect(screen.queryByText(/it counts/)).not.toBeInTheDocument()
     } finally {
       vi.useRealTimers()
     }
@@ -1686,8 +1694,11 @@ describe('App', () => {
     tickSet(/bench press.*set 1/i)
     pressFinish()
 
-    expect(screen.getByText('Next: Pull day')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Open plan' })).toHaveAttribute('href', '/plans/plan-1')
+    expect(screen.getByRole('region', { name: 'Next' })).toHaveTextContent('Pull day')
+    expect(screen.getByRole('link', { name: activePlan().name })).toHaveAttribute(
+      'href',
+      '/plans/plan-1',
+    )
   })
 
   it('imports an AI plan source and saves the routines and the plan', async () => {

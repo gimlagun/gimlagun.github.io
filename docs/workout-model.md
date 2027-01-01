@@ -446,6 +446,16 @@ and footer (`data-workout-stage`).
 The figure sits above the numbers, or beside them when the screen is wider than tall. `workoutStage`
 (`src/lib/workoutStage.ts`) decides all of it from the run and the time, with no React.
 
+### Before Start
+
+Only what is needed to begin: the figure, the exercise, what its block asks for ("4 sets · New set every 3 min", from
+`src/lib/blockMeta.ts`), the target, [the weights](#session-loads), [Shorter today](#shorter-today) and Start. Nothing runs yet, so there is
+no clock, no time in the header and no set to edit.
+
+The rest is folded under "Before you start": the user's notes, what to set up, the warm-up, the time cap, the last time and Do
+later. A circuit says only its rounds, because all its rests take four lines on a phone. Nothing may be cut by the bar at 320 x 568 with the
+fold closed: `tools/trial/finish.ts` says when it is.
+
 ### The full routine
 
 A map, not a second screen. `RoutineOutline` has one row per block, with its figure, its target and how
@@ -553,6 +563,18 @@ index (for an AMRAP, the side). `blockTimes` holds the seconds of each repeat of
 planned" confirms them all, and each row has Edit. It never blocks Finish. Finishing asks first when sets or
 an AMRAP are missing, and it never saves an empty session. "Back to workout" removes the saved session and
 restores the workout without the time spent there.
+
+### The finish screen
+
+`WorkoutSummary` shows, in this order: the character, what was done, the sets to confirm, what improved and what comes next
+(`PlanAfterWorkout`). Done is the only main button, in the bar at the bottom. The note is folded, and the other ways out are links.
+
+- **The figure** does the exercise that improved first or, with no news, the first one done. It is chosen once, so that correcting a set does
+  not change it.
+- **Ended early** (`workoutProgress` under 100): "Workout saved", that it counts, the sets done out of the total, and a figure that stands still
+  on a plain background. What improved still shows, because it is true.
+
+`tools/trial/finish.ts` does whole workouts in Chrome: with records, with nothing improved, ended early and on the clock.
 
 ### What improved
 

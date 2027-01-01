@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react'
+import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
+import { Disclosure } from '@/components/Disclosure'
 import { ExerciseInstructions } from '@/components/ExerciseInstructions'
 import { EditableTarget } from '@/components/workout/EditableTarget'
 import { LastPerformanceHint } from '@/components/workout/LastPerformanceHint'
@@ -10,6 +12,8 @@ import { useWeightUnit } from '@/hooks/useWeightUnit'
 import { exerciseCatalogById } from '@/data/exercises'
 import { holdingNow, targetLine } from '@/components/workout/runView'
 import { isSetsBlock, targetForRound, workSecondsOf } from '@/lib/blockHelpers'
+import type { Block } from '@/lib/blockModel'
+import { blockMeta } from '@/lib/blockMeta'
 import { blockPreset } from '@/lib/blockPreset'
 import { exerciseDescription, exerciseTakesWeight } from '@/lib/exerciseRef'
 import { formatDuration } from '@/lib/format'
@@ -17,9 +21,11 @@ import { lastPerformedSets, type PerformanceSource } from '@/lib/history'
 import { formatAmount, formatMetricValue } from '@/lib/metrics'
 import type { Run, RunEntry } from '@/lib/runState'
 import { timelineOf } from '@/lib/runTimeline'
+import { blockSets } from '@/lib/swapExercise'
 import { iconButton, stageButton, stageIconButton } from '@/lib/styles'
 import { formatWeight } from '@/lib/units'
 import {
+  blockKind,
   isListBlock,
   stageEntryIndexes,
   stageWords,
@@ -150,6 +156,23 @@ function HowTo({
   )
 }
 
+/** Before the start, under the name: what the whole block asks for, and not its first set. */
+function blockWords(block: Block, title: string, t: TFunction): string {
+  const kind = blockKind(block, t)
+  const preset = blockPreset(block)
+  // All the rests of a circuit take four lines on a phone: the full routine has them. The time cap
+  // of a list is in the fold.
+  const meta =
+    preset === 'circuit' || preset === 'forTime'
+      ? t('routines.blockMeta.roundCount', { count: blockSets(block) ?? 0 })
+      : blockMeta(block, t)
+  // A number never ends a line without its unit.
+  return [kind === title ? null : kind, meta]
+    .filter(Boolean)
+    .join(' · ')
+    .replace(/(\d) (?=(?:h|min|s)\b)/g, '$1\u00a0')
+}
+
 function instructionsOf(item: StageItem) {
   return item.catalogId ? exerciseCatalogById.get(item.catalogId)?.instructions : undefined
 }
@@ -229,6 +252,7 @@ export function NowPanel({
   const unit = useWeightUnit()
   const [showHowTo, setShowHowTo] = useState(false)
   const detailsRef = useRef<HTMLDivElement>(null)
+  const foldRef = useRef<HTMLDivElement>(null)
 
   // The text opens at the top of the part that scrolls, which a small phone may show only in part.
   useEffect(() => {
@@ -244,14 +268,18 @@ export function NowPanel({
   const round = segment?.round ?? 0
   const kind = block?.format.kind
 
-  const { title, detail } = stageWords(stage, t)
+  // Nothing runs yet: the screen says what the first block asks for, and the rest is folded.
+  const before = workout.startedAt === null
+  const words = stageWords(stage, t)
+  const { title } = words
+  const detail = before && block ? blockWords(block, title, t) : words.detail
 
   // Sets the user counts are edited where they are logged; the clock logs the others. Before the
   // start the weights are set for the whole session, not for one set.
   const holding = holdingNow(workout)
   const entry = step ? workout.entries[step.key]?.[step.index] : undefined
   const editable =
-    onOpenLoads === null &&
+    !before &&
     !holding &&
     segment?.ends.by === 'user' &&
     kind !== undefined &&
@@ -261,9 +289,7 @@ export function NowPanel({
 
   // A set the clock logs keeps its one line, which opens the same fields on request.
   const timedIndexes =
-    onOpenLoads === null && !holding && !fields && kind !== 'forTime'
-      ? stageEntryIndexes(stage)
-      : []
+    !before && !holding && !fields && kind !== 'forTime' ? stageEntryIndexes(stage) : []
   const timedEntry =
     exercise && timedIndexes[0] !== undefined
       ? workout.entries[exercise.id]?.[timedIndexes[0]]
@@ -316,9 +342,11 @@ export function NowPanel({
             .filter(Boolean)
             .join(' · ') || null
         : null,
-    scheme,
-    kind === 'amrap' ? `${t('workout.roundsDone')}: ${amrapRounds}` : null,
-    block?.format.kind === 'forTime' ? `${t('workout.roundsDone')}: ${block.format.rounds}` : null,
+    before ? null : scheme,
+    !before && kind === 'amrap' ? `${t('workout.roundsDone')}: ${amrapRounds}` : null,
+    !before && block?.format.kind === 'forTime'
+      ? `${t('workout.roundsDone')}: ${block.format.rounds}`
+      : null,
   ].filter((text) => text !== null)
 
   const warmup =
@@ -360,6 +388,70 @@ export function NowPanel({
 
   const note = 'text-sm text-ink-muted roomy:text-lg display:text-2xl'
 
+  const lastSets =
+    exercise && (fields || before) ? lastPerformedSets(pastPerformance, exercise, language) : null
+  const cap = block?.format.kind === 'forTime' ? block.format.capSeconds : null
+  const list = isListBlock(block)
+  const notes = items.some((item) => item.exercise.note !== '') ? (
+    <div className="flex shrink-0 flex-col gap-0.5">
+      {items.map((item) =>
+        item.exercise.note === '' ? null : (
+          <p
+            key={item.id}
+            title={item.exercise.note}
+            className={`${before ? '' : 'line-clamp-2'} text-sm text-ink-muted roomy:text-lg display:text-2xl`}
+          >
+            {items.length > 1 ? <span className="font-medium">{item.name}: </span> : null}
+            {item.exercise.note}
+          </p>
+        ),
+      )}
+    </div>
+  ) : null
+  const extras = (
+    <>
+      {equipment.length > 0 ? (
+        <p className="text-sm font-medium roomy:text-lg display:text-2xl">
+          {t('workout.setUp', { items: equipment.join(', ') })}
+        </p>
+      ) : null}
+      {warmup ? (
+        <p className={note}>
+          <span className="font-medium">{t('workout.warmup')}:</span> {warmup}
+        </p>
+      ) : null}
+      {selfPaced ? <p className={note}>{t('workout.ownPace')}</p> : null}
+      {list ? <p className={note}>{t('workout.wholeList')}</p> : null}
+      {cap ? (
+        <p className={note}>
+          {t('workout.timeCap')}: {formatDuration(cap)}
+        </p>
+      ) : null}
+      {lastTime !== null ? (
+        <p className={note}>
+          {t('workout.lastTime')} <span className="tabular-nums">{formatDuration(lastTime)}</span>
+        </p>
+      ) : null}
+      {lastSets ? <LastPerformanceHint performance={lastSets} /> : null}
+    </>
+  )
+  const toolButtons =
+    otherTools.length > 0 ? (
+      <div className="flex flex-wrap gap-2">
+        {otherTools.map((tool) => (
+          <button key={tool.label} type="button" onClick={tool.onClick} className={stageButton}>
+            {tool.label}
+          </button>
+        ))}
+      </div>
+    ) : null
+  const hasExtras =
+    notes !== null ||
+    toolButtons !== null ||
+    equipment.length > 0 ||
+    lastTime !== null ||
+    Boolean(warmup || selfPaced || list || cap || lastSets)
+
   return (
     <section
       aria-label={t('workout.now')}
@@ -367,7 +459,7 @@ export function NowPanel({
     >
       <div className="flex shrink-0 items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          {stage.state !== 'done' || paused ? (
+          {!before && (stage.state !== 'done' || paused) ? (
             <p
               className={`text-xs font-semibold tracking-wide uppercase roomy:text-base display:text-2xl ${
                 paused || stage.state === 'next' ? 'text-accent' : 'text-ink-muted'
@@ -423,24 +515,9 @@ export function NowPanel({
         </div>
       </div>
 
-      {items.some((item) => item.exercise.note !== '') ? (
-        <div className="flex shrink-0 flex-col gap-0.5">
-          {items.map((item) =>
-            item.exercise.note === '' ? null : (
-              <p
-                key={item.id}
-                title={item.exercise.note}
-                className="line-clamp-2 text-sm text-ink-muted roomy:text-lg display:text-2xl"
-              >
-                {items.length > 1 ? <span className="font-medium">{item.name}: </span> : null}
-                {item.exercise.note}
-              </p>
-            ),
-          )}
-        </div>
-      ) : null}
+      {before ? null : notes}
 
-      {clock ? (
+      {clock && !before ? (
         <div className="shrink-0">
           <Clock
             clock={clock}
@@ -592,33 +669,25 @@ export function NowPanel({
 
         {shorterToday}
 
-        {equipment.length > 0 ? (
-          <p className="text-sm font-medium roomy:text-lg display:text-2xl">
-            {t('workout.setUp', { items: equipment.join(', ') })}
-          </p>
-        ) : null}
-        {warmup ? (
-          <p className={note}>
-            <span className="font-medium">{t('workout.warmup')}:</span> {warmup}
-          </p>
-        ) : null}
-        {selfPaced ? <p className={note}>{t('workout.ownPace')}</p> : null}
-        {isListBlock(block) ? <p className={note}>{t('workout.wholeList')}</p> : null}
-        {block?.format.kind === 'forTime' && block.format.capSeconds ? (
-          <p className={note}>
-            {t('workout.timeCap')}: {formatDuration(block.format.capSeconds)}
-          </p>
-        ) : null}
-        {lastTime !== null ? (
-          <p className={note}>
-            {t('workout.lastTime')} <span className="tabular-nums">{formatDuration(lastTime)}</span>
-          </p>
-        ) : null}
-        {exercise && (fields || onOpenLoads) ? (
-          <LastPerformanceHint
-            performance={lastPerformedSets(pastPerformance, exercise, language)}
-          />
-        ) : null}
+        {before ? (
+          hasExtras ? (
+            <div ref={foldRef}>
+              <Disclosure
+                summary={t('workout.beforeStart')}
+                onToggle={(open) => open && foldRef.current?.scrollIntoView?.({ block: 'nearest' })}
+                summaryClassName="min-h-11 text-sm font-medium roomy:min-h-12 roomy:text-lg display:min-h-16 display:text-2xl"
+              >
+                <div className="flex flex-col gap-3 pb-1">
+                  {notes}
+                  {extras}
+                  {toolButtons}
+                </div>
+              </Disclosure>
+            </div>
+          ) : null
+        ) : (
+          extras
+        )}
 
         {moved ? (
           <p className={`flex flex-wrap items-center gap-x-2 ${note}`}>
@@ -633,15 +702,7 @@ export function NowPanel({
           </p>
         ) : null}
 
-        {otherTools.length > 0 ? (
-          <div className="flex flex-wrap gap-2">
-            {otherTools.map((tool) => (
-              <button key={tool.label} type="button" onClick={tool.onClick} className={stageButton}>
-                {tool.label}
-              </button>
-            ))}
-          </div>
-        ) : null}
+        {before ? null : toolButtons}
       </div>
     </section>
   )

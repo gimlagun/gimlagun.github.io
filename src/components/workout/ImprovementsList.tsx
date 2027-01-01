@@ -61,12 +61,12 @@ export function ImprovementsList({
   return (
     <section
       aria-labelledby="improvements"
-      className="flex w-full max-w-md flex-col gap-2 rounded-2xl bg-effort-soft p-4 text-left"
+      className="flex w-full flex-col gap-2 rounded-2xl bg-effort-soft p-4"
     >
-      <h2 id="improvements" className="text-base font-semibold">
+      <h2 id="improvements" className="text-heading font-semibold tracking-tight">
         {t('workout.improved.title')}
       </h2>
-      <ul className="flex flex-col gap-1.5 text-sm">
+      <ul className="flex flex-col gap-1.5 text-reading">
         {improvements.map((item) => (
           <li key={item.key} className="break-words">
             <Link
@@ -75,7 +75,12 @@ export function ImprovementsList({
             >
               {item.name}
             </Link>{' '}
-            · {improvementText(item, t, unit)}
+            ·{' '}
+            <span
+              className={item.kind.startsWith('record') ? 'font-semibold text-effort-strong' : ''}
+            >
+              {improvementText(item, t, unit)}
+            </span>
           </li>
         ))}
       </ul>

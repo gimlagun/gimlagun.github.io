@@ -32,7 +32,8 @@ export function WorkoutHeader({
   totalSets: number
   /** Share of the workout done, in percent. */
   progress: number
-  elapsedSeconds: number
+  /** Null before the start: nothing has run yet. */
+  elapsedSeconds: number | null
   showRoutine: boolean
   onToggleRoutine: () => void
   /** Sets the clock logged while nobody was looking. */
@@ -64,10 +65,12 @@ export function WorkoutHeader({
             {progressText}
           </p>
         ) : null}
-        <p className="shrink-0 text-base font-semibold tabular-nums display:text-3xl">
-          <span className="sr-only">{t('workout.elapsed')} </span>
-          <span>{formatDuration(elapsedSeconds)}</span>
-        </p>
+        {elapsedSeconds === null ? null : (
+          <p className="shrink-0 text-base font-semibold tabular-nums display:text-3xl">
+            <span className="sr-only">{t('workout.elapsed')} </span>
+            <span>{formatDuration(elapsedSeconds)}</span>
+          </p>
+        )}
         <button
           type="button"
           onClick={onToggleRoutine}

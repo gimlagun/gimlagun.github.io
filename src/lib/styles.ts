@@ -4,6 +4,10 @@ export const primaryButton =
 export const secondaryButton =
   'inline-flex min-h-11 items-center justify-center rounded-xl border border-line px-5 text-detail font-semibold transition-colors hover:bg-surface-raised'
 
+/** An action or a place next to a main button, as quiet as a link. */
+export const textLink =
+  'inline-flex min-h-11 items-center text-detail font-medium text-accent underline-offset-4 hover:underline'
+
 const compactShape =
   'inline-flex min-h-10 items-center justify-center rounded-lg px-3 font-semibold'
 const compactLook = `${compactShape} border border-line transition-colors hover:bg-surface`

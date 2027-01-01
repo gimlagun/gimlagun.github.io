@@ -70,7 +70,7 @@ describe('PlanAfterWorkout', () => {
         generator: { custom: false },
       },
     ])
-    expect(screen.getByRole('status')).toHaveTextContent('Next: Full body B')
+    expect(screen.getByRole('status')).toHaveTextContent('NextFull body B')
   })
 
   it('offers no plan with exercises the user cannot do', () => {

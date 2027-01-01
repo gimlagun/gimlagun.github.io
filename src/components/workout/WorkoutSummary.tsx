@@ -1,18 +1,22 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { SessionSets } from '@/components/SessionSets'
+import { Disclosure } from '@/components/Disclosure'
+import { ExerciseFigure } from '@/components/ExerciseFigure'
 import { ConfirmResults } from '@/components/workout/ConfirmResults'
 import { BlockTimesList } from '@/components/workout/BlockTimesList'
 import { ImprovementsList } from '@/components/workout/ImprovementsList'
 import { PlanAfterWorkout } from '@/components/workout/PlanAfterWorkout'
 import { useRoutines } from '@/hooks/useRoutines'
+import { totalEntries } from '@/lib/blockHelpers'
+import { findExerciseAnimation } from '@/lib/exerciseAnimation'
 import { formatDuration } from '@/lib/format'
+import { sessionImprovements } from '@/lib/improvements'
 import { loadLoggedResults, loggedResultItems } from '@/lib/loggedResults'
 import { loadSessions, saveSessions, type Routine, type WorkoutSession } from '@/lib/routines'
 import { applySessionLoads, changedLoads, workoutProgress } from '@/lib/workout'
 import type { FinishedWorkout } from '@/lib/workoutSessionContext'
-import { inputField, primaryButton, secondaryButton } from '@/lib/styles'
+import { bottomBar, compactButton, inputField, primaryButton, textLink } from '@/lib/styles'
 
 export function WorkoutSummary({
   finished,
@@ -41,6 +45,21 @@ export function WorkoutSummary({
       items: loggedResultItems(result).map((item) => ({ ...item, confirmed: true })),
     })),
   ])
+
+  // The exercise that went best or, with no news, the first one done. It stays while sets are corrected.
+  const [figureId] = useState(() =>
+    [
+      ...sessionImprovements(session, earlierResults).map(({ key }) => key),
+      ...session.items.map(({ catalogId }) => catalogId),
+    ].find((id) => id && findExerciseAnimation(id)),
+  )
+  const figureName =
+    session.items.find(({ catalogId }) => catalogId === figureId)?.exerciseName ?? ''
+  const [notesOpen] = useState(session.notes !== '')
+  const setsDone = session.items.length
+  const openEnded = session.prescription.some((block) => block.format.kind === 'amrap')
+  const setsText =
+    allDone || openEnded ? `${setsDone}` : `${setsDone} / ${totalEntries(session.prescription)}`
 
   // Weights that differ from what the routine prescribed, for exercises it still has.
   const newLoads = useMemo(() => {
@@ -94,79 +113,101 @@ export function WorkoutSummary({
   }
 
   return (
-    <div className="flex min-h-[60vh] flex-col items-center justify-center gap-6 text-center">
-      <span
-        className="flex size-16 items-center justify-center rounded-full bg-effort-soft text-3xl font-semibold text-effort-strong"
-        aria-hidden="true"
-      >
-        ✓
-      </span>
-      <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-        {t(allDone ? 'workout.completeTitle' : 'workout.savedTitle')}
-      </h1>
-
-      <dl className="grid w-full max-w-sm grid-cols-2 gap-3">
-        <div className="rounded-2xl border border-line bg-surface-raised p-4 text-left">
-          <dt className="text-xs font-medium text-ink-muted">{t('workout.elapsed')}</dt>
-          <dd className="mt-1 text-xl font-semibold tabular-nums">
-            {formatDuration(session.durationSeconds)}
-          </dd>
+    <div className="flex flex-col gap-6">
+      <div className="grid gap-5 lg:grid-cols-2 lg:items-start lg:gap-10">
+        <div className="flex flex-col items-center gap-4 text-center">
+          {figureId ? (
+            <div
+              className={`w-full rounded-2xl p-3 ${allDone ? 'bg-effort-soft lg:p-6' : 'bg-surface-raised'}`}
+            >
+              {/* It moves for a whole workout, and rests when it ended early. */}
+              <ExerciseFigure
+                catalogId={figureId}
+                label={figureName}
+                still={!allDone}
+                className={`w-full ${allDone ? 'h-36 compact:h-24 sm:h-48 lg:h-72 display:h-96' : 'h-24 compact:h-20 sm:h-32 lg:h-48'}`}
+              />
+            </div>
+          ) : null}
+          <div>
+            <h1 className="text-title font-semibold tracking-tight">
+              {t(allDone ? 'workout.completeTitle' : 'workout.savedTitle')}
+            </h1>
+            <p className="text-reading text-ink-muted">{session.routineName}</p>
+            {allDone ? null : <p className="mt-1 text-reading">{t('workout.savedBody')}</p>}
+          </div>
+          <dl className="flex gap-10">
+            {(
+              [
+                ['elapsed', formatDuration(session.durationSeconds)],
+                ['setsDone', setsText],
+              ] as const
+            ).map(([label, value]) => (
+              <div key={label} className="flex flex-col-reverse">
+                <dt className="text-detail text-ink-muted">{t(`workout.${label}`)}</dt>
+                <dd className="text-title font-semibold tabular-nums">{value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
-        <div className="rounded-2xl border border-line bg-surface-raised p-4 text-left">
-          <dt className="text-xs font-medium text-ink-muted">{t('workout.setsDone')}</dt>
-          <dd className="mt-1 text-xl font-semibold tabular-nums">
-            <SessionSets session={session} />
-          </dd>
+
+        <div className="flex min-w-0 flex-col gap-4">
+          <BlockTimesList
+            session={session}
+            earlier={earlierSessions}
+            className="flex w-full flex-col gap-1 text-detail"
+          />
+
+          <ConfirmResults
+            session={session}
+            language={i18n.resolvedLanguage ?? i18n.language}
+            onChange={updateSession}
+          />
+
+          {/* Under the results: correcting one changes this list, and must not move the fields. */}
+          <ImprovementsList session={session} earlier={earlierResults} />
+
+          {savedRoutine ? <PlanAfterWorkout routine={savedRoutine} /> : null}
+
+          {loadsSaved && !saveFailed ? (
+            <p role="status" className="text-detail font-medium">
+              {t('workout.loadsSaved')}
+            </p>
+          ) : Object.keys(newLoads).length > 0 ? (
+            <button
+              type="button"
+              onClick={saveLoadsToRoutine}
+              className={`${compactButton} self-start`}
+            >
+              {t('workout.saveLoads')}
+            </button>
+          ) : null}
+
+          <Disclosure summary={t('workout.sessionNotes')} open={notesOpen}>
+            <textarea
+              rows={3}
+              value={session.notes}
+              onChange={(event) => updateSessionNotes(event.target.value)}
+              aria-label={t('workout.sessionNotes')}
+              placeholder={t('workout.sessionNotesPlaceholder')}
+              className={`${inputField} py-2`}
+            />
+          </Disclosure>
+
+          <div className="flex flex-wrap items-center gap-x-6">
+            <button type="button" onClick={onBack} className={textLink}>
+              {t('workout.backToWorkout')}
+            </button>
+            <Link to="/history" className={textLink}>
+              {t('workout.viewActivity')}
+            </Link>
+          </div>
         </div>
-      </dl>
+      </div>
 
-      <BlockTimesList
-        session={session}
-        earlier={earlierSessions}
-        className="flex w-full max-w-sm flex-col gap-1 text-left text-sm"
-      />
-
-      <ConfirmResults
-        session={session}
-        language={i18n.resolvedLanguage ?? i18n.language}
-        onChange={updateSession}
-      />
-
-      {/* Under the results: correcting one changes this list, and must not move the fields. */}
-      <ImprovementsList session={session} earlier={earlierResults} />
-
-      <label className="flex w-full max-w-md flex-col gap-1 text-left">
-        <span className="text-sm font-medium">{t('workout.sessionNotes')}</span>
-        <textarea
-          rows={3}
-          value={session.notes}
-          onChange={(event) => updateSessionNotes(event.target.value)}
-          placeholder={t('workout.sessionNotesPlaceholder')}
-          className={inputField}
-        />
-      </label>
-
-      {loadsSaved && !saveFailed ? (
-        <p role="status" className="text-sm font-medium">
-          {t('workout.loadsSaved')}
-        </p>
-      ) : Object.keys(newLoads).length > 0 ? (
-        <button type="button" onClick={saveLoadsToRoutine} className={secondaryButton}>
-          {t('workout.saveLoads')}
-        </button>
-      ) : null}
-
-      {savedRoutine ? <PlanAfterWorkout routine={savedRoutine} /> : null}
-
-      <div className="flex flex-wrap items-center justify-center gap-3">
-        <Link to="/routines" className={primaryButton}>
-          {t('workout.backToRoutines')}
-        </Link>
-        <button type="button" onClick={onBack} className={secondaryButton}>
-          {t('workout.backToWorkout')}
-        </button>
-        <Link to="/history" className={secondaryButton}>
-          {t('workout.viewActivity')}
+      <div data-bottom-bar className={bottomBar}>
+        <Link to="/routines" className={`${primaryButton} max-sm:w-full`}>
+          {t('workout.close')}
         </Link>
       </div>
     </div>

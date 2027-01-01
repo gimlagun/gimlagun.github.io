@@ -7,7 +7,7 @@ import { exerciseName, exerciseTakesWeight } from '@/lib/exerciseRef'
 import { formatMetricValue } from '@/lib/metrics'
 import type { PerformedItem, WorkoutSession } from '@/lib/routines'
 import type { RunEntry } from '@/lib/runState'
-import { compactPrimaryButton, secondaryButton } from '@/lib/styles'
+import { compactButton, secondaryButton } from '@/lib/styles'
 import { formatWeight, type WeightUnit } from '@/lib/units'
 
 /** Rows shown before "Show all". */
@@ -123,7 +123,7 @@ export function ConfirmResults({
 
   if (settled) {
     return (
-      <section className="w-full max-w-md rounded-2xl border border-line bg-surface-raised p-4 text-left">
+      <section className="w-full rounded-2xl border border-line bg-surface-raised p-4">
         <p ref={statusRef} role="status" tabIndex={-1} className="text-sm font-medium outline-none">
           {t('workout.resultsConfirmed')}
         </p>
@@ -136,7 +136,7 @@ export function ConfirmResults({
   return (
     <section
       aria-labelledby="confirm-results"
-      className="flex w-full max-w-md flex-col gap-3 rounded-2xl border border-line bg-surface-raised p-4 text-left"
+      className="flex w-full flex-col gap-3 rounded-2xl border border-line bg-surface-raised p-4"
     >
       <div className="flex flex-col gap-1">
         <h2
@@ -222,7 +222,7 @@ export function ConfirmResults({
       </ul>
 
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" onClick={() => confirm(pending)} className={compactPrimaryButton}>
+        <button type="button" onClick={() => confirm(pending)} className={compactButton}>
           {t('workout.confirmAll')}
         </button>
         {rows.length > VISIBLE_ROWS ? (

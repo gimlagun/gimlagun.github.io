@@ -161,7 +161,7 @@ workout, in the installed app, on large displays, or on an iPhone or iPad, where
 
 ## After a workout
 
-The summary says what comes next in the plan. Without a plan in use it offers to follow one in a tap: "Next time: Full body
+The summary shows the next session of the plan, with its figure and its time, and a link to the plan. Without a plan in use it offers to follow one in a tap: "Next time: Full body
 B? Follow Beginner full body". The workout just done counts already. See [training-plans.md](training-plans.md), What
 comes next.
 

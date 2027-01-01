@@ -1003,7 +1003,7 @@ export function WorkoutRun({
         ? 'grid-rows-[minmax(46%,1fr)_minmax(0,auto)]'
         : 'grid-rows-[minmax(34%,1fr)_minmax(0,auto)]'
       : stage.items.length > 2
-        ? 'grid-rows-[minmax(40%,1fr)_minmax(0,auto)]'
+        ? 'grid-rows-[minmax(37%,1fr)_minmax(0,auto)]'
         : stage.items.length === 2
           ? 'grid-rows-[minmax(33%,1fr)_minmax(0,auto)]'
           : 'grid-rows-[minmax(27%,1fr)_minmax(0,auto)]'
@@ -1021,7 +1021,7 @@ export function WorkoutRun({
         doneSets={doneSets}
         totalSets={totalSetCount}
         progress={progress}
-        elapsedSeconds={sessionSeconds(workout, now)}
+        elapsedSeconds={startedAt === null ? null : sessionSeconds(workout, now)}
         showRoutine={showRoutine}
         onToggleRoutine={() => setPanel(showRoutine ? null : 'routine')}
         awaySets={workout.loggedAway?.sets.length ?? 0}

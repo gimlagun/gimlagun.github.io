@@ -3,8 +3,10 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { localizedText } from '@/data/exercises'
 import { libraryPlanRoutines } from '@/data/libraryPlans'
+import { RoutineFigure } from '@/components/RoutineFigure'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
+import { formatEstimate } from '@/lib/format'
 import { countsForPlan, planQueue } from '@/lib/planOrder'
 import {
   libraryPlanConfig,
@@ -14,8 +16,9 @@ import {
 } from '@/lib/planOffer'
 import type { TrainingPlan } from '@/lib/plans'
 import { loadSessions, type Routine } from '@/lib/routines'
-import { compactPrimaryButton, secondaryButton } from '@/lib/styles'
+import { compactButton, textLink } from '@/lib/styles'
 import { suggestionPreferences } from '@/lib/suggestions'
+import { routineEstimate } from '@/lib/timeEstimate'
 import { countEvent } from '@/lib/usage'
 
 /**
@@ -37,17 +40,29 @@ export function PlanAfterWorkout({ routine }: { routine: Routine }) {
   if (currentPlan) {
     const next = nextOf(currentPlan)
     return countsForPlan(currentPlan, routine.id) ? (
-      <div role="status" className="flex max-w-md flex-col items-center gap-3">
-        <p className="text-sm font-medium">{currentPlan.name}</p>
-        {next ? (
-          <p className="text-sm text-ink-muted">
-            {t('plans.nextUp')}: {next.name}
-          </p>
-        ) : null}
-        <Link to={`/plans/${currentPlan.id}`} className={secondaryButton}>
-          {t('plans.open')}
-        </Link>
-      </div>
+      <section
+        aria-labelledby="plan-next-heading"
+        className="flex w-full items-center gap-4 rounded-2xl border border-line bg-surface-raised p-4"
+      >
+        {next ? <RoutineFigure routine={next} className="size-16" /> : null}
+        <div role="status" className="min-w-0">
+          <h2 id="plan-next-heading" className="text-detail font-medium text-ink-muted">
+            {t('plans.nextUp')}
+          </h2>
+          {next ? (
+            <p className="text-heading font-semibold tracking-tight">
+              {next.name}
+              <span className="text-detail font-medium tracking-normal whitespace-nowrap tabular-nums">
+                {' · '}
+                {formatEstimate(routineEstimate(next.blocks))}
+              </span>
+            </p>
+          ) : null}
+          <Link to={`/plans/${currentPlan.id}`} className={`${textLink} -mb-2`}>
+            {currentPlan.name}
+          </Link>
+        </div>
+      </section>
     ) : null
   }
 
@@ -84,7 +99,7 @@ export function PlanAfterWorkout({ routine }: { routine: Routine }) {
   return (
     <section
       aria-labelledby="plan-offer-heading"
-      className="flex w-full max-w-md flex-col gap-3 rounded-2xl border border-line bg-surface-raised p-4 text-left"
+      className="flex w-full flex-col gap-3 rounded-2xl border border-line bg-surface-raised p-4"
     >
       <div>
         <h2 id="plan-offer-heading" className="font-medium">
@@ -95,11 +110,11 @@ export function PlanAfterWorkout({ routine }: { routine: Routine }) {
         </p>
       </div>
       {offer ? (
-        <button type="button" onClick={follow} className={`${compactPrimaryButton} self-start`}>
+        <button type="button" onClick={follow} className={`${compactButton} self-start`}>
           {t('plans.offer.follow', { plan: name })}
         </button>
       ) : (
-        <Link to="/plans/generate" className={`${compactPrimaryButton} self-start`}>
+        <Link to="/plans/generate" className={`${compactButton} self-start`}>
           {t('plans.offer.make')}
         </Link>
       )}

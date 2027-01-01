@@ -481,15 +481,15 @@ describe('what comes after a workout', () => {
     savePlans([testPlan({ routineIds: ['a', 'b'] })])
     await finishAlpha()
 
-    expect(screen.getByText('Next: Beta')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Open plan' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Next' })).toHaveTextContent('Beta')
+    expect(screen.getByRole('link', { name: 'My plan' })).toBeInTheDocument()
   })
 
   it('is nothing when the workout is not in the plan', async () => {
     savePlans([testPlan({ routineIds: ['b'] })])
     await finishAlpha()
 
-    expect(screen.queryByRole('link', { name: 'Open plan' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'My plan' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^Follow/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Make a plan' })).not.toBeInTheDocument()
   })
@@ -502,7 +502,7 @@ describe('what comes after a workout', () => {
     click('Follow My plan')
 
     expect(loadPlans()[0]?.currentSince).not.toBeNull()
-    expect(screen.getByText('Next: Beta')).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Next' })).toHaveTextContent('Beta')
   })
 
   it('offers to make a plan when none has the routine', async () => {
@@ -626,7 +626,8 @@ describe('a library routine', () => {
     saveLibraryRoutine('full-body-a')
     await open('/workout/library')
 
-    expect(now().getByText('Set up: Dumbbell. Press Start to begin.')).toBeInTheDocument()
+    const setUp = now().getByText('Set up: Dumbbell. Press Start to begin.')
+    expect(setUp.closest('details')).not.toHaveAttribute('open')
     begin()
     expect(now().queryByText(/^Set up/)).not.toBeInTheDocument()
   })
@@ -696,10 +697,13 @@ describe('intervals', () => {
     setReadySeconds(10)
     saveIntervals({ metric: 'time', value: 20 })
     await open('/workout/intervals')
-    expect(heading()).toHaveTextContent('Squats · Set 1 / 3')
+    // Nothing runs yet: what the block asks for, and no clock.
+    expect(heading()).toHaveTextContent('Squats · 3 × 20 s')
+    expect(now().queryByText('Remaining')).not.toBeInTheDocument()
 
     begin()
     advance(10_250)
+    expect(heading()).toHaveTextContent('Squats · Set 1 / 3')
     advance(20_000)
     expect(draftDone()).toBe(1)
     expect(screen.getByRole('region', { name: 'Rest' })).toBeInTheDocument()
