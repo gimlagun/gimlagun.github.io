@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useConfirm } from '@/hooks/useConfirm'
 import { BackLink } from '@/components/BackLink'
 import { DraftNotice } from '@/components/DraftNotice'
@@ -8,19 +8,20 @@ import { PlanSourcePreview } from '@/components/PlanSourcePreview'
 import { TimesPerWeekPicker } from '@/components/TimesPerWeekPicker'
 import {
   libraryPlanById,
-  libraryPlanEquipment,
+  libraryPlanGear,
   libraryPlanLongestMinutes,
-  libraryPlanRoutines,
+  libraryPlanText,
 } from '@/data/libraryPlans'
-import { defaultRoutineEstimatedMinutes } from '@/data/defaultRoutines'
 import { localizedText } from '@/data/exercises'
 import { useFormDraft } from '@/hooks/useFormDraft'
 import { formatEstimate } from '@/lib/format'
 import { isLibraryPlanDraft } from '@/lib/formDrafts'
 import { libraryPlanConfig, libraryPlanTimes } from '@/lib/planOffer'
 import type { PlanSource } from '@/lib/planSource'
+import { timesAWeek } from '@/lib/planTimes'
 import { primaryButton } from '@/lib/styles'
 import { countEvent } from '@/lib/usage'
+import { isRecord } from '@/lib/validators'
 
 export function LibraryPlanPage() {
   const { t, i18n } = useTranslation()
@@ -28,6 +29,12 @@ export function LibraryPlanPage() {
   const { libraryPlanId } = useParams()
   const language = i18n.resolvedLanguage ?? i18n.language
   const navigate = useNavigate()
+  const { state } = useLocation()
+  // The list passes its filters along, so going back returns to the same plans.
+  const back =
+    isRecord(state) && typeof state.plansSearch === 'string'
+      ? { pathname: '/plans', search: state.plansSearch, hash: '#ready-made-plans' }
+      : '/plans'
 
   const plan = libraryPlanId ? libraryPlanById(libraryPlanId) : undefined
   const [timesPerWeek, setTimesPerWeek] = useState(() => (plan ? libraryPlanTimes(plan) : 3))
@@ -53,14 +60,13 @@ export function LibraryPlanPage() {
     )
   }
 
-  const routines = libraryPlanRoutines(plan)
   const longestMinutes = libraryPlanLongestMinutes(plan)
-  const equipment = libraryPlanEquipment(plan)
+  const equipment = libraryPlanGear(plan)
 
   const source: PlanSource = {
     planSourceVersion: 1,
     name: localizedText(plan.name, language),
-    description: localizedText(plan.description, language),
+    description: libraryPlanText(plan, language),
     timesPerWeek,
     days: plan.rotation.map((library) => ({ library })),
     routines: [],
@@ -93,11 +99,14 @@ export function LibraryPlanPage() {
   return (
     <div className="flex max-w-3xl flex-col gap-8 pb-6">
       <header>
-        <BackLink to="/plans">{t('plans.backToPlans')}</BackLink>
+        <BackLink to={back}>{t('plans.backToPlans')}</BackLink>
         <h1 className="text-title font-semibold tracking-tight">
           {localizedText(plan.name, language)}
         </h1>
         <p className="mt-2 text-ink-muted">{localizedText(plan.description, language)}</p>
+        <p className="mt-2 text-reading font-medium">
+          {timesAWeek(plan.dayCounts, t)} · <span>{formatEstimate(longestMinutes * 60)}</span>
+        </p>
         <div className="mt-3 flex flex-wrap gap-1.5 text-detail font-medium">
           {plan.goals.map((goal) => (
             <span key={goal} className="rounded-full border border-line px-2.5 py-0.5">
@@ -114,6 +123,11 @@ export function LibraryPlanPage() {
               {t(`catalog.equipment.${item}`)}
             </span>
           ))}
+          {equipment.length === 0 ? (
+            <span className="rounded-full border border-line px-2.5 py-0.5">
+              {t('plans.noEquipment')}
+            </span>
+          ) : null}
         </div>
       </header>
 
@@ -123,32 +137,6 @@ export function LibraryPlanPage() {
         onRestore={askToRestore}
         onDiscard={draft.dismissOffer}
       />
-
-      <section className="flex flex-col gap-3">
-        <h2 className="text-heading font-semibold tracking-tight">{t('plans.planRotation')}</h2>
-        <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface-raised">
-          {routines.map((routine) => (
-            <li
-              key={routine.id}
-              className="flex flex-wrap items-center justify-between gap-2 px-4 py-3"
-            >
-              <Link
-                to={`/library/${routine.id}`}
-                className="text-detail font-medium underline-offset-4 hover:underline"
-              >
-                {localizedText(routine.name, language)}
-              </Link>
-              <span className="text-detail tabular-nums">
-                {formatEstimate(defaultRoutineEstimatedMinutes(routine) * 60)}
-              </span>
-            </li>
-          ))}
-        </ul>
-        <p className="text-detail text-ink-muted">
-          {t('plans.planLongest', { minutes: longestMinutes })}
-        </p>
-        <p className="text-reading text-ink-muted">{t('plans.planReadOnly')}</p>
-      </section>
 
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-3 text-heading font-semibold tracking-tight">
@@ -163,8 +151,16 @@ export function LibraryPlanPage() {
         targetMinutes={longestMinutes}
         generator={libraryPlanConfig(plan, timesPerWeek)}
         reuseByName={false}
+        closedDaysInHtml
         name={planName}
         onNameChange={setPlanName}
+        notes={
+          <div className="flex flex-col gap-2">
+            <h3 className="text-detail font-semibold">{t('plans.adviceHeading')}</h3>
+            <p className="text-reading">{localizedText(plan.advice, language)}</p>
+            <p className="text-detail text-ink-muted">{t('plans.planReadOnly')}</p>
+          </div>
+        }
         onSaved={(planId) => {
           draft.clear()
           countEvent('plan-library')
@@ -172,15 +168,12 @@ export function LibraryPlanPage() {
         }}
         renderDayAction={(_, day) =>
           'library' in day ? (
-            <p className="text-detail text-ink-muted">
-              {t('plans.planDayFromLibrary')}{' '}
-              <Link
-                to={`/library/${day.library}`}
-                className="font-medium text-accent underline-offset-4 hover:underline"
-              >
-                {day.library}
-              </Link>
-            </p>
+            <Link
+              to={`/library/${day.library}`}
+              className="text-detail font-medium text-accent underline-offset-4 hover:underline"
+            >
+              {t('planGenerator.libraryDay')}
+            </Link>
           ) : null
         }
       />

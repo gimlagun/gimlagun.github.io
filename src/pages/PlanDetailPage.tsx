@@ -92,14 +92,14 @@ export function PlanDetailPage() {
         </div>
       )}
 
-      <PlanCheckCard key={plan.id} plan={plan} current={current} />
-
       <dl className="grid grid-cols-2 gap-3">
         <Stat label={t('plans.doneLabel')} value={String(done)} />
         <Stat label={t('plans.thisWeek')} value={String(thisWeek)} />
       </dl>
 
       <PlanRoutines plan={plan} current={current} sessions={sessions} today={today} />
+
+      <PlanCheckCard key={plan.id} plan={plan} current={current} />
 
       {current ? <PlanCalendar key={`calendar-${plan.id}`} plan={plan} /> : null}
 

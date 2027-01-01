@@ -3,11 +3,15 @@ import { describe, expect, it } from 'vitest'
 import { libraryRoutine } from './defaultRoutines'
 import {
   libraryPlanEquipment,
+  libraryPlanGroup,
+  libraryPlanGroupIds,
   libraryPlanLongestMinutes,
   libraryPlanRoutines,
   libraryPlanSports,
   libraryPlans,
 } from './libraryPlans'
+import { createRoutineFromDefault } from './defaultRoutines'
+import { exerciseCatalogId } from '@/lib/exerciseRef'
 import { equipmentIds, sportIds } from './exercises'
 
 describe('library plans', () => {
@@ -69,6 +73,31 @@ describe('library plans', () => {
       for (const sport of libraryPlanSports(plan)) {
         expect(sportIds).toContain(sport)
       }
+    }
+  })
+
+  it('has a figure of its own, of an exercise it has', () => {
+    expect(new Set(libraryPlans.map(({ figure }) => figure)).size).toBe(libraryPlans.length)
+    for (const plan of libraryPlans) {
+      const exercises = libraryPlanRoutines(plan).flatMap((routine) =>
+        createRoutineFromDefault(routine, 'en').blocks.flatMap((block) =>
+          block.exercises.map(({ ref }) => exerciseCatalogId(ref)),
+        ),
+      )
+      expect(exercises, plan.id).toContain(plan.figure)
+    }
+  })
+
+  it('puts each plan in the group of who it is for', () => {
+    const inGroup = (group: string) =>
+      libraryPlans.filter((plan) => libraryPlanGroup(plan) === group).map(({ id }) => id)
+
+    expect(inGroup('start')).toContain('bodyweight-start')
+    expect(inGroup('home')).toEqual(['home-dumbbells', 'one-kettlebell', 'band-anywhere'])
+    expect(inGroup('stronger')).toContain('barbell-5x5')
+    expect(inGroup('sport')).toContain('start-running')
+    for (const group of libraryPlanGroupIds) {
+      expect(inGroup(group).length, group).toBeGreaterThan(0)
     }
   })
 })

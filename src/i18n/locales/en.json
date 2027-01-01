@@ -1159,6 +1159,7 @@
   "plans": {
     "title": "Training plans",
     "new": "New plan",
+    "open": "Open plan",
     "newOptions": {
       "readyMade": {
         "title": "Ready-made",
@@ -1177,10 +1178,19 @@
     "readyMadeDays": "{{days}} times a week",
     "readyMadeRange": "{{min}} to {{max}} times a week",
     "readyMadeEither": "{{days}} or {{last}} times a week",
-    "planRotation": "Rotation",
-    "planLongest": "Longest session: about {{minutes}} min.",
+    "groups": {
+      "start": "To start",
+      "home": "At home, with little equipment",
+      "stronger": "To gain strength and muscle",
+      "sport": "For your sport"
+    },
+    "search": "Search plans",
+    "results_one": "{{count}} plan",
+    "results_other": "{{count}} plans",
+    "noMatches": "No ready-made plan matches your filters.",
+    "noEquipment": "No equipment",
+    "adviceHeading": "How to follow it",
     "planReadOnly": "The routines of a ready-made plan can't be changed here. Once the plan is saved, you can make a copy of any of them and change it.",
-    "planDayFromLibrary": "Library routine:",
     "emptyTitle": "No plans yet",
     "emptyBody": "Create one or start from a ready-made plan below.",
     "nextUp": "Next",
@@ -1230,7 +1240,8 @@
     },
     "disclaimer": {
       "title": "General guidance, not professional advice",
-      "body": "Plans, including AI-created ones, don't replace a coach, doctor or physiotherapist. With an injury, a health condition or after a long break, check with a health professional first. Stop if something hurts."
+      "body": "Plans, including AI-created ones, don't replace a coach, doctor or physiotherapist. With an injury, a health condition or after a long break, check with a health professional first. Stop if something hurts.",
+      "more": "When to ask a health professional"
     },
     "otherWays": "Other ways to create a plan",
     "timesPerWeek_one": "About once a week",

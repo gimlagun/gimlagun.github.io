@@ -61,7 +61,7 @@ const texts: Record<Language, { home: string; library: string; plans: string; no
 /** Every public page in every language, except the home in English, whose tags are in index.html. */
 export function publicPages(
   routines: Pick<DefaultRoutine, 'id' | 'name' | 'purpose' | 'description'>[],
-  plans: Pick<LibraryPlan, 'id' | 'name' | 'description'>[],
+  plans: Pick<LibraryPlan, 'id' | 'name' | 'description' | 'advice'>[],
 ): PublicPage[] {
   return languages.flatMap((language) => {
     const {
@@ -83,10 +83,10 @@ export function publicPages(
         picture: true,
       })),
       { path: '/plans', title: planPages.title, description: text.plans },
-      ...plans.map(({ id, name, description }) => ({
+      ...plans.map(({ id, name, description, advice }) => ({
         path: `/plans/library/${id}`,
         title: name[language],
-        description: description[language],
+        description: `${description[language]} ${advice[language]}`,
       })),
       { path: '/about', title: about.title, description: about.intro },
       { path: '/install', title: install.title, description: install.intro },

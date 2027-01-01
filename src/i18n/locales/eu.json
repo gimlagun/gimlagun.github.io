@@ -1159,6 +1159,7 @@
   "plans": {
     "title": "Entrenamendu planak",
     "new": "Plan berria",
+    "open": "Ireki plana",
     "newOptions": {
       "readyMade": {
         "title": "Prestatutakoak",
@@ -1177,10 +1178,19 @@
     "readyMadeDays": "Astean {{days}} aldiz",
     "readyMadeRange": "Astean {{min}} eta {{max}} aldiz bitartean",
     "readyMadeEither": "Astean {{days}} edo {{last}} aldiz",
-    "planRotation": "Errotazioa",
-    "planLongest": "Saiorik luzeena: gutxi gorabehera {{minutes}} min.",
+    "groups": {
+      "start": "Hasteko",
+      "home": "Etxean, material gutxirekin",
+      "stronger": "Indarra eta muskulua irabazteko",
+      "sport": "Zure kirolerako"
+    },
+    "search": "Bilatu planak",
+    "results_one": "Plan {{count}}",
+    "results_other": "{{count}} plan",
+    "noMatches": "Ez dago iragazkiekin bat datorren prestatutako planik.",
+    "noEquipment": "Materialik gabe",
+    "adviceHeading": "Nola jarraitu",
     "planReadOnly": "Prest dauden planen errutinak ezin dira hemen aldatu. Plana gordetakoan, edozeinen kopia egin eta alda dezakezu.",
-    "planDayFromLibrary": "Liburutegiko errutina:",
     "emptyTitle": "Oraindik ez dago planik",
     "emptyBody": "Sortu bat edo hasi beheko prest dagoen plan batekin.",
     "nextUp": "Hurrengoa",
@@ -1230,7 +1240,8 @@
     },
     "disclaimer": {
       "title": "Orientabide orokorra, ez aholkularitza profesionala",
-      "body": "Planek, IArekin sortutakoek barne, ez dute entrenatzaile, mediku edo fisioterapeuta baten lekua hartzen. Lesio edo osasun-arazoren bat baduzu, edo geldialdi luze baten ondoren itzultzen bazara, galdetu lehenik osasun-profesional bati. Gelditu zerbaitek min ematen badizu."
+      "body": "Planek, IArekin sortutakoek barne, ez dute entrenatzaile, mediku edo fisioterapeuta baten lekua hartzen. Lesio edo osasun-arazoren bat baduzu, edo geldialdi luze baten ondoren itzultzen bazara, galdetu lehenik osasun-profesional bati. Gelditu zerbaitek min ematen badizu.",
+      "more": "Noiz galdetu osasun-profesional bati"
     },
     "otherWays": "Plana sortzeko beste modu batzuk",
     "timesPerWeek_one": "Astean behin inguru",

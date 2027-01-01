@@ -15,6 +15,7 @@ import {
   libraryPlanLongestMinutes,
   libraryPlanRoutines,
   libraryPlanSports,
+  libraryPlanText,
   libraryPlans,
   type LibraryPlan,
 } from '@/data/libraryPlans'
@@ -1869,7 +1870,7 @@ export function generatePlan(
         source: {
           planSourceVersion: 1,
           name: localizedText(match.name, context.language),
-          description: localizedText(match.description, context.language),
+          description: libraryPlanText(match, context.language),
           timesPerWeek: options.timesPerWeek,
           days: match.rotation.map((library) => ({ library })),
           routines: [],

@@ -659,7 +659,8 @@ plan detail page and the AI import preview. The new surfaces add it in the same 
 - the ready-made plan page (`/plans/library/:libraryPlanId`), above the save button,
 - the ready-made section of the Plans page.
 
-It is a static note, not a dialog or a checkbox to accept: it stays visible without blocking. The
+It is a static note, not a dialog or a checkbox to accept: it stays visible without blocking. Once the user has a plan it is one
+line with a link to the terms (`docs/training-plans.md`, Disclaimer). The
 "go easy on" question gets its own hint, because it is the one most likely to be read as medical:
 it only avoids some exercises and is not rehabilitation. Generated and ready-made descriptions
 don't repeat the disclaimer, since routines are shared and edited on their own.

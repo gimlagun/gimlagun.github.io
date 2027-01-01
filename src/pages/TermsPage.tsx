@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { LegalSection } from '@/components/LegalSection'
+import { useHashHeading } from '@/hooks/useHashHeading'
 import { useSync } from '@/hooks/useSync'
 import { feedbackRepoUrl } from '@/lib/feedback'
 import { formatDateKey } from '@/lib/locale'
@@ -22,6 +23,7 @@ const sectionKeys = [
 export function TermsPage() {
   const { t } = useTranslation()
   const { available } = useSync()
+  const healthRef = useHashHeading('health')
 
   return (
     <div className="flex max-w-3xl flex-col gap-8 pb-6">
@@ -37,6 +39,7 @@ export function TermsPage() {
         <LegalSection
           key={key}
           title={t(`terms.sections.${key}.title`)}
+          headingRef={key === 'health' ? healthRef : undefined}
           paragraphs={[
             t(
               key === 'thirdParties' && available

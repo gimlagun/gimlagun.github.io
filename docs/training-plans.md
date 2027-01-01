@@ -83,7 +83,16 @@ directly and creates them only when the plan is saved.
 `src/data/libraryPlans.ts` holds curated plans built only from library routines,
 each with goals, levels, the times a week it suits and a rotation. Equipment, sports
 and the longest session are derived from the routines, never written by hand.
-They are listed on the Plans page and browsable at `/plans/library/:libraryPlanId`, where the user says how
+What a plan is (`description`, to choose by) and how to follow it (`advice`: where to put the sessions, when to add
+weight) are two texts: the list shows only the first, the plan's page both, and a saved plan keeps them together.
+
+On the Plans page (`src/components/ReadyMadePlans.tsx`) they come in four groups, `libraryPlanGroup`: to start, at home,
+strength and muscle, and for a sport. Each plan is in one, worked out from its goals, levels and equipment. They share the
+search, the filters and "Only with my equipment" with the library (`useLibraryFilters`, `LibraryFilterPanel`), kept in the
+address so that coming back from a plan finds the same list. Nobody is asked for a wall: it never counts as equipment here.
+Each has the figure of one of its exercises (`figure`, no two alike). On a phone a plan is a row without its description.
+
+They are browsable at `/plans/library/:libraryPlanId`, where the user says how
 many times a week and saves through the same preview as an import, without exercise
 edits. The saved plan is the user's own: later changes to the rotation in the library do not reach
 it, while changes to its library routines do.
@@ -120,7 +129,7 @@ minutes running, walking, rowing or on a bike.
 
 - **Who is offered what:** no jump for beginners, for an unknown level or for somebody who goes easy on knees or jumps. The
   others follow `limitationRules` and the equipment too (`availableChecks`).
-- **Where:** `PlanCheckCard` on the plan's page. `PlanCheckNote`, a line under the next workout on the home, appears only from the
+- **Where:** `PlanCheckCard` on the plan's page, after the sessions. `PlanCheckNote`, a line under the next workout on the home, appears only from the
   first workout on and in the first two weeks of the plan, and again when it is time to repeat, after at least four workouts.
 - **One "No, thanks" ends it** for that plan (`check: null`). It never blocks a workout, and a waiting plan asks for nothing.
 - **Results are logged results** (`docs/workout-model.md`), and the plan keeps only their ids: one deleted on `/log` is asked for again. They
@@ -148,7 +157,9 @@ repeats every week. It is the only reminder there can be without a server.
 
 Plans are general guidance, not professional advice. `src/components/PlanDisclaimer.tsx` (copy
 under `plans.disclaimer`) is shown on the plans list, the plan detail page and the import preview
-above the save button. Any new plan surface, such as the generator, shows it too.
+above the save button. Any new plan surface, such as the generator, shows it too. It is there in full until the user
+has a plan, and then as one line with a link to "Your health" in the terms (`/terms#health`), which say the same: keep both
+texts in step.
 
 ## AI-assisted creation
 
@@ -269,7 +280,7 @@ reuses the one in the user's list with the same `libraryRoutineId`.
 - `src/lib/planVolume.ts` - weekly sets per muscle group for the preview.
 - `src/lib/random.ts` - seeded random number generator (mulberry32).
 - `src/data/planTemplates.ts`, `src/lib/planGenerator.ts` - generator rules and engine.
-- `src/data/libraryPlans.ts` - ready-made plans built from library routines.
+- `src/data/libraryPlans.ts`, `src/components/ReadyMadePlans.tsx` - ready-made plans built from library routines, and their list.
 - `src/components/PlanSourcePreview.tsx` - the shared review and save step.
 - `src/components/AiAnswerForm.tsx`, `UnknownExercises.tsx` - the pasted answer with its errors, and the names the catalog
   does not settle. Shared with the change of one routine.

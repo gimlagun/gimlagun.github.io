@@ -1,18 +1,29 @@
+import type { Ref } from 'react'
+
 export type LegalLink = { href: string; label: string }
 
 /** One titled section of the privacy policy or the terms of service. */
 export function LegalSection({
   title,
+  headingRef,
   paragraphs,
   links = [],
 }: {
   title: string
+  /** For a section that links open at. */
+  headingRef?: Ref<HTMLHeadingElement>
   paragraphs: readonly string[]
   links?: readonly LegalLink[]
 }) {
   return (
     <section>
-      <h2 className="text-heading font-semibold tracking-tight">{title}</h2>
+      <h2
+        ref={headingRef}
+        tabIndex={headingRef ? -1 : undefined}
+        className="scroll-mt-24 text-heading font-semibold tracking-tight"
+      >
+        {title}
+      </h2>
       {paragraphs.map((paragraph) => (
         <p key={paragraph} className="mt-3 text-ink-muted">
           {paragraph}

@@ -53,6 +53,24 @@ describe('LibraryPlanPage', () => {
     ])
   })
 
+  it('lists the sessions once, and says how to follow the plan', () => {
+    renderPage('barbell-5x5')
+
+    expect(screen.getAllByText(/5×5 A/)).toHaveLength(1)
+    // Its exercises are in the page for search engines, out of sight until the session is opened.
+    const session = screen.getByRole('button', { name: /5×5 A/ })
+    const panel = document.getElementById(session.getAttribute('aria-controls') ?? '')
+    expect(panel).not.toBeVisible()
+    fireEvent.click(session)
+    expect(panel).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'How to follow it' })).toBeInTheDocument()
+    expect(screen.getByText(/add 2.5 kg next time/)).toBeInTheDocument()
+
+    // The saved plan keeps the advice, which is nowhere else once it is the user's.
+    fireEvent.click(screen.getByRole('button', { name: 'Save plan' }))
+    expect(loadPlans()[0]?.description).toMatch(/^The classic 5×5.*add 2.5 kg next time\.$/)
+  })
+
   it('shows the exercises of a ready-made day without a way to change them', () => {
     renderPage('beginner-full-body')
     fireEvent.click(screen.getByRole('button', { name: /^1\. / }))

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '@/App'
@@ -71,10 +71,10 @@ describe('plan pages', { timeout: 20_000 }, () => {
   it('says how often a ready-made plan is done, as a range only when it is one', async () => {
     await renderAt('/plans')
 
-    expect(screen.getAllByText(/ 2 or 3 times a week$/).length).toBeGreaterThan(0)
-    expect(screen.getAllByText(/ 2 to 4 times a week$/).length).toBeGreaterThan(0)
-    expect(screen.getAllByText(/ 3 or 6 times a week$/).length).toBeGreaterThan(0)
-    expect(screen.getAllByText(/ 4 times a week$/).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/^2 or 3 times a week ·/).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/^2 to 4 times a week ·/).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/^3 or 6 times a week ·/).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/^4 times a week ·/).length).toBeGreaterThan(0)
     expect(screen.queryByText(/\d\/\d/)).not.toBeInTheDocument()
   })
 
@@ -86,12 +86,59 @@ describe('plan pages', { timeout: 20_000 }, () => {
       within(screen.getByRole('heading', { name }).closest('section') as HTMLElement)
     expect(section('Your plan now').getByRole('link', { name: 'Base' })).toBeInTheDocument()
     expect(section('Waiting').getByRole('link', { name: 'Other' })).toBeInTheDocument()
+    expect(section('Waiting').getByRole('link', { name: 'Open plan' })).toBeInTheDocument()
   })
 
   it('focuses the ready-made plans when linked to', async () => {
     await renderAt('/plans#ready-made-plans')
 
     expect(screen.getByRole('heading', { name: 'Ready-made plans' })).toHaveFocus()
+  })
+
+  it('leaves the plans that somebody with only dumbbells can do, by group', async () => {
+    await renderAt('/plans')
+    expect(screen.getByText('29 plans')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'More filters' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Dumbbell' }))
+
+    const home = screen
+      .getByRole('heading', { name: 'At home, with little equipment' })
+      .closest('section') as HTMLElement
+    expect(within(home).getByRole('link', { name: 'Home dumbbells' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Barbell 5×5' })).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('heading', { name: 'To gain strength and muscle' }),
+    ).not.toBeInTheDocument()
+
+    // Going to a plan and back keeps the filters.
+    fireEvent.click(screen.getByRole('link', { name: 'Home dumbbells' }))
+    fireEvent.click(await screen.findByRole('link', { name: 'Back to plans' }))
+    expect(await screen.findByRole('link', { name: 'Home dumbbells' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Barbell 5×5' })).not.toBeInTheDocument()
+  })
+
+  it('says so when no ready-made plan matches', async () => {
+    await renderAt('/plans?q=curling')
+
+    expect(screen.getByText('No ready-made plan matches your filters.')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Make a plan' })).toBeInTheDocument()
+  })
+
+  it('has the medical notice in full before the first plan, and as a line after it', async () => {
+    await renderAt('/plans')
+    const notice = screen.getByRole('complementary', { name: /General guidance/ })
+    expect(notice).not.toHaveTextContent(/physiotherapist/)
+
+    fireEvent.click(within(notice).getByRole('link', { name: /When to ask/ }))
+    expect(await screen.findByRole('heading', { name: 'Your health' })).toHaveFocus()
+
+    cleanup()
+    savePlans([])
+    await renderAt('/plans')
+    expect(screen.getByRole('complementary', { name: /General guidance/ })).toHaveTextContent(
+      /physiotherapist/,
+    )
   })
 
   it('shows the prompt when it cannot be copied and clears errors on edit', async () => {

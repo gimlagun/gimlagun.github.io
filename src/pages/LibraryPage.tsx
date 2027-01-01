@@ -1,18 +1,11 @@
-import { useId, useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useSearchParams } from 'react-router-dom'
-import { Chevron } from '@/components/Chevron'
+import { Link } from 'react-router-dom'
 import { ExerciseThumbnail } from '@/components/ExerciseThumbnail'
-import { CheckIcon } from '@/components/CheckIcon'
 import { FilterChips } from '@/components/FilterChips'
+import { LibraryFilterPanel } from '@/components/LibraryFilterPanel'
 import { LibraryRoutineTags } from '@/components/LibraryRoutineTags'
-import {
-  equipmentIds,
-  localizedText,
-  sportIds,
-  type EquipmentId,
-  type SportId,
-} from '@/data/exercises'
+import { equipmentIds, localizedText, sportIds } from '@/data/exercises'
 import {
   defaultRoutineCategoryIds,
   createRoutineFromDefault,
@@ -22,11 +15,8 @@ import {
   routineDurationIds,
   routineLevelIds,
   type DefaultRoutine,
-  type DefaultRoutineCategoryId,
-  type RoutineDurationId,
-  type RoutineLevelId,
 } from '@/data/defaultRoutines'
-import { usePlans } from '@/hooks/usePlans'
+import { useLibraryFilters } from '@/hooks/useLibraryFilters'
 import { useRoutines } from '@/hooks/useRoutines'
 import { useStartLibraryRoutine } from '@/hooks/useStartLibraryRoutine'
 import {
@@ -40,97 +30,15 @@ import {
 import { formatEstimate } from '@/lib/format'
 import { routineExerciseNames, routineFigureId } from '@/lib/routineSummary'
 import { pairDays } from '@/lib/starter'
-import { swapPreferences } from '@/lib/suggestions'
-import { choiceChip, inputField, primaryButton, secondaryButton } from '@/lib/styles'
+import { primaryButton, secondaryButton } from '@/lib/styles'
 
-type LibraryFilters = {
-  query: string
-  levels: RoutineLevelId[]
-  categories: DefaultRoutineCategoryId[]
-  sports: SportId[]
-  equipment: EquipmentId[]
-  durations: RoutineDurationId[]
-}
-
-const noFilters: LibraryFilters = {
-  query: '',
-  levels: [],
-  categories: [],
-  sports: [],
-  equipment: [],
-  durations: [],
-}
-
-/** Reads one facet from the address, ignoring values the app does not know. */
-function readFacet<T extends string>(params: URLSearchParams, key: string, ids: readonly T[]): T[] {
-  const values = params.get(key)?.split(',') ?? []
-  return ids.filter((id) => values.includes(id))
-}
-
-const filterKeys = ['q', 'level', 'category', 'sport', 'equipment', 'duration']
-
-/** Whether the address says anything about filters, even that the equipment one is off. */
-function hasFilterParams(params: URLSearchParams): boolean {
-  return filterKeys.some((key) => params.has(key))
-}
-
-function sameSet(first: readonly string[], second: readonly string[]): boolean {
-  return first.length === second.length && first.every((item) => second.includes(item))
-}
-
-/** The equipment the user already gave, when it narrows the library without emptying it. */
-function equipmentPreset(available: readonly string[] | undefined): EquipmentId[] | null {
-  if (!available) {
-    return null
-  }
-
-  const fits = defaultRoutines.filter((routine) => matchesEquipment(available, routine.equipment))
-  return fits.length > 0 && fits.length < defaultRoutines.length
-    ? equipmentIds.filter((id) => available.includes(id))
-    : null
-}
-
-function readFilters(params: URLSearchParams): LibraryFilters {
-  return {
-    query: params.get('q') ?? '',
-    levels: readFacet(params, 'level', routineLevelIds),
-    categories: readFacet(params, 'category', defaultRoutineCategoryIds),
-    sports: readFacet(params, 'sport', sportIds),
-    equipment: readFacet(params, 'equipment', equipmentIds),
-    durations: readFacet(params, 'duration', routineDurationIds),
-  }
-}
-
-function filterParams(filters: LibraryFilters, hasPreset: boolean): URLSearchParams {
-  const values = {
-    q: filters.query,
-    level: filters.levels.join(','),
-    category: filters.categories.join(','),
-    sport: filters.sports.join(','),
-    equipment: filters.equipment.length === 0 && hasPreset ? 'any' : filters.equipment.join(','),
-    duration: filters.durations.join(','),
-  }
-
-  return new URLSearchParams(Object.entries(values).filter(([, value]) => value !== ''))
-}
-
-/** The filters the user chose; the equipment they already gave does not count. */
-function facetCount(filters: LibraryFilters, preset: readonly string[] | null): number {
-  return (
-    filters.levels.length +
-    filters.categories.length +
-    filters.sports.length +
-    (preset && sameSet(filters.equipment, preset) ? 0 : filters.equipment.length) +
-    filters.durations.length
-  )
-}
+const routineEquipment = defaultRoutines.map(({ equipment }) => equipment)
 
 export function LibraryPage() {
   const { t, i18n } = useTranslation()
   const { routines: savedRoutines } = useRoutines()
   const startRoutine = useStartLibraryRoutine()
   const language = i18n.resolvedLanguage ?? i18n.language
-  const { currentPlan } = usePlans()
   const blocksById = useMemo(
     () =>
       new Map(
@@ -141,24 +49,10 @@ export function LibraryPage() {
       ),
     [language],
   )
-  const [preset] = useState(() => equipmentPreset(swapPreferences(currentPlan)?.equipment))
-  const moreFiltersId = useId()
-  const [searchParams, setSearchParams] = useSearchParams()
-  // The address keeps the filters, so coming back from a routine restores them.
-  const [filters, setFilters] = useState(() =>
-    hasFilterParams(searchParams) || !preset
-      ? readFilters(searchParams)
-      : { ...noFilters, equipment: preset },
-  )
-  const [showMoreFilters, setShowMoreFilters] = useState(() => facetCount(filters, preset) > 0)
+  const filtersState = useLibraryFilters(routineEquipment)
+  const { filters, update: updateFilters } = filtersState
   const { query, levels, categories, sports, equipment, durations } = filters
-  const detailsState = { librarySearch: filterParams(filters, preset !== null).toString() }
-
-  function updateFilters(patch: Partial<LibraryFilters>) {
-    const next = { ...filters, ...patch }
-    setFilters(next)
-    setSearchParams(filterParams(next, preset !== null), { replace: true })
-  }
+  const detailsState = { librarySearch: filtersState.search }
 
   // Searchable text of each routine, prepared once per language and not on every keystroke.
   const searchTexts = useMemo(
@@ -304,132 +198,66 @@ export function LibraryPage() {
     )
   }
 
-  const secondaryFilterCount = facetCount(filters, preset)
-  const usingPreset = preset !== null && sameSet(equipment, preset)
-  const hasFilters = hasQuery || secondaryFilterCount > 0
-
   return (
     <div className="flex flex-col gap-8 pb-6">
       <header className="flex flex-col gap-2">
         <h1 className="text-title font-semibold tracking-tight">{t('library.title')}</h1>
       </header>
 
-      <section
-        aria-label={t('library.filters')}
-        className="flex flex-col gap-4 rounded-2xl border border-line bg-surface-raised p-4 sm:p-5"
+      <LibraryFilterPanel
+        state={filtersState}
+        searchLabel={t('library.search')}
+        results={t('library.results', { count: filteredRoutines.length })}
       >
-        <input
-          type="search"
-          value={query}
-          onChange={(event) => updateFilters({ query: event.target.value })}
-          placeholder={t('library.search')}
-          aria-label={t('library.search')}
-          className={inputField}
+        <FilterChips
+          legend={t('library.level')}
+          allLabel={t('library.allLevels')}
+          options={routineLevelIds.map((id) => ({ id, label: t(`library.levels.${id}`) }))}
+          selected={levels}
+          onToggle={(id) => updateFilters({ levels: toggleSelection(levels, id) })}
+          onClear={() => updateFilters({ levels: [] })}
         />
-
-        {preset ? (
-          <div>
-            <button
-              type="button"
-              aria-pressed={usingPreset}
-              onClick={() => updateFilters({ equipment: usingPreset ? [] : preset })}
-              className={choiceChip(usingPreset)}
-            >
-              {usingPreset ? <CheckIcon /> : null}
-              {t('library.myEquipment')}
-            </button>
-          </div>
-        ) : null}
-
-        <div className="border-t border-line pt-3">
-          <button
-            type="button"
-            aria-expanded={showMoreFilters}
-            aria-controls={moreFiltersId}
-            onClick={() => setShowMoreFilters((value) => !value)}
-            className="flex w-full items-center justify-between gap-2 text-detail font-medium"
-          >
-            <span className="flex items-center gap-2">
-              {t('library.moreFilters')}
-              {secondaryFilterCount > 0 ? (
-                <span className="rounded-full bg-accent-soft px-2 py-0.5 text-detail font-semibold text-accent">
-                  {secondaryFilterCount}
-                </span>
-              ) : null}
-            </span>
-            <Chevron open={showMoreFilters} />
-          </button>
-
-          <div
-            id={moreFiltersId}
-            className={showMoreFilters ? 'mt-4 flex flex-col gap-4' : 'hidden'}
-          >
-            <FilterChips
-              legend={t('library.level')}
-              allLabel={t('library.allLevels')}
-              options={routineLevelIds.map((id) => ({ id, label: t(`library.levels.${id}`) }))}
-              selected={levels}
-              onToggle={(id) => updateFilters({ levels: toggleSelection(levels, id) })}
-              onClear={() => updateFilters({ levels: [] })}
-            />
-            <FilterChips
-              legend={t('library.category')}
-              allLabel={t('library.allCategories')}
-              options={defaultRoutineCategoryIds.map((id) => ({
-                id,
-                label: t(`library.categories.${id}`),
-              }))}
-              selected={categories}
-              onToggle={(id) => updateFilters({ categories: toggleSelection(categories, id) })}
-              onClear={() => updateFilters({ categories: [] })}
-            />
-            <FilterChips
-              legend={t('library.duration')}
-              allLabel={t('library.allDurations')}
-              options={routineDurationIds.map((id) => ({
-                id,
-                label: t(`library.durations.${id}`),
-              }))}
-              selected={durations}
-              onToggle={(id) => updateFilters({ durations: toggleSelection(durations, id) })}
-              onClear={() => updateFilters({ durations: [] })}
-            />
-            <FilterChips
-              legend={t('library.sport')}
-              allLabel={t('library.allSports')}
-              options={sportIds.map((id) => ({ id, label: t(`catalog.sports.${id}`) }))}
-              selected={sports}
-              onToggle={(id) => updateFilters({ sports: toggleSelection(sports, id) })}
-              onClear={() => updateFilters({ sports: [] })}
-              visibleLimit={8}
-            />
-            <FilterChips
-              legend={t('library.equipment')}
-              allLabel={t('library.allEquipment')}
-              options={equipmentIds.map((id) => ({ id, label: t(`catalog.equipment.${id}`) }))}
-              selected={equipment}
-              onToggle={(id) => updateFilters({ equipment: toggleSelection(equipment, id) })}
-              onClear={() => updateFilters({ equipment: [] })}
-              visibleLimit={8}
-            />
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
-          <p aria-live="polite" className="text-reading text-ink-muted">
-            {t('library.results', { count: filteredRoutines.length })}
-          </p>
-          {hasFilters ? (
-            <button
-              type="button"
-              onClick={() => updateFilters(noFilters)}
-              className="text-detail font-medium text-accent underline-offset-4 hover:underline"
-            >
-              {t('library.clearFilters')}
-            </button>
-          ) : null}
-        </div>
-      </section>
+        <FilterChips
+          legend={t('library.category')}
+          allLabel={t('library.allCategories')}
+          options={defaultRoutineCategoryIds.map((id) => ({
+            id,
+            label: t(`library.categories.${id}`),
+          }))}
+          selected={categories}
+          onToggle={(id) => updateFilters({ categories: toggleSelection(categories, id) })}
+          onClear={() => updateFilters({ categories: [] })}
+        />
+        <FilterChips
+          legend={t('library.duration')}
+          allLabel={t('library.allDurations')}
+          options={routineDurationIds.map((id) => ({
+            id,
+            label: t(`library.durations.${id}`),
+          }))}
+          selected={durations}
+          onToggle={(id) => updateFilters({ durations: toggleSelection(durations, id) })}
+          onClear={() => updateFilters({ durations: [] })}
+        />
+        <FilterChips
+          legend={t('library.sport')}
+          allLabel={t('library.allSports')}
+          options={sportIds.map((id) => ({ id, label: t(`catalog.sports.${id}`) }))}
+          selected={sports}
+          onToggle={(id) => updateFilters({ sports: toggleSelection(sports, id) })}
+          onClear={() => updateFilters({ sports: [] })}
+          visibleLimit={8}
+        />
+        <FilterChips
+          legend={t('library.equipment')}
+          allLabel={t('library.allEquipment')}
+          options={equipmentIds.map((id) => ({ id, label: t(`catalog.equipment.${id}`) }))}
+          selected={equipment}
+          onToggle={(id) => updateFilters({ equipment: toggleSelection(equipment, id) })}
+          onClear={() => updateFilters({ equipment: [] })}
+          visibleLimit={8}
+        />
+      </LibraryFilterPanel>
 
       {filteredRoutines.length === 0 ? (
         <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-line p-6 text-center">

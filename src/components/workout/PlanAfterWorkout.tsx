@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { localizedText } from '@/data/exercises'
-import { libraryPlanRoutines } from '@/data/libraryPlans'
+import { libraryPlanRoutines, libraryPlanText } from '@/data/libraryPlans'
 import { RoutineFigure } from '@/components/RoutineFigure'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
@@ -76,7 +76,7 @@ export function PlanAfterWorkout({ routine }: { routine: Routine }) {
       const timesPerWeek = libraryPlanTimes(plan)
       createPlan({
         name: localizedText(plan.name, language),
-        description: localizedText(plan.description, language),
+        description: libraryPlanText(plan, language),
         routineIds: routinesForLibraryPlan(plan, routines, language, createRoutine),
         timesPerWeek,
         generator: libraryPlanConfig(plan, timesPerWeek),

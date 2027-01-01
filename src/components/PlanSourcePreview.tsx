@@ -59,6 +59,8 @@ export type PlanSourcePreviewProps = {
   toolbar?: ReactNode
   /** Per-day controls inside the expanded day, such as regenerate or a library link. */
   renderDayAction?: (index: number, day: PlanSourceDay) => ReactNode
+  /** Keeps the closed days in the page, hidden, so that the HTML of a public page has them. */
+  closedDaysInHtml?: boolean
   /** Swaps already made, by source day (see `planSwapKey`). The page owns them. */
   swaps?: PlanSwaps
   /** Offers Swap, the amounts and removal of every exercise when set. */
@@ -110,6 +112,7 @@ export function PlanSourcePreview({
   volume,
   toolbar,
   renderDayAction,
+  closedDaysInHtml = false,
   swaps = NO_PLAN_SWAPS,
   onEdit,
   onUndoEdit,
@@ -437,9 +440,10 @@ export function PlanSourcePreview({
                       <Chevron open={isOpen} />
                     </span>
                   </button>
-                  {isOpen ? (
+                  {isOpen || closedDaysInHtml ? (
                     <div
                       id={panelId}
+                      hidden={!isOpen}
                       tabIndex={-1}
                       className="flex flex-col gap-3 border-t border-line bg-surface px-4 py-3 focus:outline-none"
                     >

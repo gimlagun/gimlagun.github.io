@@ -1159,6 +1159,7 @@
   "plans": {
     "title": "Planes de entrenamiento",
     "new": "Nuevo plan",
+    "open": "Abrir plan",
     "newOptions": {
       "readyMade": {
         "title": "Preparados",
@@ -1177,10 +1178,19 @@
     "readyMadeDays": "{{days}} veces por semana",
     "readyMadeRange": "De {{min}} a {{max}} veces por semana",
     "readyMadeEither": "{{days}} o {{last}} veces por semana",
-    "planRotation": "Rotación",
-    "planLongest": "Sesión más larga: unos {{minutes}} min.",
+    "groups": {
+      "start": "Para empezar",
+      "home": "En casa, con poco material",
+      "stronger": "Para ganar fuerza y músculo",
+      "sport": "Para tu deporte"
+    },
+    "search": "Buscar planes",
+    "results_one": "{{count}} plan",
+    "results_other": "{{count}} planes",
+    "noMatches": "Ningún plan preparado coincide con los filtros.",
+    "noEquipment": "Sin material",
+    "adviceHeading": "Cómo seguirlo",
     "planReadOnly": "Las rutinas de un plan preparado no se pueden cambiar aquí. Cuando guardes el plan, podrás hacer una copia de cualquiera y cambiarla.",
-    "planDayFromLibrary": "Rutina de biblioteca:",
     "emptyTitle": "Aún no hay planes",
     "emptyBody": "Crea uno o empieza con uno de los planes preparados de abajo.",
     "nextUp": "Siguiente",
@@ -1230,7 +1240,8 @@
     },
     "disclaimer": {
       "title": "Orientación general, no asesoramiento profesional",
-      "body": "Los planes, incluidos los creados con IA, no sustituyen a un entrenador, médico o fisioterapeuta. Si tienes una lesión o un problema de salud, o vuelves tras un parón largo, consulta antes con un profesional sanitario. Para si algo te duele."
+      "body": "Los planes, incluidos los creados con IA, no sustituyen a un entrenador, médico o fisioterapeuta. Si tienes una lesión o un problema de salud, o vuelves tras un parón largo, consulta antes con un profesional sanitario. Para si algo te duele.",
+      "more": "Cuándo consultar a un profesional sanitario"
     },
     "otherWays": "Otras formas de crear un plan",
     "timesPerWeek_one": "Más o menos una vez por semana",
