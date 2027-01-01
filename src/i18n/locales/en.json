@@ -1125,7 +1125,29 @@
     "when": "When to do it",
     "plans": "Ready-made plans",
     "routines": "Routines",
-    "filter": "Filter these routines in the library"
+    "filter": "Filter these routines in the library",
+    "stage": "Where are you now?",
+    "dose": "How much",
+    "certainty": "How sure we are",
+    "certainties": {
+      "sport": "Studied in this sport",
+      "others": "Studied in other people or sports",
+      "reasoned": "Our reasoning"
+    },
+    "exercises": "Exercises",
+    "startWith": "Start with",
+    "makePlan": "Make your plan",
+    "mobility": "And mobility?",
+    "week": "How it fits in your week",
+    "days": {
+      "rest": "Rest",
+      "strength": "Strength",
+      "endurance": "Leg endurance",
+      "cardio": "Easy cardio"
+    },
+    "questions": "Common questions",
+    "known": "What we know, and what not",
+    "sources": "Sources"
   },
   "landing": {
     "pageTitle": "Workouts for the gym and your sport",

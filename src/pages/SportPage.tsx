@@ -3,13 +3,14 @@ import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 import { BackLink } from '@/components/BackLink'
 import { PlanRows, RoutineRows } from '@/components/RelatedList'
+import { SportAnswers, SportTraining } from '@/components/SportHub'
 import { localizedText } from '@/data/exercises'
 import { sportPageById } from '@/data/sportPages'
 import { primaryButton, textLink } from '@/lib/styles'
 
 const points = ['why', 'train', 'when'] as const
 
-/** A sport: how strength helps it, and the plans and routines for it. */
+/** A sport: how to train for it, and the plans and routines for it. */
 export function SportPage() {
   const { t, i18n } = useTranslation()
   const { sportId } = useParams()
@@ -39,12 +40,16 @@ export function SportPage() {
         <p className="mt-2 text-reading">{localizedText(page.intro, language)}</p>
       </header>
 
-      {points.map((point) => (
-        <section key={point} className="flex flex-col gap-1">
-          <h2 className="text-heading font-semibold tracking-tight">{t(`sportPage.${point}`)}</h2>
-          <p className="text-reading">{localizedText(page[point], language)}</p>
-        </section>
-      ))}
+      {page.hub ? (
+        <SportTraining hub={page.hub} rule={page.when} />
+      ) : (
+        points.map((point) => (
+          <section key={point} className="flex flex-col gap-1">
+            <h2 className="text-heading font-semibold tracking-tight">{t(`sportPage.${point}`)}</h2>
+            <p className="text-reading">{localizedText(page[point], language)}</p>
+          </section>
+        ))
+      )}
 
       <PlanRows id="sport-plans" title={t('sportPage.plans')} plans={page.plans} />
 
@@ -59,6 +64,8 @@ export function SportPage() {
           {t('sportPage.filter')}
         </Link>
       </div>
+
+      {page.hub ? <SportAnswers hub={page.hub} /> : null}
     </div>
   )
 }

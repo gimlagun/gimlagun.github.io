@@ -1,0 +1,47 @@
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { describe, expect, it } from 'vitest'
+import { SportPage } from './SportPage'
+
+function open(path: string) {
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <Routes>
+        <Route path="/sports/:sportId" element={<SportPage />} />
+      </Routes>
+    </MemoryRouter>,
+  )
+}
+
+describe('SportPage', () => {
+  it('leads to a plan from the moment of the season, and forgets it when pressed again', () => {
+    open('/sports/skiing')
+    const answer = screen.getByRole('button', { name: 'The season is over' })
+    expect(screen.queryByRole('link', { name: 'Make your plan' })).toBeNull()
+
+    fireEvent.click(answer)
+    expect(screen.getByRole('link', { name: 'Make your plan' })).toHaveAttribute(
+      'href',
+      '/plans/generate',
+    )
+
+    fireEvent.click(answer)
+    expect(screen.queryByRole('link', { name: 'Make your plan' })).toBeNull()
+  })
+
+  it('shows how to do an exercise only once it is opened', async () => {
+    open('/sports/skiing')
+    const [list] = screen.getAllByRole('list', { name: 'Exercises' })
+    if (!list) throw new Error('No exercises')
+    expect(within(list).queryByText('How to do it')).toBeNull()
+
+    fireEvent.click(within(list).getByText('Goblet squat'))
+    expect(await within(list).findByText('Equipment')).toBeInTheDocument()
+  })
+
+  it('keeps the short texts of a sport without a hub', () => {
+    open('/sports/cycling')
+    expect(screen.getByRole('heading', { name: 'How strength helps' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Common questions' })).toBeNull()
+  })
+})

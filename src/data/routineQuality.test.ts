@@ -410,8 +410,6 @@ describe('routine quality', () => {
         'Each minute of swings counts as a hard set, and it is not one',
       'one-kettlebell: glutes at 3 days (37.5 weekly sets)':
         'Each minute of swings counts as a hard set, and it is not one',
-      'ski-preseason: quads at 3 days (25 weekly sets)':
-        'It builds the thighs for the season, and bodyweight and balance sets count as hard ones. Some are squats without weight in the warm-ups',
     })
   })
 

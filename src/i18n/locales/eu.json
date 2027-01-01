@@ -1125,7 +1125,29 @@
     "when": "Noiz egin",
     "plans": "Prest dauden planak",
     "routines": "Errutinak",
-    "filter": "Iragazi errutina hauek liburutegian"
+    "filter": "Iragazi errutina hauek liburutegian",
+    "stage": "Zein unetan zaude?",
+    "dose": "Zenbat",
+    "certainty": "Zenbateko ziurtasuna dugun",
+    "certainties": {
+      "sport": "Kirol honetan aztertua",
+      "others": "Beste pertsona edo kirol batzuetan aztertua",
+      "reasoned": "Gure arrazoibidea"
+    },
+    "exercises": "Ariketak",
+    "startWith": "Hasi honekin",
+    "makePlan": "Sortu zure plana",
+    "mobility": "Eta mugikortasuna?",
+    "week": "Nola sartu zure astean",
+    "days": {
+      "rest": "Atsedena",
+      "strength": "Indarra",
+      "endurance": "Hanken erresistentzia",
+      "cardio": "Kardio arina"
+    },
+    "questions": "Ohiko galderak",
+    "known": "Zer dakigun eta zer ez",
+    "sources": "Iturriak"
   },
   "landing": {
     "pageTitle": "Gimnasiorako eta kirolerako entrenamenduak",

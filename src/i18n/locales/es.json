@@ -1125,7 +1125,29 @@
     "when": "Cuándo hacerlo",
     "plans": "Planes preparados",
     "routines": "Rutinas",
-    "filter": "Filtrar estas rutinas en la biblioteca"
+    "filter": "Filtrar estas rutinas en la biblioteca",
+    "stage": "¿En qué momento estás?",
+    "dose": "Cuánto",
+    "certainty": "Qué seguridad tenemos",
+    "certainties": {
+      "sport": "Estudiado en este deporte",
+      "others": "Estudiado en otras personas o deportes",
+      "reasoned": "Razonamiento nuestro"
+    },
+    "exercises": "Ejercicios",
+    "startWith": "Empieza con",
+    "makePlan": "Crea tu plan",
+    "mobility": "¿Y la movilidad?",
+    "week": "Cómo encaja en tu semana",
+    "days": {
+      "rest": "Descanso",
+      "strength": "Fuerza",
+      "endurance": "Resistencia de piernas",
+      "cardio": "Cardio suave"
+    },
+    "questions": "Preguntas frecuentes",
+    "known": "Qué sabemos y qué no",
+    "sources": "Fuentes"
   },
   "landing": {
     "pageTitle": "Entrenamientos para el gimnasio y tu deporte",

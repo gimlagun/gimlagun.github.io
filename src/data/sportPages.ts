@@ -1,6 +1,8 @@
 import { defaultRoutines, type DefaultRoutine } from './defaultRoutines'
 import type { LocalizedText, SportId } from './exercises'
 import { libraryPlanGroup, libraryPlans, libraryPlanSports, type LibraryPlan } from './libraryPlans'
+import type { SportHub } from './sportHubs/model'
+import { skiingHub } from './sportHubs/skiing'
 import { sportPageIds, type SportPageId } from './sportsWithRoutines'
 
 /**
@@ -11,10 +13,13 @@ export type SportPageText = {
   title: LocalizedText
   /** One sentence, which is also the description in search results. */
   intro: LocalizedText
-  why: LocalizedText
-  train: LocalizedText
+  /** With a hub, the rule under its weeks. */
   when: LocalizedText
-}
+} & (
+  | { why: LocalizedText; train: LocalizedText; hub?: undefined }
+  /** Everything about how to train for the sport, in place of the two short texts. */
+  | { hub: SportHub }
+)
 
 export const sportPageTexts: Record<SportPageId, SportPageText> = {
   running: {
@@ -213,25 +218,16 @@ export const sportPageTexts: Record<SportPageId, SportPageText> = {
       eu: 'Eskirako eta snowboarderako entrenamendua',
     },
     intro: {
-      en: 'Strong legs for the first day on the snow, and short routines to keep them strong during the season.',
-      es: 'Piernas fuertes para el primer día de nieve, y rutinas cortas para mantenerlas así durante la temporada.',
-      eu: 'Hanka indartsuak elurreko lehen egunerako, eta errutina laburrak denboraldian horrela mantentzeko.',
-    },
-    why: {
-      en: 'Your thighs work mostly as brakes, turn after turn, and few other activities ask that of them. After four hours on the slopes, fit skiers had weaker legs even the next day. Getting used to that effort before the trip is the point.',
-      es: 'Los muslos trabajan sobre todo frenando, giro tras giro, y pocas actividades más les piden eso. Tras cuatro horas en las pistas, esquiadores en forma tenían menos fuerza en las piernas incluso al día siguiente. Se trata de acostumbrarse a ese esfuerzo antes del viaje.',
-      eu: 'Izterrek balazta-lana egiten dute batez ere, biraz bira, eta beste jarduera gutxik eskatzen diete hori. Pistetan lau ordu eman ondoren, sasoian zeuden eskiatzaileek hanketan indar gutxiago zuten hurrengo egunean ere. Helburua bidaiaren aurretik ahalegin horretara ohitzea da.',
-    },
-    train: {
-      en: 'Squats lowered slowly, sideways work, leg endurance, balance, hamstrings and trunk.',
-      es: 'Sentadillas bajando despacio, trabajo lateral, resistencia de piernas, equilibrio, isquiotibiales y tronco.',
-      eu: 'Squatak poliki jaitsiz, alboetarako lana, hanken erresistentzia, oreka, iskiotibialak eta enborra.',
+      en: 'Get your legs ready for the first day on the snow, and keep them strong until the last.',
+      es: 'Prepara las piernas para el primer día de nieve y mantenlas fuertes hasta el último.',
+      eu: 'Prestatu hankak elurreko lehen egunerako, eta eutsi indartsu azkenera arte.',
     },
     when: {
-      en: 'Start six to eight weeks before the snow. During the season, once a week with your usual loads is enough to keep your strength, but not the day before or after skiing.',
-      es: 'Empieza entre seis y ocho semanas antes de la nieve. En temporada, una vez por semana con tus cargas habituales basta para mantener la fuerza, pero no el día antes ni el día después de esquiar.',
-      eu: 'Hasi elurra baino sei edo zortzi aste lehenago. Denboraldian, astean behin ohiko kargekin egitea nahikoa da indarrari eusteko, baina ez eskiatu aurreko edo ondorengo egunean.',
+      en: 'Start six to eight weeks before the snow. Leave a free day between strength and skiing, before and after.',
+      es: 'Empieza entre seis y ocho semanas antes de la nieve. Deja un día libre entre la fuerza y el esquí, antes y después.',
+      eu: 'Hasi elurra baino sei edo zortzi aste lehenago. Utzi egun libre bat indarraren eta eskiaren artean, aurretik eta ondoren.',
     },
+    hub: skiingHub,
   },
   surfing: {
     title: {

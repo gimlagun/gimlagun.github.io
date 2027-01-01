@@ -546,7 +546,7 @@ so they can't drift from the library. The first set, from routines that exist to
 | Heavy and volume            | Strength, muscle          | Advanced               | 4    | `upper-heavy`, `lower-heavy`, `upper-volume`, `lower-volume`          |
 | Start running               | Sport (running)           | Beginner               | 3-4  | `walk-run`, `runner-strength-home`                                    |
 | Run and strength            | Sport (running)           | Intermediate           | 3    | `tempo-run`, `runner-strength-home`, `easy-run`                       |
-| Ski preseason               | Sport (skiing)            | Intermediate           | 2-3  | `ski-strength`, `ski-leg-endurance`                                   |
+| Ski preseason               | Sport (skiing)            | Intermediate           | 2    | `ski-strength`, `ski-leg-endurance`                                   |
 | Get ready for the snow      | Sport (skiing)            | Beginner               | 3-4  | `ski-strength-home`, `easy-cardio`                                    |
 | Surf training               | Sport (surfing)           | Intermediate           | 2-3  | `surf-strength`, `surf-endurance`                                     |
 | Get ready for the waves     | Sport (surfing)           | Beginner               | 3-4  | `surf-strength-home`, `easy-cardio`                                   |

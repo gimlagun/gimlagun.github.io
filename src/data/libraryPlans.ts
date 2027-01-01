@@ -405,7 +405,8 @@ export const libraryPlans: LibraryPlan[] = [
     id: 'ski-preseason',
     goals: ['sport'],
     levels: ['intermediate'],
-    dayCounts: [2, 3],
+    // Both routines have jumps, and two days of them a week are the most.
+    dayCounts: [2],
     rotation: ['ski-strength', 'ski-leg-endurance'],
     figure: 'skater-jump',
     name: { en: 'Ski preseason', es: 'Pretemporada de esquí', eu: 'Eski-denboraldi aurrekoa' },
@@ -415,9 +416,9 @@ export const libraryPlans: LibraryPlan[] = [
       eu: 'Indarra eta hanken erresistentzia txandaka, eskirako eta snowboarderako.',
     },
     advice: {
-      en: 'Start 6 to 8 weeks before the snow, and once you are on it, change to “Ski season strength” one day a week. When you complete every set, add a little weight or a few seconds.',
-      es: 'Empieza entre 6 y 8 semanas antes de la nieve y cuando ya estés en pistas cambia a «Fuerza para la temporada de esquí», un día por semana. Cuando completes todas las series, añade un poco de peso o unos segundos.',
-      eu: 'Hasi elurra baino 6-8 aste lehenago, eta pistetan hastean, aldatu «Eski-denboraldirako indarra» errutinara, astean egun batean. Serie guztiak osatzean, gehitu pisu pixka bat edo segundo batzuk.',
+      en: 'Start 6 to 8 weeks before the snow, and once you are on it, change to “Ski season strength” one day a week. When you complete every set, add a little weight or a few seconds. For a third day, choose easy cardio: both routines have jumps.',
+      es: 'Empieza entre 6 y 8 semanas antes de la nieve y cuando ya estés en pistas cambia a «Fuerza para la temporada de esquí», un día por semana. Cuando completes todas las series, añade un poco de peso o unos segundos. Si quieres un tercer día, que sea de cardio suave: las dos rutinas tienen saltos.',
+      eu: 'Hasi elurra baino 6-8 aste lehenago, eta pistetan hastean, aldatu «Eski-denboraldirako indarra» errutinara, astean egun batean. Serie guztiak osatzean, gehitu pisu pixka bat edo segundo batzuk. Hirugarren egun bat nahi baduzu, egin kardio arina: bi errutinek dituzte jauziak.',
     },
   },
   {

@@ -321,6 +321,20 @@ The hops of the football gym day are 3 sets of 3 on each leg, held still. The ro
 In a busy week the plans keep the gym day, because [strength lasts with one session a week](#skiing-during-the-season) if the weight does not drop. The order, doses and
 choice of exercises are ours.
 
+### Preparing for skiing
+
+What the page of the sport (`src/data/sportHubs/skiing.ts`) says beyond the routines, and how sure it is.
+
+- **Legs first, then breath.** In 21 people, at least two and a half hours of alpine skiing used the energy of one hour on an exercise bike, but it was harder on the
+  legs than cross-country skiing [99]. So easy cardio comes after strength. The dose, 20 to 40 minutes once or twice a week, is our choice: a physiotherapy clinic asks for the 150 minutes
+  of the general guideline [102], and the page says that some guides ask for more.
+- **Six to eight weeks** is what published guides give too [103, 104]. With one or two weeks left, light and familiar work is our advice: new exercises leave muscles sore [26].
+  The clinic says that even a few weeks help [102].
+- **Ski touring:** endurance counts as much as strength. Coaches put it first, as long easy climbs, and add strength [105]. After one day of touring, 50 amateurs had less
+  strength in the thighs, front and back, and five days in a row did not add to it [100].
+- **Snowboard:** the same plans. A review found few studies, nearly all on competitors [101]. Training both legs the same is our reasoning.
+- **Jumps on two days a week at most, with two days between.** Both routines of "Ski preseason" have jumps, so the plan has two days, and a third is for easy cardio. The example week on the page follows it.
+
 ### Skiing during the season
 
 `ski-season-strength` (dumbbells) and `ski-season-strength-home` (no equipment) keep what the preseason built, in about 25 minutes.
@@ -874,3 +888,13 @@ Read on 2026-12-27 on PubMed, abstract only unless noted. Numbers here are not t
     [PMC8470990](https://pmc.ncbi.nlm.nih.gov/articles/PMC8470990/). Read as an abstract.
 98. Stien N, et al. Climbing and resistance training and climbing-specific performance. _Biol Sport._ 2023;40:179-191.
     [PMC9806751](https://pmc.ncbi.nlm.nih.gov/articles/PMC9806751/). 11 trials, 5 of them joined. Read as an abstract.
+99. Stöggl T, et al. Alpine skiing, cross-country skiing and indoor cycling: cardiorespiratory and metabolic response. _J Sports Sci Med._
+    2016;15:184-195. [PMC4763839](https://pmc.ncbi.nlm.nih.gov/articles/PMC4763839/). Read as an abstract.
+100. Haslinger S, et al. Effects of recreational ski mountaineering on cumulative muscle fatigue. _Front Physiol._ 2018;9:1687.
+     [PMC6277900](https://pmc.ncbi.nlm.nih.gov/articles/PMC6277900/). Read as an abstract.
+101. Vernillo G, et al. Physiological and physical profile of snowboarding. _Front Physiol._ 2018;9:770.
+     [PMC6019472](https://pmc.ncbi.nlm.nih.gov/articles/PMC6019472/). Read as an abstract.
+102. Complete Physio. [Are you slope ready?](https://complete-physio.co.uk/are-you-slope-ready/) A guide of a clinic.
+103. Cleveland Clinic. [How to get yourself in shape for ski and snowboarding season](https://health.clevelandclinic.org/how-to-get-yourself-in-shape-for-ski-and-snowboarding-season).
+104. Nuffield Health. [How to prepare your body for the skiing season](https://www.nuffieldhealth.com/article/how-to-prepare-your-body-for-the-skiing-season).
+105. TrainingPeaks. [The fundamentals of training for winter mountain sports](https://www.trainingpeaks.com/blog/the-fundamentals-of-training-for-winter-mountain-sports/).

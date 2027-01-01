@@ -1383,17 +1383,16 @@ describe('generatePlan properties', () => {
         easeOn: ['knees'],
       }),
     ).toEqual(beginner)
-    expect(libraryDays({ experience: 'intermediate', equipment: equipmentPresets.home })).toEqual([
+    const skier = { experience: 'intermediate', equipment: equipmentPresets.home } as const
+    expect(libraryDays({ ...skier, timesPerWeek: 2 })).toEqual([
       'ski-strength',
       'ski-leg-endurance',
     ])
-    expect(
-      libraryDays({
-        experience: 'intermediate',
-        equipment: equipmentPresets.home,
-        easeOn: ['knees'],
-      }),
-    ).not.toContain('ski-strength')
+    // Both routines have jumps, so a third day a week would be one too many.
+    expect(libraryDays({ ...skier, timesPerWeek: 3 })).not.toContain('ski-strength')
+    expect(libraryDays({ ...skier, timesPerWeek: 2, easeOn: ['knees'] })).not.toContain(
+      'ski-strength',
+    )
   })
 
   it('trains the paddle, the pop-up and the shoulders on every strength day of a surf plan', () => {

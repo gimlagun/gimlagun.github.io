@@ -113,6 +113,10 @@ routines, those written only for the sport first. The landing page and the routi
 opens the filtered library. A sport gets its page when it has a plan: add its texts, its title in
 `src/data/pageTitles.ts` and its addresses in `src/data/addressNames.ts`.
 
+A page with a `hub` (`src/data/sportHubs/`, one file for each sport, only skiing for now) says how to train for the whole sport instead of two short texts, and `SportHub.tsx` draws it: where you are in the year, which leads to a plan or a
+routine and is not saved; three to five qualities in order, each with its dose, exercises, routine and how sure we are; the ways of doing the sport; a week around the sport, without weekdays;
+questions; and what was studied, with its sources. An exercise opens in place. An empty list of variants or questions is not shown. `when` is then the rule under the weeks. The tests check that every link fits the sport, that names in the texts are real, and that jump days keep two days between.
+
 ## Starting from the library
 
 Start is on every library card, quiet because there are many, and is the main action of a routine's page. `useStartLibraryRoutine` saves the routine to
