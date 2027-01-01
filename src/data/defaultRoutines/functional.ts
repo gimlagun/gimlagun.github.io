@@ -1,4 +1,5 @@
 import { barWarmup, ex, warmup, type DefaultRoutine } from './model'
+import { sharedAdvice } from './sharedAdvice'
 
 export const functionalRoutines: DefaultRoutine[] = [
   {
@@ -57,9 +58,16 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Ikasi kettlebell kulunka, hura prestatzen duen aldaka-mugimenduarekin.',
     },
     description: {
-      en: 'One kettlebell of 16 kg, or of 8 to 12 kg if the swing is new to you: deadlifts, an EMOM of swings, then a circuit of split squats, push-ups, rows and dead bugs.',
-      es: 'Una kettlebell de 16 kg, o de 8 a 12 kg si el swing es nuevo para ti: peso muerto, EMOM de swings y un circuito de sentadillas divididas, flexiones, remos y bicho muerto.',
-      eu: '16 kg-ko kettlebell bat, edo 8-12 kg-koa kulunka berria bazaizu: pisu hila, kulunken EMOMa eta squat zatitu, flexio, arrauna eta dead bug zirkuitua.',
+      en: 'It goes from the deadlift to the swing, and ends with a circuit for the whole body.',
+      es: 'Va del peso muerto al swing y acaba con un circuito para todo el cuerpo.',
+      eu: 'Pisu hiletik kulunkara doa, eta gorputz osorako zirkuitu batekin amaitzen da.',
+    },
+    points: {
+      setup: {
+        en: 'One kettlebell of 16 kg, or of 8 to 12 kg if the swing is new to you.',
+        es: 'Una kettlebell de 16 kg, o de 8 a 12 kg si el swing es nuevo para ti.',
+        eu: '16 kg-ko kettlebell bat, edo 8-12 kg-koa kulunka berria bazaizu.',
+      },
     },
     cue: 'learn',
     blocks: [
@@ -143,9 +151,9 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Heldulekua indartsuagoa eta enborra sendoa, edozer hobeto garraiatzeko.',
     },
     description: {
-      en: 'Grip and trunk stability: a loaded carry circuit with farmer, suitcase, overhead and front-rack carries, then a circuit of Pallof presses, wood chops and side bends.',
-      es: 'Agarre y estabilidad del tronco: un circuito de paseos con carga (granjero, maleta, sobre la cabeza y en rack frontal) y después un circuito de press Pallof, leñador en polea e inclinaciones laterales.',
-      eu: 'Heldulekua eta enborraren egonkortasuna: kargadun ibilaldien zirkuitua (nekazari, maleta, buru gaineko eta aurreko rack ibilaldiak), eta ondoren Pallof press-en, egurra kablean ebakitzearen eta alboko makurtzeen zirkuitua.',
+      en: 'Two circuits: walks with weight first, then work for the trunk.',
+      es: 'Dos circuitos: primero paseos con carga, después trabajo de tronco.',
+      eu: 'Bi zirkuitu: lehenik kargadun ibilaldiak, eta ondoren enborrerako lana.',
     },
     cue: 'control',
     blocks: [
@@ -187,9 +195,9 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Ikasi enborra sendo eusten, beste edozein ariketaren oinarria.',
     },
     description: {
-      en: 'A gentle start for the trunk: three rounds of dead bugs, planks, bridges and crawls.',
-      es: 'Un comienzo suave para el tronco: tres rondas de bicho muerto, planchas, puentes y gateos.',
-      eu: 'Enborrarentzako hasiera arina: hiru erronda dead bug, ohol, zubi eta hartz-ibiltzeekin.',
+      en: 'Three gentle rounds of five exercises on the floor.',
+      es: 'Tres rondas suaves de cinco ejercicios en el suelo.',
+      eu: 'Lurreko bost ariketaren hiru erronda arin.',
     },
     cue: 'control',
     blocks: [
@@ -221,9 +229,16 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Enbor indartsuagoa 20 minututan, oinarrizkoa erraz egiten duzunean.',
     },
     description: {
-      en: 'Three rounds of dead bugs, rollouts and holds for the whole trunk. Start with short rolls.',
-      es: 'Tres rondas de bicho muerto, rueda abdominal e isométricos para todo el tronco. Empieza con recorridos cortos de la rueda.',
-      eu: 'Hiru erronda dead bug-ekin, sabel-gurpilarekin eta isometrikoekin enbor osoa lantzeko. Hasi gurpilaren ibilbide laburrekin.',
+      en: 'Three rounds of movements and holds for the whole trunk.',
+      es: 'Tres rondas de movimientos e isométricos para todo el tronco.',
+      eu: 'Hiru erronda, mugimenduekin eta isometrikoekin, enbor osoa lantzeko.',
+    },
+    points: {
+      easier: {
+        en: 'On the ab wheel, start with short rolls.',
+        es: 'En la rueda abdominal, empieza con recorridos cortos.',
+        eu: 'Sabel-gurpilean, hasi ibilbide laburrekin.',
+      },
     },
     cue: 'control',
     blocks: [
@@ -255,9 +270,16 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Enborrerako lanik gogorrena, eskaladarako eta barrako trebetasunetarako.',
     },
     description: {
-      en: 'Advanced trunk strength: a warm-up for shoulders, wrists and trunk, then windshield wipers while you are fresh, L-sits, a toes-to-bar EMOM and rollouts. If toes to bar are too hard, swap them for hanging leg raises.',
-      es: 'Fuerza avanzada del tronco: un calentamiento para hombros, muñecas y tronco, después limpiaparabrisas con energía, L-sit, EMOM de pies a la barra y rueda abdominal. Si los pies a la barra son demasiado difíciles, cámbialos por elevaciones de piernas colgado.',
-      eu: 'Enborraren indar aurreratua: sorbaldetarako, eskumuturretarako eta enborrerako berotzea, eta gero parabrisa-garbigailuak indarberri zaudela, L-sit-a, oinak barrara EMOMa eta sabel-gurpila. Oinak barrara zailegiak badira, ordeztu itzazu zintzilik hankak jasotzearekin.',
+      en: 'A warm-up for shoulders, wrists and trunk, then the hardest exercises while you are fresh.',
+      es: 'Un calentamiento para hombros, muñecas y tronco, y después lo más difícil, con energía.',
+      eu: 'Sorbaldetarako, eskumuturretarako eta enborrerako berotzea, eta gero ariketarik zailenak, indarberri zaudela.',
+    },
+    points: {
+      easier: {
+        en: 'If toes to bar are too hard, swap them for hanging leg raises.',
+        es: 'Si los pies a la barra son demasiado difíciles, cámbialos por elevaciones de piernas colgado.',
+        eu: 'Oinak barrara zailegiak badira, ordeztu itzazu zintzilik hankak jasotzearekin.',
+      },
     },
     cue: 'control',
     blocks: [
@@ -291,10 +313,11 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Hasi gaur etxean indarra irabazten, ezer erosi gabe.',
     },
     description: {
-      en: 'A first full-body session with no equipment: squats, push-ups, bridges, rows, split squats and planks. Cannot do 8 push-ups yet? Do them on your knees or against a wall.',
-      es: 'Una primera sesión de cuerpo completo sin material: sentadillas, flexiones, puentes, remos, sentadillas divididas y planchas. ¿Aún no puedes hacer 8 flexiones? Hazlas con las rodillas apoyadas o contra la pared.',
-      eu: 'Gorputz osoko lehen saioa materialik gabe: squatak, flexioak, zubiak, arraunak, squat zatituak eta oholak. Oraindik ezin dituzu 8 flexio egin? Egin itzazu belaunak lurrean jarrita edo horma baten kontra.',
+      en: 'A first session for the whole body, one exercise at a time.',
+      es: 'Una primera sesión para todo el cuerpo, un ejercicio detrás de otro.',
+      eu: 'Gorputz osorako lehen saioa, ariketa bat bestearen atzetik.',
     },
+    points: { easier: sharedAdvice.fewPushUps },
     cue: 'control',
     blocks: [
       { kind: 'sets', exercise: ex('air-squat', { value: 15 }), sets: 3, restSeconds: 60 },
@@ -322,9 +345,16 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Joan zerotik zure lehen dominadara.',
     },
     description: {
-      en: 'Build up to a pull-up: scapular pulls, negatives, band-assisted reps, rows and hollow holds. In the hollow hold, bend your knees if your lower back lifts off the floor.',
-      es: 'Progresa hacia la dominada: dominadas escapulares, negativas, asistidas con banda, remos y hollow hold. En el hollow hold, flexiona las rodillas si la zona lumbar se despega del suelo.',
-      eu: 'Dominadara iristeko progresioa: eskapula-dominadak, negatiboak, bandarekin lagunduak, arraunak eta hollow hold-a. Hollow hold-ean, tolestu belaunak gerrialdea lurretik altxatzen bazaizu.',
+      en: 'You practice each part of the pull-up, with help and without it.',
+      es: 'Practicas cada parte de la dominada, con ayuda y sin ella.',
+      eu: 'Dominadaren zati bakoitza lantzen duzu, laguntzarekin eta gabe.',
+    },
+    points: {
+      easier: {
+        en: 'In the hollow hold, bend your knees if your lower back lifts off the floor.',
+        es: 'En el hollow hold, flexiona las rodillas si la zona lumbar se despega del suelo.',
+        eu: 'Hollow hold-ean, tolestu belaunak gerrialdea lurretik altxatzen bazaizu.',
+      },
     },
     cue: 'control',
     blocks: [
@@ -353,9 +383,16 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Irabazi indarra parkean, hainbat dominada eta dip egiten dituzunean.',
     },
     description: {
-      en: 'Bar and dip work: a warm-up for shoulders and wrists, then pull-ups, dips, rows, pike push-ups, leg raises and L-sits. If you cannot finish a set of pull-ups or dips, use a band, and bend your knees in the L-sit. It is an upper-body day: train your legs on another one.',
-      es: 'Trabajo en barra y paralelas: un calentamiento para hombros y muñecas, después dominadas, fondos, remos, flexiones en pica, elevaciones de piernas y L-sit. Si no puedes terminar una serie de dominadas o fondos, usa una banda, y dobla las rodillas en el L-sit. Es un día de tren superior: entrena las piernas otro día.',
-      eu: 'Barra eta paraleloetako lana: sorbaldetarako eta eskumuturretarako berotzea, eta gero dominadak, dip-ak, arraunak, flexioak pikuan, hanka-jasotzeak eta L-sit-a. Dominada edo dip-en serie bat amaitu ezin baduzu, erabili banda bat, eta tolestu belaunak L-sit-ean. Goiko gorputzeko eguna da: entrenatu hankak beste egun batean.',
+      en: 'Work on the bar and the dip bars, after a warm-up for shoulders and wrists. It is an upper-body day: train your legs on another one.',
+      es: 'Trabajo en barra y paralelas, tras calentar hombros y muñecas. Es un día de tren superior: entrena las piernas otro día.',
+      eu: 'Barra eta paraleloetako lana, sorbaldak eta eskumuturrak berotu ondoren. Goiko gorputzeko eguna da: entrenatu hankak beste egun batean.',
+    },
+    points: {
+      easier: {
+        en: 'If you cannot finish a set of pull-ups or dips, use a band, and bend your knees in the L-sit.',
+        es: 'Si no puedes terminar una serie de dominadas o fondos, usa una banda, y dobla las rodillas en el L-sit.',
+        eu: 'Dominada edo dip-en serie bat amaitu ezin baduzu, erabili banda bat, eta tolestu belaunak L-sit-ean.',
+      },
     },
     cue: 'control',
     blocks: [
@@ -385,9 +422,16 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Landu pinoa, front leverra eta muscle-upa indarberri zaudela.',
     },
     description: {
-      en: 'Skill practice, hardest first: a warm-up for shoulders and wrists, handstand holds, a muscle-up EMOM and front lever holds, then planche push-ups and pistols. Choose a version of each skill that you can hold cleanly, such as the tuck front lever, and use a band for the muscle-ups until you can do 8 to 10 clean pull-ups and dips.',
-      es: 'Práctica de habilidades, las más difíciles primero: un calentamiento para hombros y muñecas, pino, EMOM de muscle-ups y front lever, y después flexiones pseudo plancha y pistolas. Elige una versión de cada habilidad que puedas mantener con buena técnica, como el front lever con las rodillas recogidas, y usa una banda para los muscle-ups hasta que hagas de 8 a 10 dominadas y fondos limpios.',
-      eu: 'Trebetasunen praktika, zailenak lehenengo: sorbaldetarako eta eskumuturretarako berotzea, handstand-a, muscle-up EMOMa eta front lever-a, eta gero pseudo planche flexioak eta pistol squatak. Aukeratu trebetasun bakoitzaren bertsio bat garbi eutsi diezaiokezuna, belaunak bilduta egiten den front lever-a adibidez, eta erabili banda bat muscle-upetarako 8-10 dominada eta dip garbi egin arte.',
+      en: 'The hardest skills come first, after a warm-up for shoulders and wrists.',
+      es: 'Las habilidades más difíciles van primero, tras calentar hombros y muñecas.',
+      eu: 'Trebetasunik zailenak lehenengo doaz, sorbaldak eta eskumuturrak berotu ondoren.',
+    },
+    points: {
+      easier: {
+        en: 'Choose a version of each skill that you can hold cleanly, such as the tuck front lever. Use a band for the muscle-ups until you can do 8 to 10 clean pull-ups and dips.',
+        es: 'Elige una versión de cada habilidad que puedas mantener con buena técnica, como el front lever con las rodillas recogidas. Usa una banda para los muscle-ups hasta que hagas de 8 a 10 dominadas y fondos limpios.',
+        eu: 'Aukeratu trebetasun bakoitzaren bertsio bat garbi eutsi diezaiokezuna, belaunak bilduta egiten den front lever-a adibidez. Erabili banda bat muscle-upetarako 8-10 dominada eta dip garbi egin arte.',
+      },
     },
     cue: 'technique',
     blocks: [
@@ -417,9 +461,9 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Egin jauzi altuagoak eta mugitu azkarrago, ondo lurreratzen badakizu.',
     },
     description: {
-      en: 'Explosive legs and hips: a warm-up with small landings, then box jumps, broad jumps, swings, ball slams and lateral lunges.',
-      es: 'Piernas y cadera explosivas: un calentamiento con caídas pequeñas, y después saltos al cajón, saltos de longitud, swings, golpes de balón y zancadas laterales.',
-      eu: 'Hanka eta aldaka leherkorrak: lurreratze txikiekin berotzea, eta gero kutxara jauziak, luzerako jauziak, kulunkak, baloi-kolpeak eta alboko aurrerapausoak.',
+      en: 'The jumps come first, while you are fresh, after a warm-up with small landings.',
+      es: 'Los saltos van primero, con energía, tras un calentamiento con caídas pequeñas.',
+      eu: 'Jauziak lehenengo doaz, indarberri zaudela, lurreratze txikiekin berotu ondoren.',
     },
     cue: 'technique',
     blocks: [
@@ -475,9 +519,16 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Landu gorputz osoa kettlebell bakarrarekin, kulunka menderatzen duzunean.',
     },
     description: {
-      en: 'The whole body with one 16 kg kettlebell: front squats, rows and presses in straight sets, then an EMOM of swings.',
-      es: 'Todo el cuerpo con una kettlebell de 16 kg: sentadilla frontal, remo y press en series, y un EMOM de swings.',
-      eu: 'Gorputz osoa 16 kg-ko kettlebell batekin: aurreko squata, arrauna eta press-a serieetan, eta kulunken EMOMa.',
+      en: 'Three strength exercises, and then a set of swings every minute.',
+      es: 'Tres ejercicios de fuerza y después una serie de swings cada minuto.',
+      eu: 'Indarreko hiru ariketa, eta gero kulunka-serie bat minuturo.',
+    },
+    points: {
+      setup: {
+        en: 'The weights are for one 16 kg kettlebell.',
+        es: 'Los pesos son para una kettlebell de 16 kg.',
+        eu: 'Pisuak 16 kg-ko kettlebell baterako dira.',
+      },
     },
     cue: 'control',
     blocks: [
@@ -524,10 +575,11 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Oinarrizkoak gorputz-pisuarekin saioarekin txandakatzeko eguna, tiraketa gehiagorekin.',
     },
     description: {
-      en: 'A second full-body session with no equipment: rows under a sturdy table, split squats, push-ups, a towel pulldown, single-leg bridges, side planks and calf raises. Cannot do 8 push-ups yet? Do them on your knees or against a wall.',
-      es: 'Una segunda sesión de cuerpo completo sin material: remos bajo una mesa resistente, sentadillas divididas, flexiones, jalón con toalla, puentes a una pierna, planchas laterales y elevaciones de gemelos. ¿Aún no puedes hacer 8 flexiones? Hazlas con las rodillas apoyadas o contra la pared.',
-      eu: 'Gorputz osoko bigarren saioa materialik gabe: mahai sendo baten azpiko arraunak, squat zatituak, flexioak, eskuoihalarekin tiraketa, hanka bakarreko zubiak, alboko oholak eta orpo-igoerak. Oraindik ezin dituzu 8 flexio egin? Egin itzazu belaunak lurrean jarrita edo horma baten kontra.',
+      en: 'No equipment: you pull on a sturdy table and on a towel.',
+      es: 'Sin material: tiras de una mesa resistente y de una toalla.',
+      eu: 'Materialik gabe: mahai sendo batetik eta eskuoihal batetik tiratzen duzu.',
     },
+    points: { easier: sharedAdvice.fewPushUps },
     cue: 'control',
     blocks: [
       { kind: 'sets', exercise: ex('table-row', { value: 10 }), sets: 3, restSeconds: 45 },
@@ -571,9 +623,9 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Landu bizkarra eta besoak ere, barrarik eta pisurik ez duzunean.',
     },
     description: {
-      en: 'Pulling and pushing at home: rows under a sturdy table, push-ups, a towel pulldown, pike push-ups and light work for the back of the shoulders.',
-      es: 'Tirón y empuje en casa: remos bajo una mesa firme, flexiones, jalón con toalla, flexiones en pica y trabajo ligero para la parte trasera de los hombros.',
-      eu: 'Tiraketak eta bultzadak etxean: arraunak mahai sendo baten azpian, flexioak, tiraketa eskuoihalarekin, flexioak pikuan eta lan arina sorbalden atzealderako.',
+      en: 'You pull under a sturdy table and with a towel, and push on the floor.',
+      es: 'Tiras bajo una mesa firme y con una toalla, y empujas en el suelo.',
+      eu: 'Mahai sendo baten azpian eta eskuoihalarekin tiratzen duzu, eta lurrean bultzatzen.',
     },
     cue: 'control',
     blocks: [
@@ -611,9 +663,9 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Ia inork lantzen ez dituen muskulu txikiak: gehitu astean behin edo bitan.',
     },
     description: {
-      en: 'A short add-on for the shoulders and the lower legs: band rotations, light Y-T-W raises, tibialis raises and single-leg calf raises.',
-      es: 'Un extra corto para hombros y parte baja de las piernas: rotaciones con banda, elevaciones Y-T-W ligeras, elevaciones de tibial y de gemelos a una pierna.',
-      eu: 'Sorbaldentzako eta beheko hankentzako osagarri laburra: bandarekin errotazioak, Y-T-W goratze arinak, tibial goratzeak eta hanka bakarreko orpo-igoerak.',
+      en: 'A short add-on for the shoulders and the lower legs.',
+      es: 'Un extra corto para hombros y parte baja de las piernas.',
+      eu: 'Sorbaldentzako eta beheko hankentzako osagarri laburra.',
     },
     cue: 'easy',
     blocks: [
@@ -707,9 +759,16 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Berreskuratu abiadura apur bat: altxatu, balaztatu eta jaurti azkar, dosi txikietan.',
     },
     description: {
-      en: 'A first power session: a few fast reps and plenty of rest, with quick stand-ups, fast drops into a still landing, without jumping yet, and light ball throws. It starts with a short warm-up. Use a ball that hardly bounces.',
-      es: 'Una primera sesión de potencia: pocas repeticiones rápidas y mucho descanso, con levantadas rápidas, bajadas rápidas que acaban quedándote quieto al caer, sin saltar todavía, y lanzamientos de balón ligero. Empieza con un calentamiento corto. Usa un balón que apenas bote.',
-      eu: 'Potentziako lehen saioa: errepikapen gutxi eta azkarrak, atseden luzearekin, zutitze bizkorrak, jaitsiera azkarrak geldirik lurreratuz amaituz, oraindik jauzirik gabe, eta baloi arinaren jaurtiketak. Berotze labur batekin hasten da. Erabili ia errebotatzen ez duen baloi bat.',
+      en: 'A few fast reps and plenty of rest, after a short warm-up. No jumps yet.',
+      es: 'Pocas repeticiones rápidas y mucho descanso, tras un calentamiento corto. Sin saltos todavía.',
+      eu: 'Errepikapen gutxi eta azkarrak, atseden luzearekin, berotze labur baten ondoren. Oraindik jauzirik gabe.',
+    },
+    points: {
+      setup: {
+        en: 'Use a light ball that hardly bounces.',
+        es: 'Usa un balón ligero que apenas bote.',
+        eu: 'Erabili ia errebotatzen ez duen baloi arin bat.',
+      },
     },
     cue: 'technique',
     blocks: [
@@ -753,9 +812,21 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Ikasi ondo lurreratzen jauzi gogorragoak landu aurretik.',
     },
     description: {
-      en: 'Learn to land, then to jump: snap downs and small bounces, drops from a low box, jumps up and jumps for distance. Each step prepares the next, so keep the order. For the first four sessions, leave out the jumps for distance, and add them when every landing is quiet. It starts with a warm-up and ends with some strength without landings. Use a box of 20-30 cm.',
-      es: 'Aprende a caer y después a saltar: bajadas rápidas y botes pequeños, caídas desde un cajón bajo, saltos hacia arriba y saltos de longitud. Cada paso prepara el siguiente, así que respeta el orden. En las cuatro primeras sesiones, deja fuera los saltos de longitud, y añádelos cuando todas las caídas sean silenciosas. Empieza con un calentamiento y acaba con algo de fuerza sin caídas. Usa un cajón de 20-30 cm.',
-      eu: 'Ikasi lurreratzen eta gero jauzi egiten: jaitsiera azkarrak eta errebote txikiak, erorketak kutxa baxu batetik, gorako jauziak eta luzerakoak. Urrats bakoitzak hurrengoa prestatzen du; beraz, errespetatu ordena. Lehen lau saioetan, utzi alde batera luzerako jauziak, eta gehitu lurreratze guztiak isilak direnean. Berotze batekin hasten da, eta lurreratzerik gabeko indar pixka batekin amaitzen. Erabili 20-30 cm-ko kutxa.',
+      en: 'Each step prepares the next, so keep the order. It ends with some strength without landings.',
+      es: 'Cada paso prepara el siguiente, así que respeta el orden. Acaba con algo de fuerza sin caídas.',
+      eu: 'Urrats bakoitzak hurrengoa prestatzen du; beraz, errespetatu ordena. Lurreratzerik gabeko indar pixka batekin amaitzen da.',
+    },
+    points: {
+      setup: {
+        en: 'Use a box of 20-30 cm.',
+        es: 'Usa un cajón de 20-30 cm.',
+        eu: 'Erabili 20-30 cm-ko kutxa.',
+      },
+      easier: {
+        en: 'For the first four sessions, leave out the jumps for distance, and add them when every landing is quiet.',
+        es: 'En las cuatro primeras sesiones, deja fuera los saltos de longitud, y añádelos cuando todas las caídas sean silenciosas.',
+        eu: 'Lehen lau saioetan, utzi alde batera luzerako jauziak, eta gehitu lurreratze guztiak isilak direnean.',
+      },
     },
     cue: 'technique',
     blocks: [
@@ -802,9 +873,17 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Ez utzi entrenatzeari bidaian zaudenean: banda bat nahikoa da.',
     },
     description: {
-      en: 'A full-body session for home or travel with one long band and somewhere firm to anchor it: squats, rows, push-ups, single-leg bridges, curls and Pallof presses. Cannot do 8 push-ups yet? Do them on your knees or against a wall.',
-      es: 'Una sesión de cuerpo completo para casa o de viaje con una banda larga y un punto firme donde anclarla: sentadillas, remos, flexiones, puentes a una pierna, curl y press Pallof. ¿Aún no puedes hacer 8 flexiones? Hazlas con las rodillas apoyadas o contra la pared.',
-      eu: 'Gorputz osoko saioa etxerako edo bidaietarako, banda luze batekin eta hura lotzeko leku sendo batekin: squatak, arraunak, flexioak, hanka bakarreko zubiak, curl-a eta Pallof press-a. Oraindik ezin dituzu 8 flexio egin? Egin itzazu belaunak lurrean jarrita edo horma baten kontra.',
+      en: 'The whole body, one exercise at a time, at home or away.',
+      es: 'Todo el cuerpo, un ejercicio detrás de otro, en casa o de viaje.',
+      eu: 'Gorputz osoa, ariketa bat bestearen atzetik, etxean edo bidaian.',
+    },
+    points: {
+      setup: {
+        en: 'You need a long band and somewhere firm to anchor it.',
+        es: 'Necesitas una banda larga y un punto firme donde anclarla.',
+        eu: 'Banda luze bat eta hura lotzeko leku sendo bat behar dituzu.',
+      },
+      easier: sharedAdvice.fewPushUps,
     },
     cue: 'control',
     blocks: [
@@ -838,9 +917,16 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Gorputz osoa bandarekin A-rekin txandakatzeko eguna, beste mugimendu batzuekin.',
     },
     description: {
-      en: 'A second full-body day with one long band and a high anchor: split squats, pulldowns, overhead presses, glute bridges, pull-aparts and dead bugs.',
-      es: 'Un segundo día de cuerpo completo con una banda larga y un anclaje alto: sentadilla dividida, jalones, press por encima de la cabeza, puentes de glúteo, aperturas y bicho muerto.',
-      eu: 'Gorputz osoko bigarren eguna, banda luze batekin eta goiko lotune batekin: squat zatitua, lat tiraketak, burutik gorako press-a, gluteo-zubiak, irekitzeak eta dead bug-a.',
+      en: 'The whole body again, one exercise at a time.',
+      es: 'Otra vez todo el cuerpo, un ejercicio detrás de otro.',
+      eu: 'Berriro gorputz osoa, ariketa bat bestearen atzetik.',
+    },
+    points: {
+      setup: {
+        en: 'You need a long band and a high anchor.',
+        es: 'Necesitas una banda larga y un anclaje alto.',
+        eu: 'Banda luze bat eta goiko lotune bat behar dituzu.',
+      },
     },
     cue: 'control',
     blocks: [
@@ -870,9 +956,9 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Lasaitu eta mugitu leunki, inoiz yogarik egin ez baduzu ere.',
     },
     description: {
-      en: 'Two rounds of sun salutations, standing poses and backbends at the pace of your breath, then a twist and child’s pose to finish.',
-      es: 'Dos rondas de saludos al sol, posturas de pie y extensiones al ritmo de la respiración, y una torsión y la postura del niño para terminar.',
-      eu: 'Eguzkiaren agurren, zutikako jarreren eta luzapenen bi erronda arnasaren erritmoan, eta amaitzeko biraketa bat eta haurraren jarrera.',
+      en: 'Two rounds of poses at the pace of your breath, and two calm ones to finish.',
+      es: 'Dos rondas de posturas al ritmo de la respiración, y dos posturas tranquilas para terminar.',
+      eu: 'Jarreren bi erronda arnasaren erritmoan, eta bi jarrera lasai amaitzeko.',
     },
     cue: 'easy',
     blocks: [
@@ -959,9 +1045,9 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Korrikarako indarra gimnasiora joan ezin duzunean.',
     },
     description: {
-      en: 'Strength for runners with no equipment: ankles and hips to warm up, then split squats, single-leg bridges, calf and shin raises, clamshells and core.',
-      es: 'Fuerza para corredores sin material: tobillos y cadera para calentar, después sentadilla dividida, puentes a una pierna, elevaciones de gemelos y tibiales, almejas y core.',
-      eu: 'Korrikalarientzako indarra materialik gabe: orkatilak eta aldaka berotzeko, ondoren squat zatitua, hanka bakarreko zubiak, bikien eta tibialen igoerak, txirlak eta core-a.',
+      en: 'No equipment. Ankles and hips to warm up, and then mostly one leg at a time.',
+      es: 'Sin material. Tobillos y cadera para calentar, y después casi todo a una pierna.',
+      eu: 'Materialik gabe. Orkatilak eta aldaka berotzeko, eta ondoren ia dena hanka bakarrean.',
     },
     cue: 'control',
     blocks: [
@@ -1013,10 +1099,11 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Prestatu hankak elurrerako etxeko egongelatik.',
     },
     description: {
-      en: 'Get your legs ready for skiing or snowboarding with no equipment and no jumps: ankles, hips and balance to warm up, then squats, split squats, lateral lunges, bridges and wall sits, and core and push-ups to finish. Lower slowly, about three seconds, on every squat and lunge. If push-ups are too hard, put your knees on the floor.',
-      es: 'Prepara las piernas para el esquí o el snowboard sin material y sin saltos: tobillos, cadera y equilibrio para calentar, después sentadillas, sentadilla dividida, zancada lateral, puentes y sentadilla en pared, y core y flexiones para terminar. Baja despacio, en unos tres segundos, en cada sentadilla y zancada. Si las flexiones te cuestan demasiado, apoya las rodillas.',
-      eu: 'Prestatu hankak eskirako edo snowboarderako, materialik eta jauzirik gabe: orkatilak, aldaka eta oreka berotzeko, ondoren squatak, squat zatitua, alboko aurrerapausoak, zubiak eta hormako eserlekua, eta core-a eta flexioak amaitzeko. Jaitsi poliki, hiru bat segundotan, squat eta aurrerapauso guztietan. Flexioak zailegiak bazaizkizu, jarri belaunak lurrean.',
+      en: 'For skis or a snowboard, with no equipment and no jumps. Lower slowly, about three seconds, on every squat and lunge.',
+      es: 'Para esquí o snowboard, sin material y sin saltos. Baja despacio, en unos tres segundos, en cada sentadilla y zancada.',
+      eu: 'Eskirako edo snowboarderako, materialik eta jauzirik gabe. Jaitsi poliki, hiru bat segundotan, squat eta aurrerapauso guztietan.',
     },
+    points: { easier: sharedAdvice.kneePushUps },
     cue: 'control',
     blocks: [
       {
@@ -1066,10 +1153,11 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Eutsi hankak indartsu eski-egunen artean, gimnasiora joan gabe.',
     },
     description: {
-      en: 'Keep your legs strong while you ski or snowboard, with no equipment and no jumps: ankles, hips and balance to warm up, then squats, split squats, lateral lunges and single-leg bridges, and core to finish. Few sets, slow on the way down. Once a week is enough for most people, and from about 60 two days may be better. Not the day before or after skiing.',
-      es: 'Mantén la fuerza de las piernas mientras dura la temporada de esquí o snowboard, sin material y sin saltos: tobillos, cadera y equilibrio para calentar, después sentadillas, sentadilla dividida, zancada lateral y puente a una pierna, y core para terminar. Pocas series, bajando despacio. Con una vez por semana basta para la mayoría, y a partir de los 60 pueden venir mejor dos. No la hagas el día antes ni el día después de esquiar.',
-      eu: 'Eutsi hanken indarrari eski edo snowboard denboraldian, materialik eta jauzirik gabe: orkatilak, aldaka eta oreka berotzeko, ondoren squatak, squat zatitua, alboko aurrerapausoak eta hanka bakarreko zubia, eta core-a amaitzeko. Serie gutxi, poliki jaitsiz. Gehienentzat nahikoa da astean behin, eta 60 urtetik aurrera bi egun hobeak izan daitezke. Ez egin eskiatu aurreko edo ondorengo egunean.',
+      en: 'For skis or a snowboard, with no equipment and no jumps. Few sets, slow on the way down.',
+      es: 'Para esquí o snowboard, sin material y sin saltos. Pocas series, bajando despacio.',
+      eu: 'Eskirako edo snowboarderako, materialik eta jauzirik gabe. Serie gutxi, poliki jaitsiz.',
     },
+    points: { when: sharedAdvice.skiSeason },
     cue: 'control',
     blocks: [
       {
@@ -1112,9 +1200,17 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Prestatu zure lehen olatuetarako, edo jarraitu sasoian batzuen eta besteen artean.',
     },
     description: {
-      en: 'Get ready for surfing with no equipment, only a towel and a floor where you can slide: mobility and balance to warm up, then pop-ups, towel pulldowns, squats and split squats, and back and core to finish. The pop-up can be done one foot at a time.',
-      es: 'Prepárate para surfear sin material, solo una toalla y un suelo que deslice: movilidad y equilibrio para calentar, después puestas en pie, jalón con toalla, sentadillas y sentadilla dividida, y espalda y core para terminar. La puesta en pie se puede hacer llevando los pies de uno en uno.',
-      eu: 'Prestatu surfa egiteko materialik gabe, eskuoihal bat eta irristatzen uzten duen zoru bat besterik ez: mugikortasuna eta oreka berotzeko, ondoren surfeko zutitzeak, tiraketak eskuoihalarekin, squatak eta squat zatitua, eta bizkarra eta core-a amaitzeko. Zutitzean, oinak banan-banan ekar ditzakezu.',
+      en: 'It starts with mobility and balance, and ends with the back and the core.',
+      es: 'Empieza con movilidad y equilibrio, y acaba con espalda y core.',
+      eu: 'Mugikortasunarekin eta orekarekin hasten da, eta bizkarrarekin eta core-arekin amaitzen.',
+    },
+    points: {
+      setup: sharedAdvice.slidingFloor,
+      easier: {
+        en: 'The pop-up can be done one foot at a time.',
+        es: 'La puesta en pie se puede hacer llevando los pies de uno en uno.',
+        eu: 'Zutitzean, oinak banan-banan ekar ditzakezu.',
+      },
     },
     cue: 'control',
     blocks: [
@@ -1179,9 +1275,9 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Goiko gorputzeko saio osoa: askatu sorbaldak, irabazi indarra eta amaitu azkar.',
     },
     description: {
-      en: 'Ten minutes of shoulder and mid-back mobility, six exercises of six minutes each (presses, pulls and anti-rotation core), and a two-minute AMRAP to finish.',
-      es: 'Diez minutos de movilidad de hombros y espalda media, seis ejercicios de seis minutos cada uno (empujes, tirones y core antirrotación) y un AMRAP final de dos minutos.',
-      eu: 'Hamar minutu sorbalden eta bizkar erdialdearen mugikortasunerako, sei minutuko sei ariketa (bultzadak, tiraketak eta biraketaren aurkako corea) eta bi minutuko AMRAPa amaitzeko.',
+      en: 'Ten minutes of mobility, six exercises of six minutes each, and a two-minute AMRAP to finish.',
+      es: 'Diez minutos de movilidad, seis ejercicios de seis minutos cada uno y un AMRAP final de dos minutos.',
+      eu: 'Hamar minutu mugikortasunerako, sei minutuko sei ariketa eta bi minutuko AMRAPa amaitzeko.',
     },
     cue: 'learn',
     blocks: [
@@ -1247,10 +1343,11 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Hanketarako saio osoa: askatu aldaka, irabazi indarra hanka bakoitzean eta amaitu azkar.',
     },
     description: {
-      en: 'Ten minutes of hip and ankle mobility, six exercises of six minutes each (squat, single-leg work, adductors and calves), and a two-minute AMRAP to finish. In the Copenhagen plank, start with the knee on the bench for 10-15 seconds, and straighten the leg when 20 is easy.',
-      es: 'Diez minutos de movilidad de cadera y tobillo, seis ejercicios de seis minutos cada uno (sentadilla, trabajo a una pierna, aductores y gemelos) y un AMRAP final de dos minutos. En la plancha Copenhague, empieza con la rodilla sobre el banco durante 10-15 segundos, y estira la pierna cuando 20 te resulte fácil.',
-      eu: 'Hamar minutu aldaken eta orkatilen mugikortasunerako, sei minutuko sei ariketa (squata, hanka bakarreko lana, aduktoreak eta bikiak) eta bi minutuko AMRAPa amaitzeko. Kopenhageko oholean, hasi belauna bankuan jarrita 10-15 segundoz, eta luzatu hanka 20 erraza egiten zaizunean.',
+      en: 'Ten minutes of mobility, six exercises of six minutes each, and a two-minute AMRAP to finish.',
+      es: 'Diez minutos de movilidad, seis ejercicios de seis minutos cada uno y un AMRAP final de dos minutos.',
+      eu: 'Hamar minutu mugikortasunerako, sei minutuko sei ariketa eta bi minutuko AMRAPa amaitzeko.',
     },
+    points: { easier: sharedAdvice.copenhagenPlank },
     cue: 'learn',
     blocks: [
       {
@@ -1318,9 +1415,16 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Irabazi indarra eta lehergarritasuna saio berean.',
     },
     description: {
-      en: 'A short warm-up, a few squat jumps while you are fresh, then heavy squats, bench press and Romanian deadlifts. In the jumps, land softly, stand still before the next one and stop when you lose height.',
-      es: 'Un calentamiento corto, unas pocas sentadillas con salto antes de cansarte y después sentadilla, press de banca y peso muerto rumano pesados. En los saltos, cae suave, quédate quieto antes del siguiente y para cuando pierdas altura.',
-      eu: 'Beroketa laburra, jauzizko squat gutxi batzuk indarberri zaudela, eta gero squat, bankuko press eta pisu hil errumaniar astunak. Jauzietan, hartu lurra leun, geratu geldi hurrengoaren aurretik eta amaitu altuera galtzean.',
+      en: 'A short warm-up, a few jumps while you are fresh, and then the heavy lifts.',
+      es: 'Un calentamiento corto, unos pocos saltos antes de cansarte y después los ejercicios pesados.',
+      eu: 'Berotze labur bat, jauzi gutxi batzuk indarberri zaudela, eta gero ariketa astunak.',
+    },
+    points: {
+      hard: {
+        en: 'In the jumps, land softly, stand still before the next one and stop when you lose height. In the lifts, stop each set when you could still do 1 or 2 more reps.',
+        es: 'En los saltos, cae suave, quédate quieto antes del siguiente y para cuando pierdas altura. En los ejercicios con barra, termina cada serie cuando aún podrías hacer 1 o 2 repeticiones más.',
+        eu: 'Jauzietan, hartu lurra leun, geratu geldi hurrengoaren aurretik eta amaitu altuera galtzean. Barrako ariketetan, amaitu serie bakoitza oraindik 1 edo 2 errepikapen gehiago egin zenitzakeenean.',
+      },
     },
     cue: 'strength',
     blocks: [
@@ -1375,9 +1479,17 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Goiko gorputzeko indarra eta kardio gogorra gimnasiorako bisita bakarrean.',
     },
     description: {
-      en: 'Presses and pulls for the upper body, then the bike: 3 easy minutes and 4 hard efforts of 2 minutes, with 2 minutes between them. Do not start flat out: the last effort should be as fast as the first. No pull-ups yet? Swap them for the lat pulldown or the band-assisted pull-up.',
-      es: 'Empujes y tirones para el tren superior y después la bicicleta: 3 minutos suaves y 4 esfuerzos fuertes de 2 minutos, con 2 minutos entre ellos. No salgas a tope: el último debería ser tan rápido como el primero. ¿Aún no haces dominadas? Cámbialas por el jalón al pecho o la dominada asistida con banda.',
-      eu: 'Goiko gorputzerako bultzadak eta tiraketak, eta gero bizikleta: 3 minutu lasai eta 2 minutuko 4 ahalegin gogor, tartean 2 minutu hartuta. Ez hasi abiadura bizian: azkenak lehenengoa bezain azkarra izan beharko luke. Oraindik ez dituzu dominadak egiten? Ordeztu itzazu lat tiraketarekin edo bandarekin lagundutako dominadarekin.',
+      en: 'Strength first, then the bike: 3 easy minutes and 4 hard efforts of 2 minutes, with 2 minutes between them.',
+      es: 'Primero la fuerza y después la bicicleta: 3 minutos suaves y 4 esfuerzos fuertes de 2 minutos, con 2 minutos entre ellos.',
+      eu: 'Lehenik indarra, eta gero bizikleta: 3 minutu lasai eta 2 minutuko 4 ahalegin gogor, tartean 2 minutu hartuta.',
+    },
+    points: {
+      easier: sharedAdvice.noPullUps,
+      hard: {
+        en: 'Finish each set when you could still do 1 or 2 more reps. On the bike, do not start flat out: the last effort should be as fast as the first.',
+        es: 'Termina cada serie cuando aún podrías hacer 1 o 2 repeticiones más. En la bicicleta, no salgas a tope: el último esfuerzo debería ser tan rápido como el primero.',
+        eu: 'Amaitu serie bakoitza oraindik 1 edo 2 errepikapen gehiago egin zenitzakeenean. Bizikletan, ez hasi abiadura bizian: azken ahaleginak lehenengoa bezain azkarra izan beharko luke.',
+      },
     },
     cue: 'hypertrophy',
     blocks: [
@@ -1440,9 +1552,16 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Indarra, biraketak eta kardio lasaia: denetik pixka bat, ordenan.',
     },
     description: {
-      en: 'Deadlifts, a press paired with lunges, a pull and wood chops, then 10 easy minutes on the bike. In the chops, turn with control and stop the set when you lose it.',
-      es: 'Peso muerto, un empuje alternado con zancadas, un tirón y leñador en polea, y después 10 minutos suaves en bicicleta. En el leñador, gira con control y termina la serie cuando lo pierdas.',
-      eu: 'Pisu hila, bultzada bat atzerako urratsekin txandakatuta, tiraketa bat eta egurra ebakitzea kablean, eta gero 10 minutu lasai bizikletan. Egurra ebakitzean, biratu kontrolarekin eta amaitu seriea kontrola galtzean.',
+      en: 'Strength first, then 10 easy minutes on the bike.',
+      es: 'Primero la fuerza y después 10 minutos suaves en bicicleta.',
+      eu: 'Lehenik indarra, eta gero 10 minutu lasai bizikletan.',
+    },
+    points: {
+      hard: {
+        en: 'Finish each set when you could still do 1 or 2 more reps. In the wood chops, turn with control and stop the set when you lose it.',
+        es: 'Termina cada serie cuando aún podrías hacer 1 o 2 repeticiones más. En el leñador, gira con control y termina la serie cuando lo pierdas.',
+        eu: 'Amaitu serie bakoitza oraindik 1 edo 2 errepikapen gehiago egin zenitzakeenean. Egurra ebakitzean, biratu kontrolarekin eta amaitu seriea kontrola galtzean.',
+      },
     },
     cue: 'hypertrophy',
     blocks: [
@@ -1500,9 +1619,18 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Prestatu pistarako etxean, gimnasiorik gabeko asteetan.',
     },
     description: {
-      en: 'Strength for padel and tennis with no equipment and no jumps: upper back and hips to warm up, quick side steps, then squats, lateral lunges and single-leg bridges, shoulder care, and calves, side planks and push-ups to finish. The side steps need about three free meters. If push-ups are too hard, put your knees on the floor. Not the day before a match.',
-      es: 'Fuerza para pádel y tenis sin material y sin saltos: espalda alta y cadera para calentar, desplazamientos laterales rápidos, después sentadillas, zancada lateral y puente a una pierna, cuidado de hombros, y gemelos, plancha lateral y flexiones para terminar. Para los desplazamientos necesitas unos tres metros libres. Si las flexiones te cuestan demasiado, apoya las rodillas. No la hagas el día antes de un partido.',
-      eu: 'Padelerako eta tenisarako indarra materialik eta jauzirik gabe: bizkar goialdea eta aldaka berotzeko, alboko urrats azkarrak, ondoren squatak, alboko aurrerapausoak eta hanka bakarreko zubia, sorbaldak zaintzeko lana, eta bikiak, alboko ohola eta flexioak amaitzeko. Alboko urratsetarako hiru bat metro libre behar dituzu. Flexioak zailegiak bazaizkizu, jarri belaunak lurrean. Ez egin partida baten aurreko egunean.',
+      en: 'Strength for padel and tennis, with no equipment and no jumps.',
+      es: 'Fuerza para pádel y tenis, sin material y sin saltos.',
+      eu: 'Padelerako eta tenisarako indarra, materialik eta jauzirik gabe.',
+    },
+    points: {
+      setup: {
+        en: 'The side steps need about three free meters.',
+        es: 'Para los desplazamientos laterales necesitas unos tres metros libres.',
+        eu: 'Alboko urratsetarako hiru bat metro libre behar dituzu.',
+      },
+      easier: sharedAdvice.kneePushUps,
+      when: sharedAdvice.notBeforeMatch,
     },
     cue: 'control',
     blocks: [
@@ -1558,10 +1686,11 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Igeri egiteko indarra eskuoihal bat baino ez duzunean.',
     },
     description: {
-      en: 'Strength for swimming with no equipment, only a towel and a floor where you can slide: upper back and shoulder blades to warm up, then towel pulldowns, squats, rows lying face down and single-leg bridges, and shoulder care and core to finish. It builds the body for swimming; it does not copy your stroke.',
-      es: 'Fuerza para nadar sin material, solo una toalla y un suelo que deslice: espalda alta y escápulas para calentar, después jalón con toalla, sentadillas, remos boca abajo y puente a una pierna, y cuidado de hombros y core para terminar. Construye el cuerpo para nadar; no copia tu brazada.',
-      eu: 'Igeri egiteko indarra materialik gabe, eskuoihal bat eta irristatzen uzten duen zoru bat besterik ez: bizkar goialdea eta eskapulak berotzeko, ondoren tiraketak eskuoihalarekin, squatak, ahozbehera etzanda egindako arraunak eta hanka bakarreko zubia, eta sorbaldak zaintzeko lana eta core-a amaitzeko. Igeritarako gorputza lantzen du; ez du zure besokada kopiatzen.',
+      en: 'It builds the body for swimming; it does not copy your stroke.',
+      es: 'Construye el cuerpo para nadar; no copia tu brazada.',
+      eu: 'Igeritarako gorputza lantzen du; ez du zure besokada kopiatzen.',
     },
+    points: { setup: sharedAdvice.slidingFloor },
     cue: 'control',
     blocks: [
       {
@@ -1612,9 +1741,17 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Bizikletarako indarra gimnasiorik eta pisurik gabe.',
     },
     description: {
-      en: 'Strength for cycling with no equipment: hips and upper back to warm up, then split squats, squats, single-leg bridges and hamstring walkouts, and upper back and core to finish. One leg at a time makes it harder without weights. Walk out only as far as you can control, and take shorter walks if the back of the thigh cramps. Not the day before a hard ride.',
-      es: 'Fuerza para ciclismo sin material: cadera y espalda alta para calentar, después sentadilla dividida, sentadillas, puente a una pierna y caminata de isquios, y espalda alta y core para terminar. Trabajar con una pierna cada vez lo hace más duro sin pesas. Camina hacia delante solo hasta donde puedas controlar, y acorta la caminata si te da un calambre en la parte de atrás del muslo. No la hagas el día antes de una salida dura.',
-      eu: 'Txirrindularitzarako indarra materialik gabe: aldaka eta bizkar goialdea berotzeko, ondoren squat zatitua, squatak, hanka bakarreko zubia eta zubia orpoekin urratsak eginez, eta bizkar goialdea eta core-a amaitzeko. Hanka bakoitza bere aldetik lantzeak gogortu egiten du, pisurik gabe. Joan aurrera kontrolatu ahal duzun lekuraino soilik, eta egin urrats laburragoak izterraren atzealdean karranpa hasten bazaizu. Ez egin irteera gogor baten aurreko egunean.',
+      en: 'Mostly one leg at a time, which makes it harder without weights.',
+      es: 'Casi todo a una pierna, que lo hace más duro sin pesas.',
+      eu: 'Ia dena hanka bakarrean, pisurik gabe gogorragoa izan dadin.',
+    },
+    points: {
+      easier: {
+        en: 'In the hamstring walkouts, go only as far as you can control, and take shorter walks if the back of the thigh cramps.',
+        es: 'En la caminata de isquios, avanza solo hasta donde puedas controlar, y acórtala si te da un calambre en la parte de atrás del muslo.',
+        eu: 'Iskiotibialen zubian, joan aurrera kontrolatu ahal duzun lekuraino soilik, eta egin urrats laburragoak izterraren atzealdean karranpa hasten bazaizu.',
+      },
+      when: sharedAdvice.notBeforeHardRide,
     },
     cue: 'control',
     blocks: [
@@ -1661,10 +1798,11 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Ohitu hankak jaitsiera luzeetara egun handia baino lehen.',
     },
     description: {
-      en: 'Strength for hiking with no equipment: ankles to warm up, balance, then split squats, squats, reverse lunges and bridges, and calves, shins and side planks to finish. Lower yourself slowly, about three seconds, to get your legs used to going downhill. Start some weeks before a big hike, and not the day before one.',
-      es: 'Fuerza para senderismo sin material: tobillos para calentar, equilibrio, después sentadilla dividida, sentadillas, zancada inversa y puente, y gemelos, tibiales y plancha lateral para terminar. Baja despacio, en unos tres segundos, para acostumbrar las piernas a las cuestas abajo. Empieza unas semanas antes de una ruta larga, y no la hagas el día antes.',
-      eu: 'Mendi-ibilietarako indarra materialik gabe: orkatilak berotzeko, oreka, ondoren squat zatitua, squatak, atzerako urratsak eta zubia, eta bikiak, tibialak eta alboko ohola amaitzeko. Jaitsi poliki, hiru bat segundotan, hankak aldapa beherara ohitzeko. Hasi ibilaldi luze bat baino aste batzuk lehenago, eta ez egin bezperan.',
+      en: 'No equipment. Lower yourself slowly, about three seconds, to get your legs used to going downhill.',
+      es: 'Sin material. Baja despacio, en unos tres segundos, para acostumbrar las piernas a las cuestas abajo.',
+      eu: 'Materialik gabe. Jaitsi poliki, hiru bat segundotan, hankak aldapa beherara ohitzeko.',
     },
+    points: { when: sharedAdvice.beforeBigHike },
     cue: 'control',
     blocks: [
       {
@@ -1723,11 +1861,7 @@ export const functionalRoutines: DefaultRoutine[] = [
         es: 'Acorta la caminata de isquios si te cuesta demasiado o si te da un calambre. Si las flexiones te cuestan demasiado, apoya las rodillas.',
         eu: 'Zubian, egin urrats laburragoak gogorregiak badira edo karranpa hasten bazaizu. Flexioak zailegiak bazaizkizu, jarri belaunak lurrean.',
       },
-      when: {
-        en: 'Not the day before a match.',
-        es: 'No la hagas el día antes de un partido.',
-        eu: 'Ez egin partida baten aurreko egunean.',
-      },
+      when: sharedAdvice.notBeforeMatch,
     },
     cue: 'control',
     blocks: [
@@ -1773,9 +1907,17 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Hanka indartsuak eta orkatila egonkorrak partiden artean, gimnasiorik gabe.',
     },
     description: {
-      en: 'Strength for basketball with no equipment and no jumps: ankles and balance to warm up, quick stops to practice landing, then split squats, squats, single-leg bridges and push-ups, and calves, side planks and upper back to finish. The jumps are for the court and the gym day. If push-ups are too hard, put your knees on the floor. Not the day before a game.',
-      es: 'Fuerza para baloncesto sin material y sin saltos: tobillos y equilibrio para calentar, frenadas rápidas para practicar la caída, después sentadilla dividida, sentadillas, puente a una pierna y flexiones, y gemelos, plancha lateral y espalda alta para terminar. Los saltos quedan para la pista y el día de gimnasio. Si las flexiones te cuestan demasiado, apoya las rodillas. No la hagas el día antes de un partido.',
-      eu: 'Saskibaloirako indarra materialik eta jauzirik gabe: orkatilak eta oreka berotzeko, geldialdi azkarrak lurreratzea lantzeko, ondoren squat zatitua, squatak, hanka bakarreko zubia eta flexioak, eta bikiak, alboko ohola eta bizkar goialdea amaitzeko. Jauziak kantxarako eta gimnasioko egunerako dira. Flexioak zailegiak bazaizkizu, jarri belaunak lurrean. Ez egin partida baten aurreko egunean.',
+      en: 'No equipment and no jumps: those are for the court and the gym day.',
+      es: 'Sin material y sin saltos: esos quedan para la pista y el día de gimnasio.',
+      eu: 'Materialik eta jauzirik gabe: horiek kantxarako eta gimnasioko egunerako dira.',
+    },
+    points: {
+      easier: sharedAdvice.kneePushUps,
+      when: {
+        en: 'Not the day before a game.',
+        es: 'No la hagas el día antes de un partido.',
+        eu: 'Ez egin partida baten aurreko egunean.',
+      },
     },
     cue: 'control',
     blocks: [
@@ -1826,9 +1968,14 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Orekatu horma etxean: tiraketa baino bultzada gehiago.',
     },
     description: {
-      en: 'Strength for climbing with no bar, only a towel and a floor where you can slide: upper back and shoulder blades to warm up, then push-ups, towel pulldowns, split squats and single-leg bridges, and shoulder care and core to finish. It has more push than pull, because the wall already gives you the pull. If push-ups are too hard, put your knees on the floor. Not the day before a hard climb.',
-      es: 'Fuerza para escalar sin barra, solo con una toalla y un suelo que deslice: espalda alta y escápulas para calentar, después flexiones, jalón con toalla, sentadilla dividida y puente a una pierna, y cuidado de hombros y core para terminar. Tiene más empuje que tirón, porque el tirón ya te lo da la pared. Si las flexiones te cuestan demasiado, apoya las rodillas. No la hagas el día antes de escalar fuerte.',
-      eu: 'Eskaladarako indarra barrarik gabe, eskuoihal bat eta irristatzen uzten duen zoru bat besterik ez: bizkar goialdea eta eskapulak berotzeko, ondoren flexioak, tiraketak eskuoihalarekin, squat zatitua eta hanka bakarreko zubia, eta sorbaldak zaintzeko lana eta core-a amaitzeko. Tiraketa baino bultzada gehiago du, tiraketa hormak ematen dizulako. Flexioak zailegiak bazaizkizu, jarri belaunak lurrean. Ez egin gogor eskalatu aurreko egunean.',
+      en: 'No bar needed: the wall already gives you the pull.',
+      es: 'Sin barra: el tirón ya te lo da la pared.',
+      eu: 'Barrarik gabe: tiraketa hormak ematen dizu.',
+    },
+    points: {
+      setup: sharedAdvice.slidingFloor,
+      easier: sharedAdvice.kneePushUps,
+      when: sharedAdvice.notBeforeHardClimb,
     },
     cue: 'control',
     blocks: [
@@ -2006,9 +2153,17 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Landu gorputz osoa etxea lo dagoen bitartean: laburra eta jauzirik gabe.',
     },
     description: {
-      en: 'Two pairs and a bit of core with a pair of dumbbells: squats with push-ups, then Romanian deadlifts with rows under a sturdy table. If you are interrupted after the first pair, it still counts. Put the dumbbells down on a mat or a towel. Cannot do 8 push-ups yet? Do them on your knees or against a wall.',
-      es: 'Dos parejas de ejercicios y algo de core con un par de mancuernas: sentadilla con flexiones, y peso muerto rumano con remo bajo una mesa firme. Si te interrumpen después de la primera pareja, también cuenta. Deja las mancuernas sobre una esterilla o una toalla. ¿Aún no puedes hacer 8 flexiones? Hazlas con las rodillas apoyadas o contra la pared.',
-      eu: 'Bi ariketa-bikote eta core pixka bat mankuerna pare batekin: squata flexioekin, eta pisu hil errumaniarra mahai sendo baten azpiko arraunarekin. Lehen bikotearen ondoren eteten bazaituzte ere, balio du. Utzi mankuernak esterilla edo eskuoihal baten gainean. Oraindik ezin dituzu 8 flexio egin? Egin itzazu belaunak lurrean jarrita edo horma baten kontra.',
+      en: 'Two pairs of exercises and a bit of core. If you are interrupted after the first pair, it still counts.',
+      es: 'Dos parejas de ejercicios y algo de core. Si te interrumpen después de la primera pareja, también cuenta.',
+      eu: 'Bi ariketa-bikote eta core pixka bat. Lehen bikotearen ondoren eteten bazaituzte ere, balio du.',
+    },
+    points: {
+      setup: {
+        en: 'You row under a sturdy table. Put the dumbbells down on a mat or a towel.',
+        es: 'El remo se hace bajo una mesa firme. Deja las mancuernas sobre una esterilla o una toalla.',
+        eu: 'Arrauna mahai sendo baten azpian egiten da. Utzi mankuernak esterilla edo eskuoihal baten gainean.',
+      },
+      easier: sharedAdvice.fewPushUps,
     },
     cue: 'hypertrophy',
     blocks: [
@@ -2055,9 +2210,17 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Etxeko saio isila A-rekin txandakatzeko eguna, hura bezain laburra eta isila.',
     },
     description: {
-      en: 'Two groups of exercises and a bit of core with a pair of dumbbells: reverse lunges with a floor press, then bridges with a half-kneeling press and rows under a sturdy table. If you are interrupted after the first group, it still counts. Do the lunges without weight until the step feels steady.',
-      es: 'Dos grupos de ejercicios y algo de core con un par de mancuernas: zancada inversa con press en el suelo, y después puente con press a media rodilla y remo bajo una mesa firme. Si te interrumpen después del primer grupo, también cuenta. Haz las zancadas sin peso hasta que el paso te resulte firme.',
-      eu: 'Bi ariketa-talde eta core pixka bat mankuerna pare batekin: atzerako urratsa lurreko press-arekin, eta ondoren zubia erdi-belauniko press-arekin eta mahai sendo baten azpiko arraunarekin. Lehen taldearen ondoren eteten bazaituzte ere, balio du. Egin atzerako urratsak pisurik gabe, urratsa sendo sentitu arte.',
+      en: 'Two groups of exercises and a bit of core. If you are interrupted after the first group, it still counts.',
+      es: 'Dos grupos de ejercicios y algo de core. Si te interrumpen después del primer grupo, también cuenta.',
+      eu: 'Bi ariketa-talde eta core pixka bat. Lehen taldearen ondoren eteten bazaituzte ere, balio du.',
+    },
+    points: {
+      setup: {
+        en: 'You row under a sturdy table.',
+        es: 'El remo se hace bajo una mesa firme.',
+        eu: 'Arrauna mahai sendo baten azpian egiten da.',
+      },
+      easier: sharedAdvice.steadyLunges,
     },
     cue: 'hypertrophy',
     blocks: [
@@ -2108,9 +2271,16 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Sartu indarra txanden eta korrikaldien artean: 20 minutu, materialik gabe.',
     },
     description: {
-      en: 'The minimum that is worth doing in a full week: split squats with calf raises, then single-leg bridges with side planks. Do it after an easy run or on a day without running, and not the day before your long run until your legs are used to it.',
-      es: 'Lo mínimo que merece la pena en una semana llena: sentadilla dividida con elevación de talón, y puente a una pierna con plancha lateral. Hazla después de un rodaje suave o en un día sin correr, y no el día antes de la tirada larga hasta que las piernas se acostumbren.',
-      eu: 'Aste bete batean merezi duen gutxienekoa: squat zatitua orpo-igoerarekin, eta hanka bakarreko zubia alboko oholarekin. Egin korrikaldi lasai baten ondoren edo korrikarik gabeko egun batean, eta ez korrikaldi luzearen aurreko egunean, hankak ohitu arte.',
+      en: 'The minimum that is worth doing in a full week.',
+      es: 'Lo mínimo que merece la pena en una semana llena.',
+      eu: 'Aste bete batean merezi duen gutxienekoa.',
+    },
+    points: {
+      when: {
+        en: 'After an easy run or on a day without running. Not the day before your long run, until your legs are used to it.',
+        es: 'Después de un rodaje suave o en un día sin correr. No la hagas el día antes de la tirada larga hasta que las piernas se acostumbren.',
+        eu: 'Korrikaldi lasai baten ondoren edo korrikarik gabeko egun batean. Ez egin korrikaldi luzearen aurreko egunean, hankak ohitu arte.',
+      },
     },
     cue: 'control',
     blocks: [
@@ -2143,9 +2313,21 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Dominadak egitearen eta zure lehen muscle-uparen arteko urratsa.',
     },
     description: {
-      en: 'A warm-up for shoulders and wrists, then few pull-ups per set, each as fast and as high as you can, then dips, holds with the chin over the bar, and hollow holds. Start when you can do about five clean pull-ups and dips. When all 5 sets of 3 are fast and clean, do 4 reps a set, and later 5. Try the muscle-up itself at about 8 to 10 pull-ups, with a band first.',
-      es: 'Un calentamiento para hombros y muñecas, después pocas dominadas por serie, cada una tan rápida y tan alta como puedas, y después fondos, isométricos con la barbilla sobre la barra y hollow holds. Empieza cuando hagas unas cinco dominadas y cinco fondos limpios. Cuando las 5 series de 3 sean rápidas y limpias, haz 4 repeticiones por serie, y más adelante 5. Prueba el muscle-up con unas 8 o 10 dominadas, primero con banda.',
-      eu: 'Sorbaldetarako eta eskumuturretarako berotzea, eta gero dominada gutxi serie bakoitzean, bakoitza ahal bezain azkar eta gora, eta ondoren dip-ak, kokotsa barraren gainean eustea eta hollow holdak. Hasi bost bat dominada eta dip garbi egiten dituzunean. 3ko 5 serieak azkarrak eta garbiak direnean, egin 4 errepikapen serie bakoitzean, eta geroago 5. Probatu muscle-upa 8-10 dominada egiten dituzunean, lehenik bandarekin.',
+      en: 'Few pull-ups per set, each as fast and as high as you can, after a warm-up for shoulders and wrists.',
+      es: 'Pocas dominadas por serie, cada una tan rápida y tan alta como puedas, tras calentar hombros y muñecas.',
+      eu: 'Dominada gutxi serie bakoitzean, bakoitza ahal bezain azkar eta gora, sorbaldak eta eskumuturrak berotu ondoren.',
+    },
+    points: {
+      check: {
+        en: 'Start when you can do about five clean pull-ups and dips.',
+        es: 'Empieza cuando hagas unas cinco dominadas y cinco fondos limpios.',
+        eu: 'Hasi bost bat dominada eta dip garbi egiten dituzunean.',
+      },
+      progress: {
+        en: 'When all 5 sets of 3 pull-ups are fast and clean, do 4 reps a set, and later 5. Try the muscle-up itself at about 8 to 10 pull-ups, with a band first.',
+        es: 'Cuando las 5 series de 3 dominadas sean rápidas y limpias, haz 4 repeticiones por serie, y más adelante 5. Prueba el muscle-up con unas 8 o 10 dominadas, primero con banda.',
+        eu: '3 dominadako 5 serieak azkarrak eta garbiak direnean, egin 4 errepikapen serie bakoitzean, eta geroago 5. Probatu muscle-upa 8-10 dominada egiten dituzunean, lehenik bandarekin.',
+      },
     },
     cue: 'technique',
     blocks: [
@@ -2173,9 +2355,14 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Eutsi tatamirako indarrari etxean, gimnasiorik gabeko asteetan.',
     },
     description: {
-      en: 'Strength for striking and grappling with no equipment, only a towel and a floor where you can slide: hips and upper back, then shadow boxing to warm up, squats, push-ups, lateral lunges, towel pulldowns and single-leg bridges, and core to finish. If push-ups are too hard, put your knees on the floor. Not the day before hard sparring.',
-      es: 'Fuerza para golpeo y lucha sin material, solo una toalla y un suelo que deslice: cadera y espalda alta, después boxeo de sombra para calentar, sentadilla, flexiones, zancada lateral, jalón con toalla y puente a una pierna, y core para terminar. Si las flexiones te cuestan demasiado, apoya las rodillas. No la hagas el día antes de un sparring duro.',
-      eu: 'Kolpekatzeko eta borrokatzeko indarra materialik gabe, eskuoihal bat eta irristatzen uzten duen zoru bat besterik ez: aldaka eta bizkar goialdea, ondoren itzal-boxeoa berotzeko, squata, flexioak, alboko urratsa, tiraketak eskuoihalarekin eta hanka bakarreko zubia, eta core-a amaitzeko. Flexioak zailegiak bazaizkizu, jarri belaunak lurrean. Ez egin sparring gogor baten aurreko egunean.',
+      en: 'Strength for striking and grappling, with shadow boxing to warm up.',
+      es: 'Fuerza para golpeo y lucha, con boxeo de sombra para calentar.',
+      eu: 'Kolpekatzeko eta borrokatzeko indarra, hasieran itzal-boxeoa eginez berotzeko.',
+    },
+    points: {
+      setup: sharedAdvice.slidingFloor,
+      easier: sharedAdvice.kneePushUps,
+      when: sharedAdvice.notBeforeSparring,
     },
     cue: 'control',
     blocks: [

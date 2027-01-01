@@ -340,6 +340,14 @@ describe('default routines library', () => {
     }
   })
 
+  it('keeps every description to a line or two', () => {
+    for (const routine of defaultRoutines) {
+      for (const language of languages) {
+        expect(routine.description[language].length, routine.id).toBeLessThanOrEqual(160)
+      }
+    }
+  })
+
   it('puts the points of a routine in one order, under their labels', () => {
     const labels = (id: string, language: string) => {
       const routine = defaultRoutines.find((each) => each.id === id)!

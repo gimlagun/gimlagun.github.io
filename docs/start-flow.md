@@ -83,7 +83,8 @@ exercise names with "+N more" (not on a phone), and the sport and equipment tags
 workout. The purpose of a second day names the first one, so when the filters leave the first day out the card shows
 the exercise names instead. On the routine's page the purpose and the time come first, then the exercises, each with its figure, and last the description
 (`RoutineAbout`): a line or two that the purpose does not say, without the list of exercises, and then short points under a label, always in the same order: Check first, Set up,
-Make it easier, How hard, Progress and When. The labels are in `src/data/descriptionPoints.ts`, a library routine has its own `points`, and its `cue` adds the two on effort and progress unless the routine has
+Make it easier, How hard, Progress and When. The labels are in `src/data/descriptionPoints.ts`, a library routine has its own `points` (the ones several routines give in the same words are in
+`src/data/defaultRoutines/sharedAdvice.ts`), and its `cue` adds the two on effort and progress unless the routine has
 its own. Generated routines use the same labels. The result is still one plain string, with paragraphs, lines that start with `- ` and `**bold**`, which `src/lib/formattedText.ts` reads and `FormattedText` draws, never as
 HTML. What a person types is read the same way, line breaks included. Places that need plain words use `withoutFormatting`. A saved routine's page has the same order. Figures load only
 once near the screen.

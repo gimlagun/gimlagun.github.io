@@ -1,4 +1,5 @@
 import { ex, generalWarmup, type DefaultRoutine } from './model'
+import { sharedAdvice } from './sharedAdvice'
 
 export const conditioningRoutines: DefaultRoutine[] = [
   {
@@ -18,9 +19,9 @@ export const conditioningRoutines: DefaultRoutine[] = [
       eu: 'Hasi mugitzen eta arnasa lantzen jauzi bakar bat ere egin gabe.',
     },
     description: {
-      en: 'Conditioning without jumps, easy on the joints: four rounds of five simple movements.',
-      es: 'Acondicionamiento sin saltos y suave para las articulaciones: cuatro rondas de cinco movimientos sencillos.',
-      eu: 'Jauzirik gabeko prestakuntza, artikulazioentzat arina: bost mugimendu erraz, lau errondatan.',
+      en: 'Four rounds of five simple movements, easy on the joints.',
+      es: 'Cuatro rondas de cinco movimientos sencillos, suaves para las articulaciones.',
+      eu: 'Bost mugimendu erraz lau errondatan, artikulazioentzat arinak.',
     },
     cue: 'steady',
     blocks: [
@@ -52,9 +53,16 @@ export const conditioningRoutines: DefaultRoutine[] = [
       eu: 'Probatu zure erresistentzia pisuarekin: zenbat erronda sartzen dira 20 minututan?',
     },
     description: {
-      en: 'A pair of dumbbells: a short warm-up, a 20-minute AMRAP of devil presses, squats, snatches and lunges, then farmer carries. Pick a pair you can still press overhead when you are tired.',
-      es: 'Un par de mancuernas: un calentamiento corto, un AMRAP de 20 minutos de devil press, sentadillas, snatch y zancadas, y después paseos del granjero. Elige un par con el que aún puedas hacer el press por encima de la cabeza cuando te canses.',
-      eu: 'Mankuerna pare bat: berotze labur bat, 20 minutuko AMRAPa devil press-ekin, squatekin, arrankadekin eta aurrerapausoekin, eta gero nekazariaren ibilaldiak. Aukeratu nekatuta zaudenean ere burutik gora press egin ahal izango duzun pare bat.',
+      en: 'After a short warm-up, as many rounds as you can in 20 minutes, and walks with weight to finish.',
+      es: 'Tras un calentamiento corto, tantas rondas como puedas en 20 minutos, y paseos con carga para terminar.',
+      eu: 'Berotze labur baten ondoren, ahal adina erronda 20 minututan, eta kargadun ibilaldiak amaitzeko.',
+    },
+    points: {
+      setup: {
+        en: 'Pick a pair you can still press overhead when you are tired.',
+        es: 'Elige un par con el que aún puedas hacer el press por encima de la cabeza cuando te canses.',
+        eu: 'Aukeratu nekatuta zaudenean ere burutik gora press egin ahal izango duzun pare bat.',
+      },
     },
     cue: 'metcon',
     blocks: [
@@ -128,9 +136,9 @@ export const conditioningRoutines: DefaultRoutine[] = [
       eu: 'Landu gogor joatea eta errekuperatzea, CrossFit eta antzeko entrenamenduetarako.',
     },
     description: {
-      en: 'Five easy minutes of rowing and two light sets of thrusters to warm up, a short hard couplet of thrusters and pull-ups, 3 easy minutes on the rower, then 4 × 500 m of rowing, one every 4:15.',
-      es: 'Cinco minutos tranquilos de remo y dos series ligeras de thrusters para calentar, un bloque corto e intenso de thrusters y dominadas, 3 minutos suaves en el remo y después 4 × 500 m de remo, una serie cada 4:15.',
-      eu: 'Bost minutu lasai arraunean eta thruster-en bi serie arin berotzeko, thruster eta dominaden bloke labur eta gogorra, 3 minutu lasai arraun-makinan, eta gero 4 × 500 m arraunean, serie bat 4:15 minuturo.',
+      en: 'A warm-up, a short and hard block, and then 4 × 500 m of rowing, one every 4:15.',
+      es: 'Un calentamiento, un bloque corto e intenso y después 4 × 500 m de remo, una serie cada 4:15.',
+      eu: 'Berotzea, bloke labur eta gogor bat, eta gero 4 × 500 m arraunean, serie bat 4:15 minuturo.',
     },
     cue: 'intervals',
     blocks: [
@@ -182,9 +190,9 @@ export const conditioningRoutines: DefaultRoutine[] = [
       eu: 'Entseatu korrika eta indarra nahasten dituen lasterketa bat, Hyrox adibidez.',
     },
     description: {
-      en: 'Race practice: 5 easy minutes of running, then two rounds for time of running, rowing, carries, lunges, wall balls and burpees.',
-      es: 'Ensayo de carrera: 5 minutos suaves de carrera y después dos rondas por tiempo de carrera, remo, paseos, zancadas, wall balls y burpees.',
-      eu: 'Lasterketaren entsegua: 5 minutu lasai korrika, eta gero bi erronda denboraren kontra korrika, arrauna, ibilaldiak, urratsak, wall ball-ak eta burpeeak.',
+      en: 'Race practice: 5 easy minutes of running, then two rounds for time.',
+      es: 'Ensayo de carrera: 5 minutos suaves corriendo y después dos rondas por tiempo.',
+      eu: 'Lasterketaren entsegua: 5 minutu lasai korrika, eta gero bi erronda denboraren kontra.',
     },
     cue: 'metcon',
     blocks: [
@@ -313,9 +321,16 @@ export const conditioningRoutines: DefaultRoutine[] = [
       eu: 'Irabazi erresistentzia gimnasioan korrika egin gabe, makinaz sarri aldatuz.',
     },
     description: {
-      en: 'Steady aerobic base: three rounds of rowing, bike and elliptical at a pace you can hold. If a machine is taken, swap it for another one.',
-      es: 'Base aeróbica constante: tres rondas de remo, bicicleta y elíptica a un ritmo sostenible. Si una máquina está ocupada, cámbiala por otra.',
-      eu: 'Oinarri aerobiko jarraitua: hiru erronda arraun, bizikleta eta eliptikoarekin, eutsi daitekeen erritmoan. Makina bat okupatuta badago, aldatu beste batengatik.',
+      en: 'Three steady rounds on three machines.',
+      es: 'Tres rondas a ritmo constante en tres máquinas.',
+      eu: 'Hiru erronda erritmo jarraituan, hiru makinatan.',
+    },
+    points: {
+      setup: {
+        en: 'If a machine is taken, swap it for another one.',
+        es: 'Si una máquina está ocupada, cámbiala por otra.',
+        eu: 'Makina bat okupatuta badago, aldatu beste batengatik.',
+      },
     },
     cue: 'steady',
     blocks: [
@@ -345,9 +360,16 @@ export const conditioningRoutines: DefaultRoutine[] = [
       eu: 'Egin 5 km azkarrago, dagoeneko astero korrika egiten baduzu.',
     },
     description: {
-      en: 'Speed work: 12 easy minutes, 6 × 400 m at 5K effort, one every 3:30, then 6 easy minutes. Add one 400 a week, up to 8.',
-      es: 'Trabajo de velocidad: 12 minutos suaves, 6 × 400 m a ritmo de 5K, una serie cada 3:30, y 6 minutos suaves. Añade un 400 cada semana, hasta llegar a 8.',
-      eu: 'Abiadura-lana: 12 minutu arin, 6 × 400 m 5 km-ko erritmoan, serie bat 3:30 minuturo, eta 6 minutu arin. Gehitu 400 bat astean, 8 arte.',
+      en: 'Speed work: 12 easy minutes, 6 × 400 m at 5K effort, one every 3:30, then 6 easy minutes.',
+      es: 'Trabajo de velocidad: 12 minutos suaves, 6 × 400 m a ritmo de 5K, una serie cada 3:30, y 6 minutos suaves.',
+      eu: 'Abiadura-lana: 12 minutu arin, 6 × 400 m 5 km-ko erritmoan, serie bat 3:30 minuturo, eta 6 minutu arin.',
+    },
+    points: {
+      progress: {
+        en: 'Add one 400 a week, up to 8. After that, go slightly faster.',
+        es: 'Añade un 400 cada semana, hasta llegar a 8. Después, ve un poco más rápido.',
+        eu: 'Gehitu 400 bat astean, 8 arte. Hortik aurrera, joan pixka bat azkarrago.',
+      },
     },
     cue: 'intervals',
     blocks: [
@@ -493,9 +515,16 @@ export const conditioningRoutines: DefaultRoutine[] = [
       eu: 'Potentzia hanketarako pisurik gabe, eta igoera indartsuagoak.',
     },
     description: {
-      en: 'Power for runners: 10 easy minutes, 3 short runs up a hill that get faster, 8 short sprints with a walk back down, then 5 easy minutes. The first time, do 5 sprints.',
-      es: 'Potencia para corredores: 10 minutos suaves, 3 carreras cortas cuesta arriba, cada una más rápida, 8 sprints cortos bajando andando y 5 minutos suaves. La primera vez, haz 5 sprints.',
-      eu: 'Potentzia korrikalarientzat: 10 minutu lasai, aldapan gorako 3 korrika labur, bakoitza azkarragoa, 8 esprint labur oinez jaitsiz, eta 5 minutu lasai. Lehen aldian, egin 5 esprint.',
+      en: 'Power for runners: 10 easy minutes, 3 short runs up a hill that get faster, 8 short sprints with a walk back down, then 5 easy minutes.',
+      es: 'Potencia para corredores: 10 minutos suaves, 3 carreras cortas cuesta arriba, cada una más rápida, 8 sprints cortos bajando andando y 5 minutos suaves.',
+      eu: 'Potentzia korrikalarientzat: 10 minutu lasai, aldapan gorako 3 korrika labur, bakoitza azkarragoa, 8 esprint labur oinez jaitsiz, eta 5 minutu lasai.',
+    },
+    points: {
+      easier: {
+        en: 'The first time, do 5 sprints.',
+        es: 'La primera vez, haz 5 sprints.',
+        eu: 'Lehen aldian, egin 5 esprint.',
+      },
     },
     cue: 'intervals',
     blocks: [
@@ -573,9 +602,16 @@ export const conditioningRoutines: DefaultRoutine[] = [
       eu: 'Igo pultsazioak 15 minutu inguruan, materialik gabe eta leku gutxian.',
     },
     description: {
-      en: 'Quick cardio in very little space: four rounds of jumping jacks, high knees, squats and mountain climbers. Take the first round easily, as a warm-up.',
-      es: 'Cardio rápido en muy poco espacio: cuatro rondas de jumping jacks, skipping, sentadillas y escaladores. Haz la primera ronda con calma, como calentamiento.',
-      eu: 'Kardio azkarra oso leku gutxian: lau erronda jumping jack, skipping, squat eta eskalatzaileekin. Egin lehen erronda lasai, berotze gisa.',
+      en: 'Four rounds of four simple exercises.',
+      es: 'Cuatro rondas de cuatro ejercicios sencillos.',
+      eu: 'Lau ariketa errazeko lau erronda.',
+    },
+    points: {
+      setup: {
+        en: 'Take the first round easily, as a warm-up.',
+        es: 'Haz la primera ronda con calma, como calentamiento.',
+        eu: 'Egin lehen erronda lasai, berotze gisa.',
+      },
     },
     cue: 'metcon',
     blocks: [
@@ -610,9 +646,16 @@ export const conditioningRoutines: DefaultRoutine[] = [
       eu: 'Zure lehen tarteak: ahalegin laburrak eta atseden luzeak.',
     },
     description: {
-      en: 'Short efforts with plenty of rest: 3 easy minutes of walking, six rounds of shadow boxing, then four of jump rope and four of jumping jacks. If jumps bother your knees, march in place instead.',
-      es: 'Esfuerzos cortos con mucho descanso: 3 minutos suaves de caminata, seis rondas de boxeo de sombra y después cuatro de comba y cuatro de jumping jacks. Si los saltos te molestan en las rodillas, marcha en el sitio en su lugar.',
-      eu: 'Ahalegin laburrak atseden luzearekin: 3 minutu lasai oinez, sei erronda itzal-boxeo, eta gero lau sokasalto eta lau jumping jack. Jauziek belaunetan eragozpena sortzen badizute, egin horren ordez martxa toki berean.',
+      en: 'It starts with 3 easy minutes of walking, and every effort lasts 30 seconds or less.',
+      es: 'Empieza con 3 minutos suaves de caminata, y cada esfuerzo dura 30 segundos o menos.',
+      eu: 'Oinezko 3 minutu lasairekin hasten da, eta ahalegin bakoitzak 30 segundo edo gutxiago irauten du.',
+    },
+    points: {
+      easier: {
+        en: 'If jumps bother your knees, march in place instead.',
+        es: 'Si los saltos te molestan en las rodillas, marcha en el sitio en su lugar.',
+        eu: 'Jauziek belaunetan eragozpena sortzen badizute, egin horren ordez martxa toki berean.',
+      },
     },
     cue: 'intervals',
     blocks: [
@@ -665,9 +708,9 @@ export const conditioningRoutines: DefaultRoutine[] = [
       eu: 'Jaitsieraren erdian erretzen ez diren hankak, elurraren aurreko asteetan.',
     },
     description: {
-      en: 'Legs that last the whole run, on skis or a snowboard, with no equipment: ankles and hips to warm up, side-to-side hops into a tuck hold, skater jumps with Cossack squats, and wall sits with balance and core to finish.',
-      es: 'Piernas que aguantan toda la bajada, con esquís o snowboard y sin material: tobillos y cadera para calentar, saltos laterales y posición de huevo, saltos de patinador con sentadilla cosaca, y sentadilla en pared con equilibrio y core para terminar.',
-      eu: 'Jaitsiera osoan irauten duten hankak, eskiekin edo snowboardarekin eta materialik gabe: orkatilak eta aldaka berotzeko, alboko jauziak eta arrautza-jarrera, patinatzaile-jauziak squat kosakoarekin, eta hormako eserlekua orekarekin eta core-arekin amaitzeko.',
+      en: 'For skis or a snowboard, with no equipment. Jumps and strength in turn, and balance and core to finish.',
+      es: 'Para esquí o snowboard, sin material. Saltos y fuerza por turnos, y equilibrio y core para terminar.',
+      eu: 'Eskirako edo snowboarderako, materialik gabe. Jauziak eta indarra txandaka, eta oreka eta core-a amaitzeko.',
     },
     cue: 'control',
     blocks: [
@@ -723,10 +766,11 @@ export const conditioningRoutines: DefaultRoutine[] = [
       eu: 'Iraun gehiago uretan, olatu gutxiko asteetarako.',
     },
     description: {
-      en: 'Stamina for a long session in the water, with no equipment, only a towel and a floor where you can slide: paddle pulls with pop-ups, skater jumps with Cossack squats, and back, core and cardio to finish.',
-      es: 'Aguante para una sesión larga en el agua, sin material, solo una toalla y un suelo que deslice: tirones de remada con puestas en pie, saltos de patinador con sentadilla cosaca, y espalda, core y cardio para terminar.',
-      eu: 'Uretan saio luze bati eusteko erresistentzia, materialik gabe, eskuoihal bat eta irristatzen uzten duen zoru bat besterik ez: arraun-tiraketak surfeko zutitzeekin, patinatzaile-jauziak squat kosakoarekin, eta bizkarra, core-a eta kardioa amaitzeko.',
+      en: 'Three groups of exercises, to get you ready for a long session.',
+      es: 'Tres grupos de ejercicios, para prepararte para una sesión larga.',
+      eu: 'Hiru ariketa-talde, saio luze baterako prestatzeko.',
     },
+    points: { setup: sharedAdvice.slidingFloor },
     cue: 'control',
     blocks: [
       {
