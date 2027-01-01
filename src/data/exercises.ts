@@ -5606,7 +5606,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Bodyweight squat',
       es: 'Sentadilla con peso corporal',
-      eu: 'Gorputz-piseko squata',
+      eu: 'Gorputz-pisuko squata',
     },
     description: {
       en: 'Sit down as if onto a chair and stand back up, with no weight.',
