@@ -10,9 +10,9 @@ import {
 
 const VOICE_KEY = 'voice'
 
-/** Off until the user asks for it: a phone that starts talking in a gym is a surprise. */
+/** On until the user turns it off. It is only heard with the sound on and a voice for the language. */
 export function readVoiceEnabled(): boolean {
-  return readJson<boolean>(VOICE_KEY, false)
+  return readJson<boolean>(VOICE_KEY, true)
 }
 
 export function setVoiceEnabled(enabled: boolean): void {

@@ -419,7 +419,7 @@ cue per change, so one moment makes one sound.
   nobody knows when the work ended.
 - The user may be face down or on a bar, so the sound says what to do.
 
-**Voice** is optional and off by default (`src/lib/spokenCues.ts`, `src/lib/voice.ts`). The browser's own
+**Voice** is optional and on by default (`src/lib/spokenCues.ts`, `src/lib/voice.ts`). The browser's own
 speech says what a beep cannot: the first exercise, what comes next, the sides, halfway, and the last minute
 of long work. Only voices on the device are used. Without a voice for the app's language it is not offered.
 
@@ -431,7 +431,7 @@ No device has a Basque voice, so **Basque plays recorded clips** of a synthetic 
 - `src/lib/clipPlayer.ts` plays them in a row through the audio of the beeps, without the silence an MP3 adds. What would come over a
   second late is dropped.
 - `public/voice/eu-7.pack` has every clip in one file, so the host never learns which exercises somebody does. `src/lib/voicePack.ts`
-  downloads it when the voice is turned on, or when a workout opens with the voice on, and keeps it in a cache of its own. The service worker
+  downloads it when Settings or a workout opens with the voice on, or when it is turned on, and keeps it in a cache of its own. The service worker
   does not precache it, and "Update the app" leaves it there.
 - **A new or renamed exercise needs a new clip**, and so does a new phrase: `voicePack.test.ts` fails without it. The clips are made outside
   this repository. A changed pack gets the next number in its name, here and in `voicePack.ts`.

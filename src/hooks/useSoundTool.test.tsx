@@ -16,7 +16,7 @@ afterEach(() => {
 
 const tap = () => fireEvent.click(screen.getByRole('button'))
 
-it('goes through beeps, voice and off when the device can speak', () => {
+it('starts with the voice and goes through off, beeps and voice when the device can speak', () => {
   vi.stubGlobal('SpeechSynthesisUtterance', class {})
   vi.stubGlobal('speechSynthesis', {
     getVoices: () => [{ lang: 'en-GB', localService: true, default: true }],
@@ -25,13 +25,16 @@ it('goes through beeps, voice and off when the device can speak', () => {
   })
   render(<Tool />)
 
-  expect(screen.getByRole('button')).toHaveTextContent('Sound: beeps')
-  tap()
   expect(screen.getByRole('button')).toHaveTextContent('Sound: beeps and voice')
-  expect(readVoiceEnabled()).toBe(true)
   tap()
   expect(screen.getByRole('button')).toHaveTextContent('Sound: off')
   expect(readSoundEnabled()).toBe(false)
+  tap()
+  expect(screen.getByRole('button')).toHaveTextContent(/^Sound: beeps$/)
+  expect(readVoiceEnabled()).toBe(false)
+  tap()
+  expect(screen.getByRole('button')).toHaveTextContent('Sound: beeps and voice')
+  expect(readVoiceEnabled()).toBe(true)
 })
 
 it('never offers a voice the device does not have', () => {

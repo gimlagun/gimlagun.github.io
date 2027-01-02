@@ -1,6 +1,6 @@
 /**
  * The recorded voice of a language no device speaks: one file with every clip, downloaded when
- * the voice is turned on and kept for use offline. One file, so the host never learns which
+ * the voice is first needed and kept for use offline. One file, so the host never learns which
  * exercises somebody does. See "Voice" in `docs/workout-model.md`.
  */
 
