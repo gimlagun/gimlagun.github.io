@@ -45,7 +45,7 @@ built. Write new plans and proposals there, and do not link to them from here.
   before adding or changing one.
 - The first-run path (pick, train, repeat, plan) is described in `docs/start-flow.md`.
 - Routes: `/` (landing page), `/routines` (home: next workout, the user's routines, recent
-  activity), `/routines/new`, `/routines/generate` (one routine for today, `docs/routine-generator.md`), `/routines/import` (change a routine with the user's own AI, `docs/routine-tailoring.md`), `/routines/:routineId`, `/routines/:routineId/edit`, `/workout/:routineId`, `/plans`,
+  activity), `/routines/new`, `/routines/generate` (one routine for today, `docs/routine-generator.md`), `/routines/import` (change or create a routine with the user's own AI, `docs/routine-tailoring.md`), `/routines/:routineId`, `/routines/:routineId/edit`, `/workout/:routineId`, `/plans`,
   `/plans/generate` (the way to create a plan, with links to the others), `/plans/new/manual`, `/plans/import`, `/plans/:planId`,
   `/plans/:planId/edit`, `/plans/:planId/refresh` (same plan, fresh exercises), `/plans/library/:libraryPlanId`, `/library`, `/library/:routineId`,
   `/sports/:sportId` (how to train for a sport, with its plans and routines, `docs/start-flow.md`),

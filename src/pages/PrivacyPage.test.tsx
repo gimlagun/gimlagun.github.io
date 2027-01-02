@@ -46,6 +46,6 @@ describe('PrivacyPage', () => {
     const { container } = renderPage()
 
     expect(container).not.toHaveTextContent('privacy.')
-    expect(container).toHaveTextContent('2026')
+    expect(container).toHaveTextContent('2027')
   })
 })

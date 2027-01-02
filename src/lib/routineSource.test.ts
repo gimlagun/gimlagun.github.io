@@ -9,6 +9,7 @@ import { buildPlanBrief, PLAN_SOURCE_SCHEMA_EXAMPLE } from './planPrompt'
 import { parsePlanSource, type PlanSourceRoutine } from './planSource'
 import {
   buildRoutineChangePrompt,
+  buildRoutineCreatePrompt,
   buildRoutineRepairPrompt,
   ROUTINE_SOURCE_EXAMPLE,
   type RoutinePromptOptions,
@@ -257,6 +258,60 @@ describe('checkRoutine', () => {
     expect(checks.equipment).toEqual(['box'])
     expect(checks.sore).toEqual([jump])
     expect(checks.newWeights).toEqual([catalogExerciseRef('back-squat')])
+  })
+})
+
+describe('a routine with no original', () => {
+  it('compiles whole, and asks about the names out of the catalog', () => {
+    const { routine, choices } = compileRoutineSource(
+      read({
+        routineSourceVersion: 1,
+        name: 'New',
+        blocks: [
+          { format: 'every', rounds: 5, everySeconds: 60, exercises: [{ exercise: 'push-up' }] },
+          { format: 'amrap', durationSeconds: 300, exercises: [{ exercise: 'Rope pull' }] },
+        ],
+      }),
+      { name: '', description: '', blocks: [] },
+    )
+    expect(routine).toMatchObject({ name: 'New', description: '' })
+    expect(routine.blocks.map(({ format }) => format.kind)).toEqual(['every', 'amrap'])
+    expect(Object.keys(choices)).toEqual(['Rope pull'])
+  })
+
+  it('has every weight as a new one', () => {
+    const answers = { sessionMinutes: 60, equipment: ['barbell' as const], easeOn: [] }
+    expect(checkRoutine([sets('back-squat', 5, 80)], [], answers).newWeights).toEqual([
+      catalogExerciseRef('back-squat'),
+    ])
+  })
+})
+
+describe('buildRoutineCreatePrompt', () => {
+  const prompt = buildRoutineCreatePrompt(options, '  EMOMs only ')
+
+  it('carries the request, the limits and the language, and no routine', () => {
+    expect(prompt).toContain('What the athlete asks for\nEMOMs only\n')
+    expect(prompt).toContain('Session length: 45 minutes')
+    expect(prompt).toContain('Available equipment: dumbbell')
+    expect(prompt).toContain('Go easy on: lower back')
+    expect(prompt).toContain('in Basque')
+    expect(prompt).not.toMatch(/current routine|parts you change|already has\./i)
+    expect(prompt).not.toContain('\nback-squat | ')
+  })
+
+  it('shares the format and the coaching rules with the change prompt', () => {
+    const change = buildRoutineChangePrompt(options, { request: 'x', routine: mine, minutes: 40 })
+    const shared = (text: string) => [
+      /- Order: warmup[^]*?\n\n/.exec(text)?.[0],
+      /\nBlocks\n[^]*?\n\nHands-free/.exec(text)?.[0],
+    ]
+    expect(shared(prompt)).not.toContain(undefined)
+    expect(shared(prompt)).toEqual(shared(change))
+  })
+
+  it('is never read as an answer', () => {
+    expect(codes(prompt)).toEqual(['promptPasted:'])
   })
 })
 

@@ -13,8 +13,9 @@ development, tests and other builds count nothing.
 - **Screens:** the route pattern (`/workout/:routineId`), never the real address. An unknown address
   is `/not-found`.
 - **Events:** `workout-started`, `workout-finished`, and where a new routine comes from:
-  `routine-library`, `routine-generated` or `routine-own` (written in the editor). Routines made
-  by a plan or an import, and copies of the user's own, are not counted.
+  `routine-library`, `routine-generated`, `routine-imported` (a new one written by the user's AI) or
+  `routine-own` (written in the editor). Routines made by a plan, routines changed with AI and copies
+  of the user's own are not counted, except that a changed library routine is `routine-library`.
 - **Where a new plan comes from:** `plan-library` (also from the offer after a workout), `plan-generated`,
   `plan-imported` or `plan-own` (the editor). Refreshing or changing a plan the user has is not counted.
 - **What brings people here:** `reason-sport`, `reason-gym`, `reason-home`, `reason-log` or

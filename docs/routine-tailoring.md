@@ -125,7 +125,7 @@ To shorten one workout and not the routine, see [Shorter today](workout-model.md
 For what the buttons cannot express: "supersets, but keep my squats heavy". Same method as plans
 ([training-plans.md](training-plans.md#ai-assisted-creation)): the app writes a prompt, the user runs it in their own AI and
 the app checks the answer. The page is `/routines/import` (`src/pages/RoutineImportPage.tsx`), with `?change=<routineId>` or
-`?library=<libraryId>`. Its links come after the app's own tools: at the end of Customize, and under the blocks of a
+`?library=<libraryId>`; with neither, it creates one (below). Its links come after the app's own tools: at the end of Customize, and under the blocks of a
 library routine. A generated routine has to be saved first.
 
 - **Prompt** (`src/lib/routinePrompt.ts`): the request, the routine as JSON, level, minutes, equipment and areas to go easy
@@ -140,8 +140,20 @@ library routine. A generated routine has to be saved first.
   `TailorBlocks`. Choosing another exercise for an unknown name builds the blocks again, so it asks before undoing edits.
 - **Saving** updates the user's own routine or gives a new one; a library routine only gives a new one.
 
+**Create from words** (`/routines/import?create`, also without the parameter) is the same page with no routine to change: "only
+EMOMs", "with a partner", what the generator's form cannot say. Its link is on the generator, after the routine and its tools.
+
+- **Answers:** minutes, level, equipment and areas to go easy on are the generator's last ones, or else the known ones.
+- **Prompt:** `buildRoutineCreatePrompt`. The request decides the structure and wins over the minutes, level and equipment of the
+  answers; the coaching rules fill in the rest. The athlete, the coaching rules and the format are the text of the change prompt.
+- **Review:** without "What changes", since nothing is there to compare. Any weight is pointed out, because the prompt asks for none
+  that the user did not give.
+- **Saving** always gives a new routine, counted as `routine-imported` ([usage-counts.md](usage-counts.md)).
+
 When a prompt changes, try it again in real assistants. On 2026-12-30, "without a barbell", "30 minutes with supersets", "no jumps, my
 knees hurt" and "more fun" were imported at the first try from Claude Sonnet and Haiku, without a change nobody asked for.
+On 2027-01-02, four requests to create ("EMOMs only", "like a Hyrox race", one in Basque for two people, and a ladder) were tried in the same two:
+7 of 8 answers were imported at the first try. The other left the time of a timed block to each of its exercises, which is now accepted.
 
 ## Families
 

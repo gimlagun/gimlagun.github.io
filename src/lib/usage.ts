@@ -9,6 +9,7 @@ export type UsageEvent =
   | 'workout-finished'
   | 'routine-library'
   | 'routine-generated'
+  | 'routine-imported'
   | 'routine-own'
   | 'plan-library'
   | 'plan-generated'

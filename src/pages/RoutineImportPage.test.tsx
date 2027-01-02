@@ -8,6 +8,8 @@ import { createBlock, createExercise, createTarget } from '@/lib/blockHelpers'
 import { exerciseCatalogId } from '@/lib/exerciseRef'
 import { exportRoutine } from '@/lib/planExport'
 import { catalogExerciseRef, loadRoutines, saveRoutines, type Routine } from '@/lib/routines'
+import { saveRoutineGeneratorOptions } from '@/lib/routineGeneratorOptions'
+import * as usage from '@/lib/usage'
 import { LibraryRoutinePage } from './LibraryRoutinePage'
 import { RoutineDetailPage } from './RoutineDetailPage'
 import { RoutineImportPage } from './RoutineImportPage'
@@ -199,6 +201,82 @@ describe('RoutineImportPage', () => {
       'href',
       '/plans/import',
     )
+  })
+
+  describe('without a routine to change', () => {
+    const created = `\`\`\`json\n${JSON.stringify({
+      routineSourceVersion: 1,
+      name: 'Mondays',
+      description: 'Short and hard',
+      blocks: [
+        {
+          format: 'every',
+          rounds: 5,
+          everySeconds: 60,
+          exercises: [{ exercise: 'goblet-squat', reps: 8, weightKg: 20 }],
+        },
+      ],
+    })}\n\`\`\``
+
+    it('asks for a new one, with the answers of the generator', () => {
+      saveRoutineGeneratorOptions({
+        focus: 'full-body',
+        goal: 'strength',
+        minutes: 45,
+        experience: 'advanced',
+        equipment: ['kettlebell'],
+        easeOn: ['jumping'],
+        seed: 1,
+      })
+      renderAt('/routines/import')
+
+      expect(screen.getByRole('heading', { level: 1, name: 'Create with AI' })).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: 'Make me a routine' })).toHaveAttribute(
+        'href',
+        '/routines/generate',
+      )
+      expect(screen.getByLabelText('Minutes per session')).toHaveValue('45')
+      expect(screen.getByRole('button', { name: 'Copy prompt' })).toBeDisabled()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Only EMOMs, in 20 minutes' }))
+      const prompt = screen.getByLabelText<HTMLTextAreaElement>('Show prompt').value
+      expect(prompt).toContain('Only EMOMs, in 20 minutes')
+      expect(prompt).toContain('Session length: 20 minutes')
+      expect(prompt).toContain('Experience: advanced')
+      expect(prompt).toContain('Available equipment: kettlebell')
+      expect(prompt).toContain('Go easy on: jumping')
+    })
+
+    it('saves and counts a new routine, also after a reload', () => {
+      const count = vi.spyOn(usage, 'countEvent')
+      const first = renderAt('/routines/import?create')
+      fireEvent.change(screen.getByLabelText('What do you want to do?'), {
+        target: { value: 'Hi' },
+      })
+      bring(created)
+      first.unmount()
+
+      renderAt('/routines/import?create')
+      expect(screen.getByLabelText('What do you want to do?')).toHaveValue('Hi')
+      expect(screen.queryByText('What changes')).not.toBeInTheDocument()
+      expect(screen.getByText(/gives a weight for these.*Goblet squat/)).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Save changes' })).not.toBeInTheDocument()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Save as a new routine' }))
+      const routines = loadRoutines()
+      expect(routines.map(({ name }) => name).sort()).toEqual(['Mondays', 'Mondays 2'])
+      expect(routines.find(({ id }) => id === 'mine')).toEqual(mine)
+      expect(count.mock.calls).toEqual([['routine-imported']])
+      expect(localStorage.getItem('gimlagun:form-drafts')).toBeNull()
+    })
+
+    it('does not count a changed routine', () => {
+      const count = vi.spyOn(usage, 'countEvent')
+      renderAt('/routines/import?change=mine')
+      bring(answerWith('goblet-squat'))
+      fireEvent.click(screen.getByRole('button', { name: 'Save as a new routine' }))
+      expect(count).not.toHaveBeenCalled()
+    })
   })
 
   it('says so when there is no such routine', () => {

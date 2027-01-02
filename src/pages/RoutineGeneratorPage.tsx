@@ -445,6 +445,13 @@ export function RoutineGeneratorPage() {
         )}
       </section>
 
+      <Link
+        to="/routines/import?create"
+        className="inline-flex min-h-11 w-fit items-center text-detail font-medium underline underline-offset-4"
+      >
+        {t('routineGenerator.page.askAi')}
+      </Link>
+
       <PlanDisclaimer />
 
       {unavailable ? null : (

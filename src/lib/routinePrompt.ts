@@ -57,16 +57,106 @@ export const ROUTINE_SOURCE_EXAMPLE = `{
 }`
 
 const CHANGE_START = 'Change this routine for Gimlagun, a workout tracker.'
+const CREATE_START = 'Write one training session for Gimlagun, a workout tracker.'
 const REPAIR_START = 'Your previous routine could not be imported by Gimlagun.'
 
 /** True for the messages that carry a routine of their own, which is never the answer. */
 export function isRoutinePrompt(text: string): boolean {
-  return [CHANGE_START, REPAIR_START].some((start) => text.trimStart().startsWith(start))
+  return [CHANGE_START, CREATE_START, REPAIR_START].some((start) =>
+    text.trimStart().startsWith(start),
+  )
 }
 
 /** Text without the example routine of the prompts. */
 export function withoutRoutineExample(text: string): string {
   return text.replaceAll('\r\n', '\n').replaceAll(ROUTINE_SOURCE_EXAMPLE, '')
+}
+
+const ROLE = 'You are an experienced strength and conditioning coach.'
+
+const COACHING_RULES = `- Order: warmup, balance or skill, power, strength, cardio, stretching.
+- Main lifts first, 2 to 4 sets each. At most 8 exercises after the warmup, 6 for beginners.
+- Pair opposite movements to save time, never two exercises for the same muscles.
+- Jumps and power work: at most 5 reps a set, before strength, never as a tired finisher.
+- Beginners rest at least as long as they work in intervals.
+- Hard sets stop with 2 or 3 reps left.
+- A shorter session is better than filler.
+- For the areas to go easy on, or that the athlete says hurt, choose exercises that load them less. Do not diagnose or prescribe rehabilitation.`
+
+function athleteSection(options: RoutinePromptOptions): string {
+  const equipment = options.equipment.length > 0 ? options.equipment.join(', ') : 'bodyweight only'
+  const easeOn = options.easeOn.map((area) => area.replace('-', ' ')).join(', ')
+
+  return `Athlete
+- Experience: ${options.experience}
+- Session length: ${options.sessionMinutes} minutes (a ceiling, not a quota)
+- Available equipment: ${equipment}
+- Go easy on: ${easeOn || 'nothing in particular'}
+- Language for the summary, names and descriptions: ${languageName(options.outputLanguage)}
+${options.training ? `\nRecent training, from the app\n${options.training}\n` : ''}`
+}
+
+/** `summary` is what the lines before the JSON say, and `again` what to send after a correction. */
+function answerSection(language: string, { summary, again }: { summary: string; again: string }) {
+  return `How to answer
+- If something essential is unclear, ask up to two short questions and wait. Otherwise do not ask.
+- First a summary of at most four short lines, in ${language}: ${summary}. Then the whole routine as a single JSON object in one \`\`\`json code block, which the athlete copies into the app.
+- If the athlete asks for changes later, answer with both parts again and ${again}.`
+}
+
+/** The format of the answer, with the catalog. A change says more about the routine it starts from. */
+function formatSections(language: string, catalog: string, change: boolean): string {
+  return `JSON rules
+- routineSourceVersion must be 1. "blocks" must not be empty.
+- For each exercise prefer an id from the catalog below. If nothing fits, use a short free-text name.
+${AMOUNT_RULES}
+- rpe and note are optional. rpe is the target effort from 1 to 10 (8 means about 2 reps in reserve). note is one short cue shown while training, such as "3 s down", in ${language}.${change ? ' Keep the ones the routine already has.' : ''}
+- warmup is optional, in an exercise: ramp-up sets before the first one, such as [{ "reps": 5, "weightKg": 20 }], only for heavy lifts. Its weightKg follows the same rule as the exercise's.
+${SIDES_RULE}
+
+Blocks
+${BLOCK_RULES}
+
+Timing
+${TIME_RULES}
+${LONG_DEFAULT_RULE}
+
+Hands-free flow${change ? ', for the parts you change' : ''}
+${HANDS_FREE_RULES}
+
+JSON shape (it shows every format, not a good session: do not copy its structure)
+${ROUTINE_SOURCE_EXAMPLE}
+
+Catalog (id | name | default target)
+${CATALOG_INTRO}${change ? ' The exercises of the current routine are always listed.' : ''}
+${catalog}
+`
+}
+
+/** Asks for a new routine from the athlete's own words, which decide more than the answers do. */
+export function buildRoutineCreatePrompt(options: RoutinePromptOptions, request: string): string {
+  const language = languageName(options.outputLanguage)
+
+  return `${CREATE_START}
+${ROLE}
+
+What the athlete asks for
+${request.trim()}
+
+How to write it
+- The request decides the structure and the theme. The coaching rules below fill in the rest.
+- When the request gives its own length, level or equipment, follow it instead of the details under "Athlete".
+- Give no weightKg, unless the athlete gives the load of that exercise.
+- If the request cannot be met with this equipment or time, do the closest thing and say so.
+- Give the routine a short name, and a description of one or two sentences: what it is for and how hard it should feel.
+
+${athleteSection(options)}
+${answerSection(language, { summary: 'what the session is and why it is built that way', again: 'the whole routine' })}
+
+Coaching rules (what the athlete asks for wins over them, except over the areas to go easy on)
+${COACHING_RULES}
+
+${formatSections(language, buildCatalogIndex({ equipment: options.equipment }), false)}`
 }
 
 /**
@@ -87,8 +177,6 @@ export function buildRoutineChangePrompt(
   },
 ): string {
   const language = languageName(options.outputLanguage)
-  const equipment = options.equipment.length > 0 ? options.equipment.join(', ') : 'bodyweight only'
-  const easeOn = options.easeOn.map((area) => area.replace('-', ' ')).join(', ')
   const catalog = buildCatalogIndex({
     equipment: options.equipment,
     alwaysIds: routine.blocks.flatMap((block) =>
@@ -97,7 +185,7 @@ export function buildRoutineChangePrompt(
   })
 
   return `${CHANGE_START}
-You are an experienced strength and conditioning coach.
+${ROLE}
 
 What the athlete asks for
 ${request.trim()}
@@ -113,53 +201,16 @@ ${WINDOW_RULE}
 Current routine (about ${minutes} minutes by the app's estimate)
 ${JSON.stringify({ routineSourceVersion: 1, ...exportRoutine(routine) }, null, 1)}
 
-Athlete
-- Experience: ${options.experience}
-- Session length: ${options.sessionMinutes} minutes (a ceiling, not a quota)
-- Available equipment: ${equipment}
-- Go easy on: ${easeOn || 'nothing in particular'}
-- Language for the summary, names and descriptions: ${language}
-${options.training ? `\nRecent training, from the app\n${options.training}\n` : ''}
-How to answer
-- If something essential is unclear, ask up to two short questions and wait. Otherwise do not ask.
-- First a summary of at most four short lines, in ${language}: what changed and why, not what stayed. Then the whole routine as a single JSON object in one \`\`\`json code block, which the athlete copies into the app.
-- If the athlete asks for changes later, answer with both parts again and the whole routine, not only what changed.
+${athleteSection(options)}
+${answerSection(language, {
+  summary: 'what changed and why, not what stayed',
+  again: 'the whole routine, not only what changed',
+})}
 
 Coaching rules, for the parts you change (what the athlete asks for wins over them, except over the areas to go easy on)
-- Order: warmup, balance or skill, power, strength, cardio, stretching.
-- Main lifts first, 2 to 4 sets each. At most 8 exercises after the warmup, 6 for beginners.
-- Pair opposite movements to save time, never two exercises for the same muscles.
-- Jumps and power work: at most 5 reps a set, before strength, never as a tired finisher.
-- Beginners rest at least as long as they work in intervals.
-- Hard sets stop with 2 or 3 reps left.
-- A shorter session is better than filler.
-- For the areas to go easy on, or that the athlete says hurt, choose exercises that load them less. Do not diagnose or prescribe rehabilitation.
+${COACHING_RULES}
 
-JSON rules
-- routineSourceVersion must be 1. "blocks" must not be empty.
-- For each exercise prefer an id from the catalog below. If nothing fits, use a short free-text name.
-${AMOUNT_RULES}
-- rpe and note are optional. rpe is the target effort from 1 to 10 (8 means about 2 reps in reserve). note is one short cue shown while training, such as "3 s down", in ${language}. Keep the ones the routine already has.
-- warmup is optional, in an exercise: ramp-up sets before the first one, such as [{ "reps": 5, "weightKg": 20 }], only for heavy lifts. Its weightKg follows the same rule as the exercise's.
-${SIDES_RULE}
-
-Blocks
-${BLOCK_RULES}
-
-Timing
-${TIME_RULES}
-${LONG_DEFAULT_RULE}
-
-Hands-free flow, for the parts you change
-${HANDS_FREE_RULES}
-
-JSON shape (it shows every format, not a good session: do not copy its structure)
-${ROUTINE_SOURCE_EXAMPLE}
-
-Catalog (id | name | default target)
-${CATALOG_INTRO} The exercises of the current routine are always listed.
-${catalog}
-`
+${formatSections(language, catalog, true)}`
 }
 
 export function buildRoutineRepairPrompt(errors: PlanSourceError[], original: string): string {

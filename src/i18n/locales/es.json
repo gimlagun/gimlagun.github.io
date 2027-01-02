@@ -1028,7 +1028,7 @@
       },
       "usage": {
         "title": "Recuento de uso",
-        "p1": "Gimlagun cuenta las visitas, las pantallas que se abren, los entrenos empezados y terminados, si una rutina viene de la biblioteca, del generador o es tuya, y si un plan nuevo viene de la biblioteca, del generador, de una importación o es tuyo. También cuenta cada vez que se instala la app, cuando el navegador lo indica. Si respondes a la pregunta opcional «¿Qué te trae por aquí?», también se cuenta la respuesta que eliges, pero no el deporte. Estos recuentos ayudan a decidir qué mejorar. También incluyen el sitio del que vienes, tu país, idioma, navegador, sistema operativo y tamaño de pantalla.",
+        "p1": "Gimlagun cuenta las visitas, las pantallas que se abren, los entrenos empezados y terminados, si una rutina viene de la biblioteca, del generador, es nueva y escrita con IA o es tuya, y si un plan nuevo viene de la biblioteca, del generador, de una importación o es tuyo. También cuenta cada vez que se instala la app, cuando el navegador lo indica. Si respondes a la pregunta opcional «¿Qué te trae por aquí?», también se cuenta la respuesta que eliges, pero no el deporte. Estos recuentos ayudan a decidir qué mejorar. También incluyen el sitio del que vienes, tu país, idioma, navegador, sistema operativo y tamaño de pantalla.",
         "p2": "Los recuentos nunca incluyen tus rutinas, ejercicios, resultados, notas, perfil ni nada de lo que escribes. No llevan tu nombre ni ningún identificador de usuario o dispositivo, no crean cookies, y no se venden ni se usan para anuncios.",
         "p3": "El recuento lo hace GoatCounter, un servicio alojado en la Unión Europea que guarda totales. Tu navegador se conecta directamente con él, así que recibe tu dirección IP, que usa para saber tu país. Para no contar dos veces la misma visita, asocia tu dirección IP y tu navegador a un identificador aleatorio, solo en memoria y durante un máximo de 8 horas. Según GoatCounter, tu dirección IP no se guarda."
       },
@@ -1039,7 +1039,7 @@
       "sharing": {
         "title": "Cuando decides compartir",
         "p1": "Copias de seguridad: el archivo que descargas o compartes contiene tus datos de entrenamiento y tu perfil. Tú decides adónde va. El archivo del historial (CSV) contiene tus entrenos y resultados registrados, con tus notas. El archivo de calendario tiene los días y la hora que has elegido para entrenar y un enlace a la app. Si lo añades a un calendario en línea, se aplica la política de privacidad de ese servicio.",
-        "p2": "Planes creados y rutinas cambiadas con IA: para un plan, Gimlagun escribe un prompt con tu objetivo, experiencia, veces por semana, material y notas. Para cambiar una rutina o un plan, el prompt lleva tu petición y esa rutina o ese plan: nombres, descripciones, ejercicios, notas y pesos. Para una rutina lleva también tu experiencia, la duración de la sesión, tu material y las zonas que quieres cuidar. Si eliges incluir tus entrenos recientes, también lleva cuánto has entrenado, tus mejores series y tus ejercicios favoritos. Solo se envía si lo pegas o lo compartes en un servicio de IA, y entonces se aplica la política de privacidad de ese servicio. Los deportes de tu perfil, tu cardio fuera de la app, tu año de nacimiento y tu peso corporal nunca se añaden al prompt.",
+        "p2": "Planes y rutinas creados o cambiados con IA: para un plan, Gimlagun escribe un prompt con tu objetivo, experiencia, veces por semana, material y notas. Para crear una rutina, el prompt lleva tu petición. Para cambiar una rutina o un plan, lleva tu petición y esa rutina o ese plan: nombres, descripciones, ejercicios, notas y pesos. Para una rutina lleva también tu experiencia, la duración de la sesión, tu material y las zonas que quieres cuidar. Si eliges incluir tus entrenos recientes, también lleva cuánto has entrenado, tus mejores series y tus ejercicios favoritos. Solo se envía si lo pegas o lo compartes en un servicio de IA, y entonces se aplica la política de privacidad de ese servicio. Los deportes de tu perfil, tu cardio fuera de la app, tu año de nacimiento y tu peso corporal nunca se añaden al prompt.",
         "p3": "Comentarios: el formulario abre GitHub con lo que has escrito y, si dejas la opción marcada, tu idioma, tamaño de pantalla y navegador. Los issues de GitHub son públicos, así que no incluyas datos personales ni de salud.",
         "p4": "Rutinas: el enlace que compartes contiene la propia rutina, con su nombre, descripción y ejercicios, y tus pesos si los incluyes. Cualquiera que tenga el enlace puede leerla. Al abrirlo, la rutina no se envía a ningún servidor."
       },
@@ -1550,7 +1550,20 @@
     "save": "Guardar cambios",
     "saveNew": "Guardar como rutina nueva",
     "choiceResets": "Esto deshace los cambios que has hecho en la revisión. ¿Continuar?",
-    "keepChanges": "Conservar mis cambios"
+    "keepChanges": "Conservar mis cambios",
+    "create": {
+      "notice": "Para lo que no cabe en las preguntas. Tu propia IA escribe la rutina y tú la revisas aquí antes de guardarla.",
+      "step": "1. Describe la rutina",
+      "request": "¿Qué quieres hacer?",
+      "placeholder": "Un entreno para dos con una sola barra y un final duro...",
+      "examples": {
+        "emom": "Solo EMOM, en 20 minutos",
+        "partner": "En pareja, por turnos",
+        "race": "Como una carrera Hyrox, pero corta",
+        "ladder": "Una escalera de 10 repeticiones a 1"
+      },
+      "weights": "La respuesta pone peso a estos ejercicios. Comprueba que es el adecuado para ti: {{exercises}}."
+    }
   },
   "planGenerator": {
     "goals": {
@@ -1784,7 +1797,8 @@
         }
       },
       "discardConfirm": "¿Descartar tus cambios en esta rutina?",
-      "see": "Ver la rutina: {{name}}"
+      "see": "Ver la rutina: {{name}}",
+      "askAi": "¿Algo más concreto? Pídeselo a tu IA"
     }
   },
   "sync": {

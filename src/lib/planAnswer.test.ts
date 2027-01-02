@@ -132,6 +132,21 @@ describe('fixPlanAnswer', () => {
     expect(source.routines[0]?.blocks[0]).toHaveProperty('reps', undefined)
   })
 
+  it('gives a timed block its time when every exercise has its own, and only then', () => {
+    const timed = (...times: (number | undefined)[]) =>
+      fixPlanAnswer({
+        blocks: [
+          {
+            format: 'timed',
+            rounds: 1,
+            exercises: times.map((workSeconds) => ({ exercise: 'plank', workSeconds })),
+          },
+        ],
+      })
+    expect(timed(60, 45)).toMatchObject({ value: { blocks: [{ workSeconds: 60 }] }, fixes: [] })
+    expect(timed(60, undefined)).not.toMatchObject({ value: { blocks: [{ workSeconds: 60 }] } })
+  })
+
   it('reads a day without a routine as rest, and a missing version or list as the only one', () => {
     const { value } = fixPlanAnswer({
       name: 'Library only',

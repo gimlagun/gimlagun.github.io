@@ -88,7 +88,8 @@ const ONLY_FORMATS: readonly unknown[] = ['untilDone', 'timed', 'every']
 
 /**
  * The answer with the slips that have one sensible reading put right: numbers written as text,
- * empty optional fields, rest days without a routine. The amounts of a version 2 block may be
+ * empty optional fields, a timed block that leaves its time to each exercise, rest days without a
+ * routine. The amounts of a version 2 block may be
  * ranges. Anywhere else a range such as "8-10" becomes its low end, where the athlete starts, and
  * is reported so the review can say so. Anything else is left for the validation to refuse.
  */
@@ -137,6 +138,16 @@ export function fixPlanAnswer(answer: unknown): { value: unknown; fixes: PlanAns
       result[key] = isSchemeText
         ? entry.split(/[-–—,/]/).map(Number)
         : clean(entry, entryPath, key, (amounts || isFormat) && key !== 'warmup')
+    }
+
+    // Every exercise brings its own time, so the one of the block changes nothing.
+    if (result.format === 'timed' && result.workSeconds === undefined && isFormat) {
+      const times = (result.exercises as unknown[]).map((entry) =>
+        isRecord(entry) ? entry.workSeconds : undefined,
+      )
+      if (times.length > 0 && times.every((time) => typeof time === 'number')) {
+        result.workSeconds = times[0]
+      }
     }
 
     const positive = METRICS.some((metric) => Boolean(result[metric]))

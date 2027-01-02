@@ -1028,7 +1028,7 @@
       },
       "usage": {
         "title": "Erabileraren zenbaketa",
-        "p1": "Gimlagunek bisitak, irekitako pantailak, hasitako eta amaitutako entrenamenduak zenbatzen ditu, baita errutina bat liburutegikoa, sortzailekoa edo zurea den, eta plan berri bat liburutegikoa, sortzailekoa, inportatua edo zurea den ere. Aplikazioa instalatzen den bakoitza ere zenbatzen du, nabigatzaileak jakinarazten duenean. «Zerk zakartza hona?» aukerako galderari erantzuten badiozu, aukeratzen duzun erantzuna ere zenbatzen da, baina kirola ez. Zenbaketa horiek zer hobetu erabakitzen laguntzen dute. Hauek ere jasotzen dituzte: zein webgunetatik zatozen, zure herrialdea, hizkuntza, nabigatzailea, sistema eragilea eta pantailaren tamaina.",
+        "p1": "Gimlagunek bisitak, irekitako pantailak, hasitako eta amaitutako entrenamenduak zenbatzen ditu, baita errutina bat liburutegikoa, sortzailekoa, IArekin idatzitako berria edo zurea den, eta plan berri bat liburutegikoa, sortzailekoa, inportatua edo zurea den ere. Aplikazioa instalatzen den bakoitza ere zenbatzen du, nabigatzaileak jakinarazten duenean. «Zerk zakartza hona?» aukerako galderari erantzuten badiozu, aukeratzen duzun erantzuna ere zenbatzen da, baina kirola ez. Zenbaketa horiek zer hobetu erabakitzen laguntzen dute. Hauek ere jasotzen dituzte: zein webgunetatik zatozen, zure herrialdea, hizkuntza, nabigatzailea, sistema eragilea eta pantailaren tamaina.",
         "p2": "Zenbaketek ez dute inoiz jasotzen zure errutinarik, ariketarik, emaitzarik, oharrik, profilik, ezta idazten duzun ezer ere. Ez daramate zure izenik, ezta erabiltzailearen edo gailuaren identifikatzailerik ere, ez dute cookierik sortzen, eta ez dira saltzen edo iragarkietarako erabiltzen.",
         "p3": "GoatCounterrek egiten du zenbaketa: Europar Batasunean ostatatutako zerbitzua da, eta guztizkoak gordetzen ditu. Zure nabigatzailea zuzenean konektatzen da harekin; beraz, zure IP helbidea jasotzen du, eta zure herrialdea jakiteko erabiltzen du. Bisita bera bi aldiz ez zenbatzeko, zure IP helbidea eta nabigatzailea ausazko identifikatzaile batekin lotzen ditu, memorian bakarrik eta gehienez 8 orduz. GoatCounterren arabera, zure IP helbidea ez da gordetzen."
       },
@@ -1039,7 +1039,7 @@
       "sharing": {
         "title": "Zuk partekatzea erabakitzen duzunean",
         "p1": "Segurtasun-kopiak: deskargatzen edo partekatzen duzun fitxategiak zure entrenamendu-datuak eta profila ditu. Zuk erabakitzen duzu nora doan. Historialaren fitxategiak (CSV) zure entrenamenduak eta erregistratutako emaitzak ditu, zure oharrekin. Egutegi-fitxategiak entrenatzeko aukeratu dituzun egunak eta ordua ditu, eta aplikaziorako esteka bat. Lineako egutegi batera gehitzen baduzu, zerbitzu horren pribatutasun-politika aplikatzen da.",
-        "p2": "IArekin sortutako planak eta aldatutako errutinak: plan baterako, Gimlagunek prompt bat idazten du zure helburuarekin, esperientziarekin, asteko saio kopuruarekin, materialarekin eta oharrekin. Errutina edo plan bat aldatzeko, promptak zure eskaera eta errutina edo plan hori daramatza: izenak, deskribapenak, ariketak, oharrak eta pisuak. Errutina baterako, zure esperientzia, saioaren iraupena, materiala eta zaindu nahi dituzun guneak ere badaramatza. Azken entrenamenduak sartzea aukeratzen baduzu, zenbat entrenatu duzun, zure serie onenak eta gogoko ariketak ere baditu. IA zerbitzu batean itsasten edo partekatzen baduzu bakarrik bidaltzen da, eta orduan zerbitzu horren pribatutasun-politika aplikatzen da. Zure profileko kirolak, aplikaziotik kanpoko kardioa, jaiotze-urtea eta gorputz-pisua ez dira inoiz promptera gehitzen.",
+        "p2": "IArekin sortutako edo aldatutako planak eta errutinak: plan baterako, Gimlagunek prompt bat idazten du zure helburuarekin, esperientziarekin, asteko saio kopuruarekin, materialarekin eta oharrekin. Errutina bat sortzeko, promptak zure eskaera darama. Errutina edo plan bat aldatzeko, zure eskaera eta errutina edo plan hori daramatza: izenak, deskribapenak, ariketak, oharrak eta pisuak. Errutina baterako, zure esperientzia, saioaren iraupena, materiala eta zaindu nahi dituzun guneak ere badaramatza. Azken entrenamenduak sartzea aukeratzen baduzu, zenbat entrenatu duzun, zure serie onenak eta gogoko ariketak ere baditu. IA zerbitzu batean itsasten edo partekatzen baduzu bakarrik bidaltzen da, eta orduan zerbitzu horren pribatutasun-politika aplikatzen da. Zure profileko kirolak, aplikaziotik kanpoko kardioa, jaiotze-urtea eta gorputz-pisua ez dira inoiz promptera gehitzen.",
         "p3": "Iritzia: inprimakiak GitHub irekitzen du idatzi duzunarekin eta, aukera markatuta uzten baduzu, zure hizkuntzarekin, pantaila-tamainarekin eta nabigatzailearekin. GitHubeko issueak publikoak dira; beraz, ez sartu datu pertsonalik edo osasun-daturik.",
         "p4": "Errutinak: partekatzen duzun estekak errutina bera du, izena, deskribapena eta ariketak barne, eta zure pisuak ere bai, sartzen badituzu. Esteka duen edonork irakur dezake. Irekitzean, errutina ez da inongo zerbitzarira bidaltzen."
       },
@@ -1550,7 +1550,20 @@
     "save": "Gorde aldaketak",
     "saveNew": "Gorde errutina berri gisa",
     "choiceResets": "Honek berrikuspenean egindako aldaketak desegiten ditu. Jarraitu?",
-    "keepChanges": "Mantendu nire aldaketak"
+    "keepChanges": "Mantendu nire aldaketak",
+    "create": {
+      "notice": "Galderetan sartzen ez den horretarako. Zure IAk idazten du errutina, eta zuk hemen berrikusten duzu, gorde aurretik.",
+      "step": "1. Deskribatu errutina",
+      "request": "Zer egin nahi duzu?",
+      "placeholder": "Bi lagunentzako saioa, barra bakarrarekin eta amaiera gogorrarekin...",
+      "examples": {
+        "emom": "EMOMak bakarrik, 20 minututan",
+        "partner": "Bikoteka, txandaka",
+        "race": "Hyrox lasterketa baten antzekoa, baina laburra",
+        "ladder": "Eskailera bat, 10 errepikapenetik 1era"
+      },
+      "weights": "Erantzunak pisua jarri die ariketa hauei. Egiaztatu zuretzat egokia dela: {{exercises}}."
+    }
   },
   "planGenerator": {
     "goals": {
@@ -1784,7 +1797,8 @@
         }
       },
       "discardConfirm": "Errutina honetan egindako aldaketak baztertu?",
-      "see": "Ikusi errutina: {{name}}"
+      "see": "Ikusi errutina: {{name}}",
+      "askAi": "Zerbait zehatzagoa? Eskatu zure IAri"
     }
   },
   "sync": {

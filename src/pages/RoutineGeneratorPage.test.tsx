@@ -73,6 +73,13 @@ describe('RoutineGeneratorPage', () => {
     expect(exercises()).not.toBe('')
   })
 
+  it('leads to the AI for what the form cannot say', () => {
+    renderPage()
+    expect(
+      screen.getByRole('link', { name: 'Something more specific? Ask your AI' }),
+    ).toHaveAttribute('href', '/routines/import?create')
+  })
+
   it('follows the time and the focus', () => {
     renderPage()
     press('45 min')
@@ -179,6 +186,7 @@ describe('RoutineGeneratorPage', () => {
     expect(screen.queryByRole('heading', { level: 2 })).not.toBeInTheDocument()
     expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual([
       'Back to routines',
+      'Something more specific? Ask your AI',
     ])
     for (const name of [/^Swap /, 'Another one', 'Start', 'Save for later']) {
       expect(screen.queryByRole('button', { name })).not.toBeInTheDocument()

@@ -42,7 +42,12 @@ import {
   type PlanSourceErrorCode,
   type PlanSourceRoutine,
 } from '@/lib/planSource'
-import { buildRoutineChangePrompt, buildRoutineRepairPrompt } from '@/lib/routinePrompt'
+import { loadRoutineGeneratorOptions } from '@/lib/routineGeneratorOptions'
+import {
+  buildRoutineChangePrompt,
+  buildRoutineCreatePrompt,
+  buildRoutineRepairPrompt,
+} from '@/lib/routinePrompt'
 import {
   checkRoutine,
   compileRoutineSource,
@@ -63,11 +68,18 @@ import { buildTrainingSummary } from '@/lib/trainingSummary'
 import { countEvent } from '@/lib/usage'
 
 /** Requests to tap. One that names a time sets it too, or the prompt would ask for two. */
-const EXAMPLES = [
-  { id: 'supersets', minutes: 30 },
-  { id: 'quiet' },
-  { id: 'back' },
-  { id: 'circuit' },
+const CHANGE_EXAMPLES = [
+  { text: 'routineImport.examples.supersets', minutes: 30 },
+  { text: 'routineImport.examples.quiet' },
+  { text: 'routineImport.examples.back' },
+  { text: 'routineImport.examples.circuit' },
+] as const
+
+const CREATE_EXAMPLES = [
+  { text: 'routineImport.create.examples.emom', minutes: 20 },
+  { text: 'routineImport.create.examples.partner' },
+  { text: 'routineImport.create.examples.race' },
+  { text: 'routineImport.create.examples.ladder' },
 ] as const
 
 /** Errors about the whole text, which need no place in the routine. */
@@ -83,7 +95,13 @@ const NO_REPAIR = new Set<PlanSourceErrorCode>(['promptPasted', 'isPlan'])
 
 type Original = RoutineInput & Partial<Pick<Routine, 'id'>>
 
-/** Changes one routine with the user's own AI: `?change=<routineId>` or `?library=<libraryId>`. */
+/** What a new routine is compared with. */
+const NOTHING = { name: '', description: '', blocks: [] }
+
+/**
+ * One routine with the user's own AI: a change to theirs (`?change=<routineId>`) or to one of the
+ * library (`?library=<libraryId>`), or else a new one from their words (`?create`).
+ */
 export function RoutineImportPage() {
   const { t, i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? i18n.language
@@ -101,8 +119,9 @@ export function RoutineImportPage() {
   }, [changeId, libraryId, language])
   // In the user's list a library routine has their weights.
   const original: Original | undefined = own ?? library
+  const creating = !changeId && !libraryId
 
-  if (!original) {
+  if (!original && !creating) {
     return (
       <div className="flex min-h-[40vh] flex-col items-center justify-center gap-4 text-center">
         <h1 className="text-title font-semibold">{t('routines.notFound')}</h1>
@@ -113,13 +132,19 @@ export function RoutineImportPage() {
     )
   }
 
-  const key = own?.id ?? `library:${libraryId}`
+  const key = creating ? 'create' : (own?.id ?? `library:${libraryId}`)
   return (
     <RoutineImportForm
       key={`${key}:${round}`}
       draftKey={`routine-import:${key}`}
       original={original}
-      backTo={changeId ? `/routines/${changeId}` : `/library/${libraryId}`}
+      backTo={
+        creating
+          ? '/routines/generate'
+          : changeId
+            ? `/routines/${changeId}`
+            : `/library/${libraryId}`
+      }
       restarted={round > 0}
       onStartOver={() => setRound((previous) => previous + 1)}
     />
@@ -133,7 +158,8 @@ function RoutineImportForm({
   restarted,
   onStartOver,
 }: {
-  original: Original
+  /** The routine to change, or undefined to write a new one. */
+  original: Original | undefined
   draftKey: string
   backTo: string
   /** The user chose to start over: the page begins at its title. */
@@ -147,19 +173,33 @@ function RoutineImportForm({
   const { plans } = usePlans()
   const active = useActiveWorkout()
   const language = i18n.resolvedLanguage ?? i18n.language
-  const fromLibrary = isFromLibrary({ libraryRoutineId: original.libraryRoutineId ?? null })
+  const fromLibrary = isFromLibrary({ libraryRoutineId: original?.libraryRoutineId ?? null })
   /** The routine to update; the library owns its own, so those only give a new one. */
-  const ownId = fromLibrary ? undefined : original.id
-  const minutesNow = estimatedMinutes(routineEstimate(original.blocks))
+  const ownId = fromLibrary ? undefined : original?.id
 
   // Applied, not offered: this flow sends the user to another app, and a phone may reload the page
   // before they come back.
   const [restored] = useState(() => loadFormDraft(draftKey, isRoutineImportDraft))
   const [known] = useState(() => {
     const answers = knownAnswers()
+    if (!original) {
+      // The link is on the generator: its answers of a moment ago are the ones that count.
+      const asked = loadRoutineGeneratorOptions()
+      return asked
+        ? {
+            ...answers,
+            experience: asked.experience,
+            equipment: asked.equipment,
+            easeOn: asked.easeOn,
+            sessionMinutes: asked.minutes,
+          }
+        : answers
+    }
+
     const needed = blocksEquipment(original.blocks)
     return {
       ...answers,
+      sessionMinutes: Math.max(5, estimatedMinutes(routineEstimate(original.blocks))),
       // Whoever has the routine has what it needs, until they say otherwise.
       equipment: equipmentIds.filter((id) => answers.equipment.includes(id) || needed.includes(id)),
     }
@@ -167,7 +207,7 @@ function RoutineImportForm({
 
   const [request, setRequest] = useState(restored?.request ?? '')
   const [sessionMinutes, setSessionMinutes] = useState(
-    restored?.sessionMinutes ?? Math.max(5, minutesNow),
+    restored?.sessionMinutes ?? known.sessionMinutes,
   )
   const [experience, setExperience] = useState<ExperienceLevel>(
     restored?.experience ?? known.experience,
@@ -236,7 +276,7 @@ function RoutineImportForm({
   }, [previews])
 
   const compiled = useMemo(
-    () => (review ? compileRoutineSource(review.source, original, overrides) : null),
+    () => (review ? compileRoutineSource(review.source, original ?? NOTHING, overrides) : null),
     [review, original, overrides],
   )
   const blocks = edited ?? compiled?.routine.blocks ?? []
@@ -354,7 +394,9 @@ function RoutineImportForm({
     }
 
     const taken = new Set(
-      [original.name, ...routines.map((routine) => routine.name)].map(normalizeExerciseQuery),
+      [...(original ? [original.name] : []), ...routines.map((routine) => routine.name)].map(
+        normalizeExerciseQuery,
+      ),
     )
     const isTaken = (value: string) => taken.has(normalizeExerciseQuery(value))
     const created = createRoutine({
@@ -362,10 +404,12 @@ function RoutineImportForm({
       description,
       blocks,
       libraryRoutineId: null,
-      ...(original.readySeconds === undefined ? {} : { readySeconds: original.readySeconds }),
+      ...(original?.readySeconds === undefined ? {} : { readySeconds: original.readySeconds }),
     })
     // As a copy of it does: the user's own routine comes from none of the counted places.
-    if (fromLibrary) {
+    if (!original) {
+      countEvent('routine-imported')
+    } else if (fromLibrary) {
       countEvent('routine-library')
     }
     draft.clear()
@@ -375,6 +419,23 @@ function RoutineImportForm({
   /** One step has the main button: the prompt, then its answer, and at the end the bar of the review. */
   const step = review ? 'review' : handedOver ? 'answer' : 'describe'
 
+  const promptOptions = {
+    sessionMinutes,
+    equipment,
+    experience,
+    easeOn,
+    outputLanguage: language,
+    training: includeTraining ? training : null,
+  }
+  const prompt = original
+    ? buildRoutineChangePrompt(promptOptions, {
+        request,
+        routine: original,
+        minutes: estimatedMinutes(routineEstimate(original.blocks)),
+      })
+    : buildRoutineCreatePrompt(promptOptions, request)
+  const examples = original ? CHANGE_EXAMPLES : CREATE_EXAMPLES
+
   const summary = answerSummary({ experience, equipment, easeOn }, t, language)
   const planCount = ownId ? plansUsingRoutine(plans, ownId).length : 0
   const inProgress = ownId !== undefined && active?.startedAt != null && active.routine.id === ownId
@@ -382,18 +443,20 @@ function RoutineImportForm({
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-8 pb-6">
       <header>
-        <BackLink to={backTo}>{original.name}</BackLink>
+        <BackLink to={backTo}>{original?.name ?? t('routineGenerator.page.title')}</BackLink>
         <h1
           ref={headingRef}
           tabIndex={-1}
           className="text-title font-semibold tracking-tight outline-none"
         >
-          {t('planImport.changeTitle')}
+          {t(original ? 'planImport.changeTitle' : 'planImport.title')}
         </h1>
         <p className="mt-2 text-ink-muted">
-          {t(ownId ? 'routineImport.notice' : 'routineImport.noticeLibrary', {
-            routine: original.name,
-          })}
+          {original
+            ? t(ownId ? 'routineImport.notice' : 'routineImport.noticeLibrary', {
+                routine: original.name,
+              })
+            : t('routineImport.create.notice')}
         </p>
       </header>
 
@@ -413,18 +476,22 @@ function RoutineImportForm({
       />
 
       <section className="flex flex-col gap-6">
-        <h2 className="text-heading font-semibold tracking-tight">{t('planImport.changeStep')}</h2>
+        <h2 className="text-heading font-semibold tracking-tight">
+          {t(original ? 'planImport.changeStep' : 'routineImport.create.step')}
+        </h2>
 
         <div className="flex flex-col gap-1.5">
           <label htmlFor="routine-request" className="text-reading font-semibold">
-            {t('planImport.change')}
+            {t(original ? 'planImport.change' : 'routineImport.create.request')}
           </label>
           <textarea
             id="routine-request"
             rows={3}
             value={request}
             onChange={(event) => setRequest(event.target.value)}
-            placeholder={t('routineImport.placeholder')}
+            placeholder={t(
+              original ? 'routineImport.placeholder' : 'routineImport.create.placeholder',
+            )}
             className={`${inputField} min-h-20 py-3`}
           />
           <div
@@ -432,19 +499,19 @@ function RoutineImportForm({
             aria-label={t('routineImport.examplesLabel')}
             className="mt-1.5 flex flex-wrap gap-2"
           >
-            {EXAMPLES.map(({ id, ...example }) => (
+            {examples.map(({ text, ...example }) => (
               <button
-                key={id}
+                key={text}
                 type="button"
                 onClick={() => {
-                  setRequest(t(`routineImport.examples.${id}`))
+                  setRequest(t(text))
                   if ('minutes' in example) {
                     setSessionMinutes(example.minutes)
                   }
                 }}
                 className={`${choiceChip(false)} min-h-11 px-4 text-left`}
               >
-                {t(`routineImport.examples.${id}`)}
+                {t(text)}
               </button>
             ))}
           </div>
@@ -513,19 +580,11 @@ function RoutineImportForm({
           </label>
         ) : null}
 
-        <p className="text-reading text-ink-muted">{t('routineImport.privacy')}</p>
+        <p className="text-reading text-ink-muted">
+          {t(original ? 'routineImport.privacy' : 'planImport.privacy')}
+        </p>
         <AiMessage
-          text={buildRoutineChangePrompt(
-            {
-              sessionMinutes,
-              equipment,
-              experience,
-              easeOn,
-              outputLanguage: language,
-              training: includeTraining ? training : null,
-            },
-            { request, routine: original, minutes: minutesNow },
-          )}
+          text={prompt}
           disabled={request.trim() === ''}
           copyLabel={t('planImport.copyPrompt')}
           showLabel={t('planImport.showPrompt')}
@@ -595,7 +654,7 @@ function RoutineImportForm({
           </div>
 
           <ReviewNotes
-            before={original.blocks}
+            before={original?.blocks ?? null}
             after={blocks}
             answers={{ sessionMinutes, equipment, easeOn }}
             fixes={review.fixes.map((fix) => ({ ...fix, where: describePath(fix.path) }))}
@@ -652,7 +711,8 @@ function ReviewNotes({
   answers,
   fixes,
 }: {
-  before: Block[]
+  /** Null for a new routine: it has nothing to be compared with. */
+  before: Block[] | null
   after: Block[]
   answers: { sessionMinutes: number; equipment: EquipmentId[]; easeOn: EaseOnArea[] }
   fixes: (PlanAnswerFix & { where: string })[]
@@ -661,22 +721,26 @@ function ReviewNotes({
   const language = i18n.resolvedLanguage ?? i18n.language
   const names = (refs: ExerciseRef[]) => refs.map((ref) => exerciseName(ref, language)).join(', ')
 
-  const changes = routineChanges(before, after)
-  const minutes = {
-    from: estimatedMinutes(routineEstimate(before)),
-    to: estimatedMinutes(routineEstimate(after)),
+  /** The differences, in words; empty when there is none. */
+  function differences(from: Block[]): string[] {
+    const changes = routineChanges(from, after)
+    const minutes = {
+      from: estimatedMinutes(routineEstimate(from)),
+      to: estimatedMinutes(routineEstimate(after)),
+    }
+    return [
+      ...(['added', 'removed', 'changed'] as const).map((kind) =>
+        changes[kind].length > 0
+          ? t(`routineImport.${kind}`, { exercises: names(changes[kind]) })
+          : null,
+      ),
+      changes.onlyBlocks ? t('routineImport.onlyBlocks') : null,
+      minutes.from === minutes.to ? null : t('tailor.adjusted.minutes', minutes),
+    ].filter((line) => line !== null)
   }
-  const lines = [
-    ...(['added', 'removed', 'changed'] as const).map((kind) =>
-      changes[kind].length > 0
-        ? t(`routineImport.${kind}`, { exercises: names(changes[kind]) })
-        : null,
-    ),
-    changes.onlyBlocks ? t('routineImport.onlyBlocks') : null,
-    minutes.from === minutes.to ? null : t('tailor.adjusted.minutes', minutes),
-  ].filter((line) => line !== null)
+  const lines = before ? differences(before) : null
 
-  const checks = checkRoutine(after, before, answers)
+  const checks = checkRoutine(after, before ?? [], answers)
   const warnings = [
     checks.tooLong === null
       ? null
@@ -691,20 +755,24 @@ function ReviewNotes({
       : null,
     checks.sore.length > 0 ? t('routineImport.sore', { exercises: names(checks.sore) }) : null,
     checks.newWeights.length > 0
-      ? t('routineImport.newWeights', { exercises: names(checks.newWeights) })
+      ? t(before ? 'routineImport.newWeights' : 'routineImport.create.weights', {
+          exercises: names(checks.newWeights),
+        })
       : null,
   ].filter((line) => line !== null)
 
   return (
     <>
-      <div className="flex flex-col gap-1 rounded-xl border border-line bg-surface p-4 text-detail">
-        <h3 className="font-semibold">{t('routineImport.changesTitle')}</h3>
-        <ul className="flex flex-col gap-1">
-          {(lines.length > 0 ? lines : [t('routineImport.nothing')]).map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-        </ul>
-      </div>
+      {lines ? (
+        <div className="flex flex-col gap-1 rounded-xl border border-line bg-surface p-4 text-detail">
+          <h3 className="font-semibold">{t('routineImport.changesTitle')}</h3>
+          <ul className="flex flex-col gap-1">
+            {(lines.length > 0 ? lines : [t('routineImport.nothing')]).map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       {warnings.length > 0 ? (
         <ul className="flex flex-col gap-1 rounded-xl border border-line bg-surface p-4 text-detail">
           {warnings.map((line) => (

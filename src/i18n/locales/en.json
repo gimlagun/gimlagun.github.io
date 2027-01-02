@@ -1028,7 +1028,7 @@
       },
       "usage": {
         "title": "Usage counts",
-        "p1": "Gimlagun counts visits, the screens that are opened, workouts started and finished, whether a routine comes from the library, the generator or your own, and whether a new plan comes from the library, the generator, an import or your own. It also counts each time the app is installed, when the browser says so. If you answer the optional question \"What brings you here?\", the answer you choose is counted too, but not the sport. These counts help decide what to improve. They also include the site you came from, your country, language, browser, operating system and screen size.",
+        "p1": "Gimlagun counts visits, the screens that are opened, workouts started and finished, whether a routine comes from the library, the generator, a new one written with AI or your own, and whether a new plan comes from the library, the generator, an import or your own. It also counts each time the app is installed, when the browser says so. If you answer the optional question \"What brings you here?\", the answer you choose is counted too, but not the sport. These counts help decide what to improve. They also include the site you came from, your country, language, browser, operating system and screen size.",
         "p2": "The counts never include your routines, exercises, results, notes, profile or anything you type. They carry no name and no user or device ID, set no cookies, and are not sold or used for ads.",
         "p3": "GoatCounter, a service hosted in the European Union, does the counting and keeps totals. Your browser contacts it directly, so it receives your IP address, which it uses to work out your country. To avoid counting the same visit twice, it links your IP address and browser to a random ID, in memory only and for up to 8 hours. It says it does not store your IP address."
       },
@@ -1039,7 +1039,7 @@
       "sharing": {
         "title": "When you choose to share",
         "p1": "Backups: the file you download or share contains your training data and your profile. Where it goes is up to you. The history file (CSV) contains your workouts and logged results, with your notes. The calendar file has the days and time you chose to train and a link to the app. If you add it to an online calendar, that service's own privacy policy applies.",
-        "p2": "Plans created and routines changed with AI: for a plan, Gimlagun writes a prompt with your goal, experience, times a week, equipment and notes. To change a routine or a plan, the prompt has your request and that routine or plan: its names, descriptions, exercises, notes and weights. For a routine it also has your experience, session length, equipment and the areas to go easy on. If you choose to include your recent training, it also has how often you trained, your best sets and your favorite exercises. It is sent only if you paste or share it into an AI service, whose own privacy policy then applies. The sports in your profile, cardio outside the app, birth year and body weight are never added to the prompt.",
+        "p2": "Plans and routines created or changed with AI: for a plan, Gimlagun writes a prompt with your goal, experience, times a week, equipment and notes. To create a routine, it has your request. To change a routine or a plan, it has your request and that routine or plan: its names, descriptions, exercises, notes and weights. For a routine it also has your experience, session length, equipment and the areas to go easy on. If you choose to include your recent training, it also has how often you trained, your best sets and your favorite exercises. It is sent only if you paste or share it into an AI service, whose own privacy policy then applies. The sports in your profile, cardio outside the app, birth year and body weight are never added to the prompt.",
         "p3": "Feedback: the form opens GitHub with what you wrote and, if you leave the option on, your language, screen size and browser. Issues on GitHub are public, so leave out personal or health details.",
         "p4": "Routines: the link you share contains the routine itself, with its name, description and exercises, and your weights if you include them. Anyone with the link can read it. Opening it does not send the routine to any server."
       },
@@ -1550,7 +1550,20 @@
     "save": "Save changes",
     "saveNew": "Save as a new routine",
     "choiceResets": "This undoes the changes you made in the review. Continue?",
-    "keepChanges": "Keep my changes"
+    "keepChanges": "Keep my changes",
+    "create": {
+      "notice": "For what the questions cannot say. Your own AI writes the routine, and you review it here before saving it.",
+      "step": "1. Describe the routine",
+      "request": "What do you want to do?",
+      "placeholder": "A workout for two, sharing one barbell, with a hard finish...",
+      "examples": {
+        "emom": "Only EMOMs, in 20 minutes",
+        "partner": "With a partner, taking turns",
+        "race": "Like a Hyrox race, but short",
+        "ladder": "A ladder from 10 reps down to 1"
+      },
+      "weights": "The answer gives a weight for these. Check that it is right for you: {{exercises}}."
+    }
   },
   "planGenerator": {
     "goals": {
@@ -1784,7 +1797,8 @@
         }
       },
       "discardConfirm": "Discard your changes to this routine?",
-      "see": "See the routine: {{name}}"
+      "see": "See the routine: {{name}}",
+      "askAi": "Something more specific? Ask your AI"
     }
   },
   "sync": {
