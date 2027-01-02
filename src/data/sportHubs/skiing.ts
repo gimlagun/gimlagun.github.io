@@ -234,15 +234,15 @@ export const skiingHub: SportHub = {
       certainty: 'reasoned',
       certaintyNote: {
         en: 'Skiing goes from side to side, so we train that way too.',
-        es: 'El esquí va de lado a lado, así que entrenamos también así.',
+        es: 'Al esquiar vas de lado a lado, así que entrenamos también así.',
         eu: 'Eskia alde batetik bestera doa, eta horregatik entrenatzen dugu horrela ere.',
       },
     },
     {
       name: {
         en: 'Breath for the whole day',
-        es: 'Aire para todo el día',
-        eu: 'Arnasa egun osorako',
+        es: 'Fondo para todo el día',
+        eu: 'Erresistentzia egun osorako',
       },
       why: {
         en: 'On the slopes the legs suffer more than the lungs. So easy cardio comes after strength, unless you get out of breath on the stairs or you climb on your skis.',
@@ -385,7 +385,7 @@ export const skiingHub: SportHub = {
       },
       answer: {
         en: 'Start with strength that is kind to your knees, and leave the jumps out. If it hurts when you ski, or after a fall, see a physiotherapist before the trip.',
-        es: 'Empieza con fuerza que trate bien las rodillas y deja fuera los saltos. Si te duele al esquiar, o después de una caída, consulta a un fisioterapeuta antes del viaje.',
+        es: 'Empieza con ejercicios de fuerza suaves para las rodillas y deja fuera los saltos. Si te duele al esquiar, o después de una caída, consulta a un fisioterapeuta antes del viaje.',
         eu: 'Hasi belaunak zaintzen dituen indar-lanarekin, eta utzi jauziak. Eskiatzean min ematen badizute, edo erori ondoren, joan fisioterapeuta batengana bidaiaren aurretik.',
       },
       links: [{ to: 'routine', id: 'knee-friendly-strength' }],
@@ -407,7 +407,7 @@ export const skiingHub: SportHub = {
     {
       text: {
         en: 'A day after four hours of skiing, 24 fit skiers still had less strength while lowering, in the back of both thighs and the front of the left one.',
-        es: 'Un día después de cuatro horas de esquí, 24 esquiadores en forma aún tenían menos fuerza al bajar, detrás en los dos muslos y delante en el izquierdo.',
+        es: 'Un día después de cuatro horas de esquí, 24 esquiadores en forma aún tenían menos fuerza al bajar, en la parte de atrás de los dos muslos y en la de delante del izquierdo.',
         eu: 'Lau orduz eskiatu eta hurrengo egunean, sasoian zeuden 24 eskiatzailek oraindik indar gutxiago zuten jaistean: bi izterren atzealdean eta ezkerrekoaren aurrealdean.',
       },
       sources: [1],
@@ -415,7 +415,7 @@ export const skiingHub: SportHub = {
     {
       text: {
         en: 'Weaker balance or agility went with injuries in 117 skiers of 18 to 40.',
-        es: 'Un peor equilibrio o agilidad iba unido a más lesiones en 117 esquiadores de 18 a 40 años.',
+        es: 'Un peor equilibrio o agilidad se asoció a más lesiones en 117 esquiadores de 18 a 40 años.',
         eu: 'Oreka edo arintasun eskasagoa lesio gehiagorekin lotuta zegoen 18-40 urteko 117 eskiatzailetan.',
       },
       sources: [2],
@@ -423,7 +423,7 @@ export const skiingHub: SportHub = {
     {
       text: {
         en: 'One session a week kept strength for up to 32 weeks, when the weights did not drop. It was not tested in skiers.',
-        es: 'Una sesión por semana mantuvo la fuerza hasta 32 semanas, cuando no bajaban los pesos. No se probó con esquiadores.',
+        es: 'Una sesión por semana mantuvo la fuerza hasta 32 semanas, siempre que no se bajaran los pesos. No se probó con esquiadores.',
         eu: 'Astean saio batek 32 astera arte eutsi zion indarrari, pisuak jaitsi gabe. Ez zen eskiatzaileekin probatu.',
       },
       sources: [3],

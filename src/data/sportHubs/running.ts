@@ -81,7 +81,7 @@ export const runningHub: SportHub = {
       },
       advice: {
         en: 'Nothing new now: unfamiliar exercises leave you sore. Do one short session that you already know, and leave the last days before the race without strength.',
-        es: 'Ahora, nada nuevo: los ejercicios que no conoces dejan agujetas. Haz una sesión corta que ya conozcas y deja sin fuerza los últimos días antes de la carrera.',
+        es: 'Ahora, nada nuevo: los ejercicios que no conoces dejan agujetas. Haz una sesión corta que ya conozcas y no hagas fuerza los últimos días antes de la carrera.',
         eu: 'Orain, ezer berririk ez: ezagutzen ez dituzun ariketek giharretako mina uzten dute. Egin lehendik ezagutzen duzun saio labur bat, eta utzi lasterketaren aurreko azken egunak indar-lanik gabe.',
       },
       links: [{ to: 'routine', id: 'runner-strength-express' }],
@@ -101,7 +101,7 @@ export const runningHub: SportHub = {
       },
       why: {
         en: 'Every stride lands on one leg and pushes off from it. In studies, runners who added heavy strength work used less energy at the same pace and did better in tests of performance. Light weights did not show the same.',
-        es: 'Cada zancada cae sobre una pierna y empuja con ella. En los estudios, quienes añadieron fuerza con cargas altas gastaban menos energía al mismo ritmo y rindieron más en las pruebas. Con cargas ligeras no se vio lo mismo.',
+        es: 'En cada zancada caes sobre una pierna y te impulsas con ella. En los estudios, quienes añadieron fuerza con cargas altas gastaban menos energía al mismo ritmo y rindieron más en las pruebas. Con cargas ligeras no se vio lo mismo.',
         eu: 'Urrats bakoitza hanka baten gainean erortzen da, eta hanka horrekin bultzatzen duzu. Ikerketetan, karga handiekin indarra landu zuten korrikalariek energia gutxiago erabili zuten erritmo berean, eta hobeto aritu ziren probetan. Karga arinekin ez zen gauza bera ikusi.',
       },
       dose: {
@@ -253,7 +253,7 @@ export const runningHub: SportHub = {
       certainty: 'sport',
       certaintyNote: {
         en: 'In people who run for fun, mostly easy training and harder training both made a 10 km faster, with no clear difference between them. In 5205 runners, a run much longer than usual went with more injuries. One hard run a week is our choice.',
-        es: 'En gente que corre por afición, entrenar casi todo suave y entrenar más fuerte mejoraron los 10 km, sin una diferencia clara. En 5205 corredores, una carrera mucho más larga de lo habitual fue unida a más lesiones. Lo de una carrera dura por semana lo hemos elegido nosotros.',
+        es: 'En gente que corre por afición, entrenar casi todo suave y entrenar más fuerte mejoraron los 10 km, sin una diferencia clara. En 5205 corredores, una carrera mucho más larga de lo habitual se asoció a más lesiones. Lo de una carrera dura por semana lo hemos elegido nosotros.',
         eu: 'Zaletasunez korrika egiten dutenengan, ia dena lasai entrenatzeak eta gogorrago entrenatzeak 10 km-ko denbora hobetu zuten, alde argirik gabe. 5205 korrikalarirengan, ohikoa baino askoz luzeagoa zen saio batekin lesio gehiago izan ziren. Astean saio gogor bat egitea guk aukeratu dugu.',
       },
     },
@@ -265,7 +265,7 @@ export const runningHub: SportHub = {
       },
       why: {
         en: 'Running goes in a straight line, so it hardly trains you to step sideways, brake or save a bad step. On trails you need it in every run. On the road it is a small extra.',
-        es: 'Correr va en línea recta, así que apenas te entrena para pisar de lado, frenar o salvar un mal paso. En el monte lo necesitas en cada salida. En asfalto es un pequeño extra.',
+        es: 'Al correr vas en línea recta, así que apenas te entrenas para pisar de lado, frenar o salvar un mal paso. En el monte lo necesitas en cada salida. En asfalto es un pequeño extra.',
         eu: 'Korrika zuzen egiten da; beraz, ia ez zaitu prestatzen albora urratsa emateko, balaztatzeko edo urrats txar bat zuzentzeko. Mendian irteera guztietan behar duzu. Asfaltoan osagarri txiki bat da.',
       },
       dose: {
@@ -293,14 +293,14 @@ export const runningHub: SportHub = {
       certainty: 'others',
       certaintyNote: {
         en: 'In other sports, balance work went with fewer ankle sprains. In runners we found no trial showing that balance or agility makes you faster or avoids injuries. The dose is our choice.',
-        es: 'En otros deportes, el trabajo de equilibrio fue unido a menos esguinces de tobillo. En corredores no hemos encontrado ningún ensayo que muestre que el equilibrio o la agilidad te hagan más rápido o eviten lesiones. La cantidad la hemos elegido nosotros.',
+        es: 'En otros deportes, el trabajo de equilibrio se asoció a menos esguinces de tobillo. En corredores no hemos encontrado ningún ensayo que muestre que el equilibrio o la agilidad te hagan más rápido o eviten lesiones. La cantidad la hemos elegido nosotros.',
         eu: 'Beste kirol batzuetan, oreka-lanarekin orkatilako bihurritu gutxiago izan ziren. Korrikalariekin ez dugu aurkitu orekak edo arintasunak azkartzen zaituela edo lesioak saihesten dituela erakusten duen saiakuntzarik. Kopurua guk aukeratu dugu.',
       },
     },
   ],
   mobility: {
     en: 'You need enough to run comfortably, not to do the splits. Before running, move your ankles and hips for a few minutes. Leave long stretches for afterwards or for a rest day, if you like them: in studies, stretching just before did not clearly change the energy that running takes.',
-    es: 'Necesitas la suficiente para correr con comodidad, no para abrirte de piernas. Antes de correr, mueve tobillos y caderas unos minutos. Deja los estiramientos largos para después o para un día de descanso, si te gustan: en los estudios, estirar justo antes no cambió con claridad la energía que gastas al correr.',
+    es: 'Necesitas la suficiente para correr con comodidad, no para hacer el spagat. Antes de correr, mueve tobillos y caderas unos minutos. Deja los estiramientos largos para después o para un día de descanso, si te gustan: en los estudios, estirar justo antes no cambió con claridad la energía que gastas al correr.',
     eu: 'Eroso korrika egiteko adina behar duzu, ez hankak guztiz zabaltzeko adina. Korrika egin aurretik, mugitu orkatilak eta aldakak minutu batzuez. Utzi luzaketa luzeak ondorengorako edo atseden-egun baterako, gustatzen bazaizkizu: ikerketetan, justu aurretik luzatzeak ez zuen argi aldatu korrikak eskatzen duen energia.',
   },
   mobilityTraining: {
@@ -332,8 +332,8 @@ export const runningHub: SportHub = {
       },
       text: {
         en: 'Your breath improves sooner than your tendons and bones get used to the impacts. Keep the walking breaks for as long as you need, and start with hips, trunk and legs without weights. Jumps can wait.',
-        es: 'El aire mejora antes de que tendones y huesos se acostumbren a los impactos. Mantén los tramos caminando todo el tiempo que necesites, y empieza por cadera, tronco y piernas sin pesas. Los saltos pueden esperar.',
-        eu: 'Arnasa lehenago hobetzen da tendoiak eta hezurrak kolpeetara ohitzen baino. Eutsi oinezko tarteei behar duzun denbora guztian, eta hasi aldakatik, enborretik eta hanketatik, pisurik gabe. Jauziek itxaron dezakete.',
+        es: 'El fondo se gana antes de que los tendones y los huesos se acostumbren a los impactos. Mantén los tramos caminando todo el tiempo que necesites, y empieza por cadera, tronco y piernas sin pesas. Los saltos pueden esperar.',
+        eu: 'Erresistentzia azkar hobetzen da; tendoiek eta hezurrek denbora gehiago behar dute kolpeetara ohitzeko. Eutsi oinezko tarteei behar duzun denbora guztian, eta hasi aldakatik, enborretik eta hanketatik, pisurik gabe. Jauziek itxaron dezakete.',
       },
     },
     {
@@ -430,7 +430,7 @@ export const runningHub: SportHub = {
       },
       answer: {
         en: 'For your running, little depends on it. For your health, yes: the general advice is to work all the main muscles two days a week, and running leaves out your back, chest and arms. One push and one pull on each strength day are enough to start.',
-        es: 'Para correr, poco depende de ello. Para tu salud, sí: el consejo general es trabajar todos los músculos principales dos días por semana, y correr deja fuera espalda, pecho y brazos. Para empezar bastan un empuje y un tirón en cada día de fuerza.',
+        es: 'Para correr, influye poco. Para tu salud, sí: el consejo general es trabajar todos los músculos principales dos días por semana, y correr deja fuera espalda, pecho y brazos. Para empezar bastan un empuje y un tirón en cada día de fuerza.',
         eu: 'Korrika egiteko, gutxi dago horren mende. Osasunerako, bai: aholku orokorra gihar nagusi guztiak astean bi egunetan lantzea da, eta korrikak bizkarra, bularra eta besoak kanpoan uzten ditu. Hasteko, nahikoa dira bultzada bat eta tiraketa bat indar-egun bakoitzean.',
       },
       links: [
@@ -466,7 +466,7 @@ export const runningHub: SportHub = {
       },
       answer: {
         en: 'The studies disagree. In one with 118 runners, eight weeks of foot exercises and then more at home went with fewer injuries over a year. In another with new runners, ankle and foot work did not lower them, and there were more sudden injuries. Calf raises and balance on one leg are a calm way to begin.',
-        es: 'Los estudios no coinciden. En uno con 118 corredores, ocho semanas de ejercicios de pies y después más en casa fueron unidas a menos lesiones durante un año. En otro, con gente que empezaba, trabajar tobillo y pie no las redujo, y hubo más lesiones repentinas. Las elevaciones de talón y el equilibrio a una pierna son una forma tranquila de empezar.',
+        es: 'Los estudios no coinciden. En uno con 118 corredores, ocho semanas de ejercicios de pies y después más en casa se asociaron a menos lesiones durante un año. En otro, con gente que empezaba, trabajar tobillo y pie no las redujo, y hubo más lesiones repentinas. Las elevaciones de talón y el equilibrio a una pierna son una forma tranquila de empezar.',
         eu: 'Ikerketak ez datoz bat. 118 korrikalarirekin egindako batean, zortzi astez oinetako ariketak egin eta gero etxean jarraitzearekin lesio gutxiago izan ziren urtebetean. Beste batean, hasiberriekin, orkatila eta oina lantzeak ez zituen murriztu, eta bat-bateko lesio gehiago izan ziren. Orpo-igoerak eta hanka baten gaineko oreka hasteko modu lasaia dira.',
       },
     },
@@ -551,7 +551,7 @@ export const runningHub: SportHub = {
     {
       text: {
         en: 'On their own, people got opposite results: an online program for 264 runners went with about half the injuries, but 10 minutes three times a week did nothing for 720 first-time marathon runners.',
-        es: 'Por su cuenta, los resultados fueron opuestos: un programa en línea para 264 corredores fue unido a cerca de la mitad de lesiones, pero 10 minutos tres veces por semana no cambiaron nada en 720 personas que preparaban su primera maratón.',
+        es: 'Por su cuenta, los resultados fueron opuestos: un programa en línea para 264 corredores se asoció a cerca de la mitad de lesiones, pero 10 minutos tres veces por semana no cambiaron nada en 720 personas que preparaban su primera maratón.',
         eu: 'Nork bere kabuz eginda, emaitzak kontrakoak izan ziren: 264 korrikalarirentzako online programa batekin lesioen erdiak inguru izan ziren, baina astean hiru aldiz 10 minutuk ez zuten ezer aldatu lehen maratoia prestatzen ari ziren 720 pertsonarengan.',
       },
       sources: [10, 11],
@@ -559,7 +559,7 @@ export const runningHub: SportHub = {
     {
       text: {
         en: 'Foot exercises went with fewer injuries over a year in 118 runners.',
-        es: 'Los ejercicios de pies fueron unidos a menos lesiones durante un año en 118 corredores.',
+        es: 'Los ejercicios de pies se asociaron a menos lesiones durante un año en 118 corredores.',
         eu: 'Oinetako ariketekin lesio gutxiago izan ziren urtebetean 118 korrikalarirengan.',
       },
       sources: [12],
@@ -591,7 +591,7 @@ export const runningHub: SportHub = {
     {
       text: {
         en: 'In 5205 runners, a run over 10% longer than the longest of the last 30 days went with more injuries.',
-        es: 'En 5205 corredores, una carrera más de un 10% más larga que la mayor de los últimos 30 días fue unida a más lesiones.',
+        es: 'En 5205 corredores, una carrera más de un 10% más larga que la mayor de los últimos 30 días se asoció a más lesiones.',
         eu: '5205 korrikalarirengan, azken 30 egunetako luzeena baino % 10 baino gehiago luzeagoa zen saio batekin lesio gehiago izan ziren.',
       },
       sources: [17],
@@ -599,7 +599,7 @@ export const runningHub: SportHub = {
     {
       text: {
         en: 'In people who run for fun, ten weeks of mostly easy training improved a 10 km by 5%, and harder training by 3.6%. The difference could be chance.',
-        es: 'En gente que corre por afición, diez semanas de entrenamiento sobre todo suave mejoraron un 10 km un 5%, y uno más fuerte un 3,6%. La diferencia pudo ser azar.',
+        es: 'En gente que corre por afición, diez semanas de entrenamiento sobre todo suave mejoraron el tiempo en 10 km un 5%, y uno más fuerte un 3,6%. La diferencia pudo ser azar.',
         eu: 'Zaletasunez korrika egiten dutenengan, hamar astez batez ere lasai entrenatzeak % 5 hobetu zuen 10 km-ko denbora, eta gogorrago entrenatzeak % 3,6. Aldea kasualitatea izan zitekeen.',
       },
       sources: [18],
@@ -623,7 +623,7 @@ export const runningHub: SportHub = {
     {
       text: {
         en: 'One session a week kept strength for up to 32 weeks, when the weights did not drop. It was not tested in runners in particular.',
-        es: 'Una sesión por semana mantuvo la fuerza hasta 32 semanas, cuando no bajaban los pesos. No se probó en corredores en particular.',
+        es: 'Una sesión por semana mantuvo la fuerza hasta 32 semanas, siempre que no se bajaran los pesos. No se probó en corredores en particular.',
         eu: 'Astean saio batek 32 astera arte eutsi zion indarrari, pisuak jaitsi gabe. Ez zen bereziki korrikalariekin probatu.',
       },
       sources: [21],
@@ -631,7 +631,7 @@ export const runningHub: SportHub = {
     {
       text: {
         en: 'In other sports, balance work went with fewer ankle sprains. Nobody has tested our routines.',
-        es: 'En otros deportes, el trabajo de equilibrio fue unido a menos esguinces de tobillo. Nadie ha probado nuestras rutinas.',
+        es: 'En otros deportes, el trabajo de equilibrio se asoció a menos esguinces de tobillo. Nadie ha probado nuestras rutinas.',
         eu: 'Beste kirol batzuetan, oreka-lanarekin orkatilako bihurritu gutxiago izan ziren. Inork ez ditu gure errutinak probatu.',
       },
       sources: [22],

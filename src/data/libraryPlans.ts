@@ -623,7 +623,7 @@ export const libraryPlans: LibraryPlan[] = [
     },
     advice: {
       en: 'Start six to eight weeks before a big one, keep walking on other days, and leave the last days before it without strength. When you complete every set, add a rep or a little weight next time.',
-      es: 'Empieza de seis a ocho semanas antes de una grande, sigue caminando otros días y deja los últimos días antes de ella sin fuerza. Cuando completes todas las series, añade una repetición o un poco de peso.',
+      es: 'Empieza de seis a ocho semanas antes de una grande, sigue caminando otros días y no hagas fuerza los últimos días antes de ella. Cuando completes todas las series, añade una repetición o un poco de peso.',
       eu: 'Hasi ibilaldi handi bat baino sei edo zortzi aste lehenago, jarraitu beste egunetan oinez, eta utzi haren aurreko azken egunak indar-lanik gabe. Serie guztiak osatzean, gehitu errepikapen bat edo pisu pixka bat.',
     },
   },

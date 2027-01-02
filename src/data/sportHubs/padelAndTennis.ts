@@ -65,7 +65,7 @@ export const padelAndTennisHub: SportHub = {
       },
       advice: {
         en: 'Nothing new now: unfamiliar exercises leave you sore. Do a session you already know, with one set less of each exercise, and leave the last two days before it free of strength.',
-        es: 'Ahora, nada nuevo: los ejercicios que no conoces dejan agujetas. Haz una sesión que ya conozcas, con una serie menos de cada ejercicio, y deja sin fuerza los dos últimos días antes del torneo.',
+        es: 'Ahora, nada nuevo: los ejercicios que no conoces dejan agujetas. Haz una sesión que ya conozcas, con una serie menos de cada ejercicio, y no hagas fuerza los dos últimos días antes del torneo.',
         eu: 'Orain, ezer berririk ez: ezagutzen ez dituzun ariketek giharretako mina uzten dute. Egin lehendik ezagutzen duzun saio bat, ariketa bakoitzean serie bat gutxiagorekin, eta utzi txapelketaren aurreko bi egunak indar-lanik gabe.',
       },
       links: [
@@ -101,7 +101,7 @@ export const padelAndTennisHub: SportHub = {
       },
       dose: {
         en: 'Twice a week, or once if you play a lot. Two or three leg exercises, 2 or 3 sets of about 8, one of them to the side. Then 2 sets of calf raises on each leg.',
-        es: 'Dos veces por semana, o una si juegas mucho. Dos o tres ejercicios de pierna, 2 o 3 series de unas 8 repeticiones, uno de ellos hacia el lado. Después, 2 series de gemelos con cada pierna.',
+        es: 'Dos veces por semana, o una si juegas mucho. Dos o tres ejercicios de pierna, 2 o 3 series de unas 8 repeticiones, uno de ellos lateral. Después, 2 series de gemelos con cada pierna.',
         eu: 'Astean bitan, edo behin asko jokatzen baduzu. Hankako bizpahiru ariketa, 8 errepikapen inguruko 2 edo 3 serie, horietako bat albora. Gero, bikietarako 2 serie hanka bakoitzarekin.',
       },
       exerciseIds: ['lateral-lunge', 'goblet-squat', 'single-leg-calf-raise'],
@@ -204,7 +204,7 @@ export const padelAndTennisHub: SportHub = {
       certainty: 'others',
       certaintyNote: {
         en: 'In handball and volleyball, shoulder programs went with about half the injuries, but the evidence is very weak. For the elbow, exercise helps a little once it hurts. We found no trial on avoiding the pain.',
-        es: 'En balonmano y voleibol, los programas de hombro fueron unidos a cerca de la mitad de lesiones, pero la evidencia es muy débil. En el codo, el ejercicio ayuda un poco cuando ya duele. No hemos encontrado ningún ensayo sobre cómo evitar el dolor.',
+        es: 'En balonmano y voleibol, los programas de hombro se asociaron a cerca de la mitad de lesiones, pero la evidencia es muy débil. En el codo, el ejercicio ayuda un poco cuando ya duele. No hemos encontrado ningún ensayo sobre cómo evitar el dolor.',
         eu: 'Eskubaloian eta boleibolean, sorbaldako programekin lesioen erdiak inguru izan ziren, baina ebidentzia oso ahula da. Ukondoan, ariketak pixka bat laguntzen du mina dagoenean. Ez dugu aurkitu mina saihesteari buruzko saiakuntzarik.',
       },
     },
@@ -247,13 +247,13 @@ export const padelAndTennisHub: SportHub = {
     {
       name: {
         en: 'Breath for the third set',
-        es: 'Aire para el tercer set',
-        eu: 'Arnasa hirugarren seterako',
+        es: 'Fondo para el tercer set',
+        eu: 'Erresistentzia hirugarren seterako',
       },
       why: {
         en: 'Playing already trains it: an hour of singles is real cardio. Padel and doubles ask for less. Add some if you play only once a week, or if you lose your breath before your opponents do.',
         es: 'Jugar ya lo entrena: una hora de individuales es cardio de verdad. El pádel y los dobles piden menos. Añade algo si juegas solo una vez por semana o si te falta el aire antes que a tus rivales.',
-        eu: 'Jokatzeak berak lantzen du: banakako ordubete benetako kardioa da. Padelak eta bikoteek gutxiago eskatzen dute. Gehitu zerbait astean behin bakarrik jokatzen baduzu, edo aurkariei baino lehenago falta bazaizu arnasa.',
+        eu: 'Jokatzeak berak lantzen du: banakako ordubete benetako kardioa da. Padelak eta bikoteek gutxiago eskatzen dute. Gehitu zerbait astean behin bakarrik jokatzen baduzu, edo aurkariak baino lehenago geratzen bazara arnasarik gabe.',
       },
       dose: {
         en: 'Once a week, on a day without a match. Short hard efforts with easy rests, or half an hour of brisk walking if you are starting.',
@@ -317,7 +317,7 @@ export const padelAndTennisHub: SportHub = {
       name: { en: 'Tennis doubles', es: 'Tenis en dobles', eu: 'Bikoteko tenisa' },
       text: {
         en: 'In effort it is closer to padel than to singles, with short sprints and longer pauses. If it is your only exercise, add a day of easy cardio.',
-        es: 'En esfuerzo se parece más al pádel que al individual, con esprints cortos y pausas más largas. Si es tu único ejercicio, añade un día de cardio suave.',
+        es: 'Por esfuerzo se parece más al pádel que al individual, con esprints cortos y pausas más largas. Si es tu único ejercicio, añade un día de cardio suave.',
         eu: 'Ahaleginean, padelaren antz handiagoa du banakakoarena baino, esprint laburrekin eta geldialdi luzeagoekin. Zure ariketa bakarra bada, gehitu kardio arineko egun bat.',
       },
     },
@@ -382,8 +382,8 @@ export const padelAndTennisHub: SportHub = {
       },
       answer: {
         en: 'A little, maybe. Strength and jumps made tennis serves faster, but not clearly more accurate. Technique still decides most of it.',
-        es: 'Un poco, quizá. La fuerza y los saltos hicieron más rápidos los saques de tenis, pero no claramente más precisos. La técnica sigue decidiendo la mayor parte.',
-        eu: 'Pixka bat, agian. Indarrak eta jauziek teniseko sakeak azkartu zituzten, baina ez zuten zehaztasuna argi eta garbi hobetu. Teknikak erabakitzen du oraindik gehiena.',
+        es: 'Un poco, quizá. La fuerza y los saltos hicieron más rápidos los saques de tenis, pero no claramente más precisos. Lo que más cuenta sigue siendo la técnica.',
+        eu: 'Pixka bat, agian. Indarrak eta jauziek teniseko sakeak azkartu zituzten, baina ez zuten zehaztasuna argi eta garbi hobetu. Teknika da oraindik garrantzitsuena.',
       },
     },
     {
@@ -427,7 +427,7 @@ export const padelAndTennisHub: SportHub = {
     {
       text: {
         en: 'In 23 trials with 743 tennis players, strength, jump and trunk training improved serve speed, agility, sprints and strength. The serve did not clearly become more accurate. In half of the trials the average age was under 16.',
-        es: 'En 23 ensayos con 743 tenistas, entrenar fuerza, saltos y tronco mejoró la velocidad del saque, la agilidad, los esprints y la fuerza. El saque no se volvió claramente más preciso. En la mitad de los ensayos la edad media no llegaba a 16 años.',
+        es: 'En 23 ensayos con 743 tenistas, entrenar fuerza, saltos y tronco mejoró la velocidad del saque, la agilidad, los esprints y la fuerza. La precisión del saque no mejoró con claridad. En la mitad de los ensayos la edad media no llegaba a 16 años.',
         eu: '743 tenislarirekin egindako 23 saiakuntzatan, indarra, jauziak eta enborra entrenatzeak sakearen abiadura, arintasuna, esprintak eta indarra hobetu zituen. Sakea ez zen argi eta garbi zehatzagoa bihurtu. Saiakuntzen erdietan, batez besteko adina 16 urtetik beherakoa zen.',
       },
       sources: [1],
@@ -475,7 +475,7 @@ export const padelAndTennisHub: SportHub = {
     {
       text: {
         en: 'Shoulder programs went with about half the injuries in handball and volleyball, with very low certainty. None was on racket sports.',
-        es: 'Los programas de hombro fueron unidos a cerca de la mitad de lesiones en balonmano y voleibol, con una certeza muy baja. Ninguno era de deportes de raqueta.',
+        es: 'Los programas de hombro se asociaron a cerca de la mitad de lesiones en balonmano y voleibol, con una certeza muy baja. Ninguno era de deportes de raqueta.',
         eu: 'Sorbaldako programekin lesioen erdiak inguru izan ziren eskubaloian eta boleibolean, oso ziurtasun txikiarekin. Bat ere ez zen erraketa-kiroletakoa.',
       },
       sources: [8],
@@ -507,7 +507,7 @@ export const padelAndTennisHub: SportHub = {
     {
       text: {
         en: 'One session a week kept strength for up to 32 weeks, when the weights did not drop. It was not tested in these sports.',
-        es: 'Una sesión por semana mantuvo la fuerza hasta 32 semanas, cuando no bajaban los pesos. No se probó en estos deportes.',
+        es: 'Una sesión por semana mantuvo la fuerza hasta 32 semanas, siempre que no se bajaran los pesos. No se probó en estos deportes.',
         eu: 'Astean saio batek 32 astera arte eutsi zion indarrari, pisuak jaitsi gabe. Ez zen kirol hauetan probatu.',
       },
       sources: [12],

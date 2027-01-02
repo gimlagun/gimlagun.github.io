@@ -917,7 +917,7 @@ export const strengthRoutines: DefaultRoutine[] = [
     purpose: {
       en: 'Heavy work before the snow, for when dumbbells are no longer enough.',
       es: 'Trabajo pesado antes de la nieve, para cuando las mancuernas se quedan cortas.',
-      eu: 'Lan astuna elurraren aurretik, mankuernak motz geratzen direnerako.',
+      eu: 'Lan astuna elurraren aurretik, mankuernak nahikoa ez direnerako.',
     },
     description: {
       en: 'For skis or a snowboard. A few sideways jumps first, then few reps with a barbell and long rests.',
@@ -1508,7 +1508,7 @@ export const strengthRoutines: DefaultRoutine[] = [
       check: sharedAdvice.squatInRack,
       when: {
         en: 'In a week with a lot of play, leave the jumps out: you already jump on the court. Not the day before a game.',
-        es: 'En una semana con mucho juego, quita los saltos: ya saltas en la pista. No la hagas el día antes de un partido.',
+        es: 'Si una semana juegas mucho, quita los saltos: ya saltas en la pista. No la hagas el día antes de un partido.',
         eu: 'Asko jokatzen duzun astean, kendu jauziak: kantxan ere jauzi egiten duzu. Ez egin partida baten aurreko egunean.',
       },
     },
@@ -1585,7 +1585,7 @@ export const strengthRoutines: DefaultRoutine[] = [
       easier: {
         en: 'If you cannot do five pull-ups, use a band.',
         es: 'Si no te salen cinco dominadas, usa una banda.',
-        eu: 'Bost dominada ateratzen ez bazaizkizu, erabili banda bat.',
+        eu: 'Bost dominada egin ezin badituzu, erabili banda bat.',
       },
       when: sharedAdvice.notBeforeHardClimb,
     },
@@ -1749,7 +1749,7 @@ export const strengthRoutines: DefaultRoutine[] = [
       },
       setup: {
         en: 'Do the balance exercises next to a wall. The weights are only a starting point: on your first day take less, and learn to bend from the hips with a flat back.',
-        es: 'Haz el equilibrio junto a una pared. Los pesos son solo un punto de partida: el primer día usa menos peso y aprende a doblarte desde la cadera con la espalda recta.',
+        es: 'Haz los ejercicios de equilibrio junto a una pared. Los pesos son solo un punto de partida: el primer día usa menos peso y aprende a doblarte desde la cadera con la espalda recta.',
         eu: 'Egin oreka-lana pareta baten ondoan. Pisuak abiapuntu bat baino ez dira: lehen egunean hartu gutxiago, eta ikasi aldakatik tolesten bizkarra zuzen duzula.',
       },
       easier: {

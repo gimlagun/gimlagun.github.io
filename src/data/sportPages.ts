@@ -113,7 +113,7 @@ export const sportPageTexts: Record<SportPageId, SportPageText> = {
     why: {
       en: 'Going down is what leaves your legs sore: the thighs brake every step. Muscles that have already done that kind of work suffer less the next time. We know of no study that tried a strength program with hikers, so this is what we can say.',
       es: 'Lo que deja las piernas doloridas es la bajada: los muslos frenan cada paso. Un músculo que ya ha hecho ese trabajo sufre menos la siguiente vez. No conocemos ningún estudio que haya probado un programa de fuerza con senderistas, así que hasta ahí podemos decir.',
-      eu: 'Jaitsierak uzten ditu hankak minduta: izterrek urrats bakoitza balaztatzen dute. Lan hori lehendik egin duen giharrak gutxiago sufritzen du hurrengoan. Ez dugu ezagutzen mendizaleekin indar-programa bat probatu duen ikerketarik; beraz, horraino esan dezakegu.',
+      eu: 'Jaitsierak uzten ditu hankak minduta: izterrek urrats bakoitza balaztatzen dute. Lan hori lehendik egin duen giharrak gutxiago sufritzen du hurrengoan. Ez dugu ezagutzen mendizaleekin indar-programa bat probatu duen ikerketarik; beraz, ezin dugu hori baino gehiago esan.',
     },
     train: {
       en: 'Slow step-downs, lunges, calves, carrying weight, and balance for uneven ground.',
@@ -122,7 +122,7 @@ export const sportPageTexts: Record<SportPageId, SportPageText> = {
     },
     when: {
       en: 'Start six to eight weeks before a big hike and keep walking on other days. Leave the last days before it without strength.',
-      es: 'Empieza entre seis y ocho semanas antes de una ruta grande y sigue caminando otros días. Deja los últimos días previos sin fuerza.',
+      es: 'Empieza entre seis y ocho semanas antes de una ruta grande y sigue caminando otros días. No hagas fuerza los últimos días antes de la ruta.',
       eu: 'Hasi ibilaldi handi bat baino sei edo zortzi aste lehenago, eta jarraitu beste egunetan oinez. Utzi haren aurreko azken egunak indar-lanik gabe.',
     },
   },

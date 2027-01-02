@@ -15,7 +15,7 @@ export const functionalRoutines: DefaultRoutine[] = [
     },
     purpose: {
       en: 'Loosen up after hours of sitting, or before you train.',
-      es: 'Suéltate después de horas de estar sentado, o antes de entrenar.',
+      es: 'Suéltate después de horas sentado, o antes de entrenar.',
       eu: 'Askatu gorputza orduak eserita eman ondoren, edo entrenatu aurretik.',
     },
     description: {
@@ -350,7 +350,7 @@ export const functionalRoutines: DefaultRoutine[] = [
     purpose: {
       en: 'Go from zero to your first pull-up.',
       es: 'Pasa de cero a tu primera dominada.',
-      eu: 'Joan zerotik zure lehen dominadara.',
+      eu: 'Hasi zerotik eta iritsi zure lehen dominadara.',
     },
     description: {
       en: 'You practice each part of the pull-up, with help and without it.',
@@ -746,7 +746,7 @@ export const functionalRoutines: DefaultRoutine[] = [
       },
       easier: {
         en: 'If getting down to the floor is hard, leave out the bird dogs.',
-        es: 'Si bajar al suelo te cuesta, deja los bird dogs.',
+        es: 'Si bajar al suelo te cuesta, sáltate los bird dogs.',
         eu: 'Lurrera jaistea zaila bada, utzi bird dog-ak alde batera.',
       },
       when: {
@@ -2000,7 +2000,7 @@ export const functionalRoutines: DefaultRoutine[] = [
     purpose: {
       en: 'Balance out the wall at home: more pushing than pulling.',
       es: 'Compensa la pared en casa: más empuje que tirón.',
-      eu: 'Orekatu horma etxean: tiraketa baino bultzada gehiago.',
+      eu: 'Konpentsatu etxean hormako lana: tiraketa baino bultzada gehiago.',
     },
     description: {
       en: 'No bar needed: the wall already gives you the pull.',
@@ -2069,7 +2069,7 @@ export const functionalRoutines: DefaultRoutine[] = [
     points: {
       check: {
         en: 'If you have fallen lately, get dizzy or have a heart condition, ask your doctor. If you are not sure you can get up from the floor, go down only with somebody beside you. Until you are sure, do the bridges on your bed and skip the bird dogs.',
-        es: 'Si te has caído hace poco, te mareas o tienes un problema de corazón, consulta con tu médico. Si no tienes claro que puedas levantarte del suelo, baja solo con alguien a tu lado. Hasta que lo tengas claro, haz los puentes en la cama y deja los bird dogs.',
+        es: 'Si te has caído hace poco, te mareas o tienes un problema de corazón, consulta con tu médico. Si no tienes claro que puedas levantarte del suelo, baja solo con alguien a tu lado. Hasta que lo tengas claro, haz los puentes en la cama y sáltate los bird dogs.',
         eu: 'Duela gutxi erori bazara, zorabiatzen bazara edo bihotzeko arazoren bat baduzu, galdetu medikuari. Lurretik altxatu ahal izango duzun ziur ez bazaude, jaitsi norbait ondoan duzula soilik. Ziur egon arte, egin zubiak ohean eta utzi bird dog-ak alde batera.',
       },
       setup: {

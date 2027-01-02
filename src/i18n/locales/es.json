@@ -1384,7 +1384,7 @@
       "eventBody": "Gimlagun te dice qué sesión toca.",
       "incomplete": "Elige al menos un día y una hora.",
       "saved": "Archivo guardado. Ábrelo para añadir tus días de entrenamiento al calendario.",
-      "shareFailed": "No se ha podido compartir el archivo. Guárdalo en su lugar."
+      "shareFailed": "No se ha podido compartir el archivo. Prueba a guardarlo."
     }
   },
   "planImport": {
@@ -1671,7 +1671,7 @@
       "easyCardio": "Cuando te resulte fácil, añade 5 minutos.",
       "easyRun": "Cuando te resulte fácil, añade 2 o 3 minutos: las piernas necesitan tiempo para acostumbrarse a correr más.",
       "assisted": "En la máquina asistida el peso es ayuda: redúcelo en vez de subirlo.",
-      "power": "Empieza por los saltos o las levantadas rápidas, sin fatiga: aterriza suave, descansa del todo y para cuando pierdas velocidad.",
+      "power": "Empieza por los saltos o por levantarte rápido, sin fatiga: aterriza suave, descansa del todo y para cuando pierdas velocidad.",
       "sport": "Cuando completes todas las series, sube un poco la próxima vez: confirma tus series y el entrenamiento te sugiere qué probar."
     },
     "intervalName": "Intervalos: {{exercise}}",
@@ -1729,7 +1729,7 @@
       "balance": "Incluye trabajo de equilibrio, para mantenerte estable: ten algo cerca donde apoyarte.",
       "fullBodyCircuit": "Un circuito de cuerpo completo con descansos cortos, para que el corazón también trabaje.",
       "easyCardio": "Termina con cardio suave, a un ritmo en el que aún podrías hablar.",
-      "core": "Aguantes contra la extensión y el giro, más flexión de cadera o zona lumbar.",
+      "core": "Ejercicios para resistir la extensión y el giro, más flexión de cadera o zona lumbar.",
       "mobility": "Movimientos y posturas suaves para caderas, tobillos, columna y hombros.",
       "sport": "Fuerza de cuerpo completo, con preferencia por los ejercicios que le van bien al deporte.",
       "sportPrep": "Prepara tu cuerpo para el deporte, pero no sustituye la práctica. Si mañana tienes un partido o una sesión dura, déjala para otro día."

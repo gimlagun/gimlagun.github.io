@@ -519,7 +519,7 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
     purpose: {
       en: 'Do not skip legs: 20 minutes with a pair of dumbbells.',
       es: 'No te saltes las piernas: 20 minutos con un par de mancuernas.',
-      eu: 'Ez utzi hankak egin gabe: 20 minutu mankuerna pare batekin.',
+      eu: 'Ez ahaztu hankak lantzea: 20 minutu mankuerna pare batekin.',
     },
     description: {
       en: 'Two supersets that reach the whole leg, calves included.',
