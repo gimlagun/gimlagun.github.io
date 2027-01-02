@@ -48,6 +48,16 @@ describe('SportPage', () => {
     expect(screen.queryByText('Easy cardio')).toBeNull()
   })
 
+  it('numbers the days of each week', () => {
+    open('/sports/running')
+    const week = screen.getByRole('heading', { name: 'If you are starting' }).parentElement
+    if (!week) throw new Error('No week')
+    const days = within(week).getAllByRole('listitem')
+    expect(days).toHaveLength(7)
+    expect(days[0]).toHaveTextContent(/Day 1.*Easy run/)
+    expect(days[6]).toHaveTextContent(/Day 7.*Rest/)
+  })
+
   it.each([
     ['running', 'running'],
     ['skiing', 'skiing'],

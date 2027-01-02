@@ -1138,6 +1138,8 @@
     "makePlan": "Crea tu plan",
     "mobility": "¿Y la movilidad?",
     "week": "Cómo encaja en tu semana",
+    "weekHint": "El día 1 puede ser cualquier día de la semana. Lo que importa es el orden.",
+    "day": "Día {{number}}",
     "days": {
       "rest": "Descanso",
       "strength": "Fuerza",

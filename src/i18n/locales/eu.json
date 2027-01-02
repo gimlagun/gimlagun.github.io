@@ -1138,6 +1138,8 @@
     "makePlan": "Sortu zure plana",
     "mobility": "Eta mugikortasuna?",
     "week": "Nola sartu zure astean",
+    "weekHint": "1. eguna asteko edozein egun izan daiteke. Ordena da garrantzitsua.",
+    "day": "{{number}}. eguna",
     "days": {
       "rest": "Atsedena",
       "strength": "Indarra",

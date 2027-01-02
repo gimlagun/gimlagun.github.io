@@ -192,16 +192,22 @@ export function SportTraining({ hub, rule }: { hub: SportHub; rule: LocalizedTex
       ) : null}
 
       <HubSection title={t('sportPage.week')}>
+        <p className="text-reading">{t('sportPage.weekHint')}</p>
         {hub.weeks.map(({ name, days }) => (
           <div key={name.en} className="flex flex-col gap-2">
             <h3 className="text-reading font-medium">{text(name)}</h3>
-            <ol className="flex flex-wrap gap-1.5">
+            <ol className="flex flex-col gap-1 text-detail lg:grid lg:grid-cols-7 lg:gap-1.5">
               {days.map((day, index) => (
                 <li
                   key={index}
-                  className={`rounded-lg border px-2.5 py-1 text-detail ${dayLook[day]}`}
+                  className="flex items-center gap-2 lg:flex-col lg:items-stretch lg:gap-1"
                 >
-                  {dayName(day)}
+                  <span className="w-16 shrink-0 tabular-nums lg:w-auto">
+                    {t('sportPage.day', { number: index + 1 })}
+                  </span>
+                  <span className={`grow rounded-lg border px-2.5 py-1 lg:px-2 ${dayLook[day]}`}>
+                    {dayName(day)}
+                  </span>
                 </li>
               ))}
             </ol>

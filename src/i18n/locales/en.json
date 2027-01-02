@@ -1138,6 +1138,8 @@
     "makePlan": "Make your plan",
     "mobility": "And mobility?",
     "week": "How it fits in your week",
+    "weekHint": "Day 1 can be any day of the week. What matters is the order.",
+    "day": "Day {{number}}",
     "days": {
       "rest": "Rest",
       "strength": "Strength",
