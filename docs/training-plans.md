@@ -184,7 +184,7 @@ imports and validates the answer. No API keys or backend.
    routine names, descriptions and free-text exercise names. It also asks for a hands-free flow:
    timed intervals, and blocks that share equipment placed together.
    The page has one main button at a time: Copy prompt, then Paste the answer once the prompt was copied or shared, or after a reload, and at the
-   end Save. `/routines/import` does the same. Experience and equipment are asked with `PersonalQuestions`, as in the generators.
+   end Save. `/routines/import` does the same. Both pages share `src/components/AiRequest.tsx`: examples to tap under the request, and level, equipment and areas to go easy on folded into one line.
 2. **Answer** - the AI returns a **plan source** (`src/lib/planSource.ts`), a small versioned
    format independent of the internal block model:
 

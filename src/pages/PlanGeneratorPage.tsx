@@ -12,6 +12,7 @@ import { TimesPerWeekPicker } from '@/components/TimesPerWeekPicker'
 import { PersonalQuestionsFold } from '@/components/PersonalQuestions'
 import { Choices, Question } from '@/components/Question'
 import { GeneratorNotes } from '@/components/GeneratorNotes'
+import { WayCard } from '@/components/WayCard'
 import { exerciseCatalog, sportIds, type EquipmentId, type SportId } from '@/data/exercises'
 import {
   equipmentForPreset,
@@ -600,17 +601,11 @@ export function PlanGeneratorPage() {
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             {OTHER_WAYS.map((way) => (
               <li key={way.id}>
-                <Link
+                <WayCard
                   to={way.to}
-                  className="flex h-full flex-col gap-1 rounded-xl border border-line bg-surface-raised p-4 transition-colors hover:border-accent"
-                >
-                  <span className="font-semibold tracking-tight">
-                    {t(`plans.newOptions.${way.id}.title`)}
-                  </span>
-                  <span className="text-detail text-ink-muted">
-                    {t(`plans.newOptions.${way.id}.body`)}
-                  </span>
-                </Link>
+                  title={t(`plans.newOptions.${way.id}.title`)}
+                  body={t(`plans.newOptions.${way.id}.body`)}
+                />
               </li>
             ))}
           </ul>

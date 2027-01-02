@@ -141,7 +141,8 @@ library routine. A generated routine has to be saved first.
 - **Saving** updates the user's own routine or gives a new one; a library routine only gives a new one.
 
 **Create from words** (`/routines/import?create`, also without the parameter) is the same page with no routine to change: "only
-EMOMs", "with a partner", what the generator's form cannot say. Its link is on the generator, after the routine and its tools.
+EMOMs", "with a partner", what the generator's form cannot say. Its card is on the generator, after the routine and its tools.
+The request is required: without one, the generator does the job.
 
 - **Answers:** minutes, level, equipment and areas to go easy on are the generator's last ones, or else the known ones.
 - **Prompt:** `buildRoutineCreatePrompt`. The request decides the structure and wins over the minutes, level and equipment of the

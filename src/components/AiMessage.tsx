@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Disclosure } from '@/components/Disclosure'
 import { inputField, primaryButton, secondaryButton } from '@/lib/styles'
@@ -28,6 +28,7 @@ export function AiMessage({
   onHandedOver?: () => void
 }) {
   const { t } = useTranslation()
+  const missingId = useId()
   const [open, setOpen] = useState(false)
   const [last, setLast] = useState<Outcome | null>(null)
   // What was copied is out of date once an answer changes the text.
@@ -74,6 +75,7 @@ export function AiMessage({
           type="button"
           onClick={copy}
           disabled={disabled}
+          aria-describedby={disabled ? missingId : undefined}
           className={`${primary ? primaryButton : secondaryButton} disabled:cursor-not-allowed disabled:opacity-40`}
         >
           {copyLabel}
@@ -83,12 +85,18 @@ export function AiMessage({
             type="button"
             onClick={handOver}
             disabled={disabled}
+            aria-describedby={disabled ? missingId : undefined}
             className={`${secondaryButton} disabled:cursor-not-allowed disabled:opacity-40`}
           >
             {t('planImport.share')}
           </button>
         ) : null}
       </div>
+      {disabled ? (
+        <p id={missingId} className="text-detail text-ink-muted">
+          {t('planImport.writeFirst')}
+        </p>
+      ) : null}
       <p
         role="status"
         className={`text-detail font-medium empty:hidden ${result === 'failed' ? 'text-danger' : 'text-ink'}`}

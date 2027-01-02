@@ -171,6 +171,7 @@ describe('a prompt pasted as the answer', () => {
     timesPerWeek: 3,
     sessionMinutes: 45,
     experience: 'beginner',
+    easeOn: [],
     notes: '',
     outputLanguage: 'en',
     equipment: [],

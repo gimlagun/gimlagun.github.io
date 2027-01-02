@@ -5,6 +5,7 @@ import {
   type EquipmentId,
 } from '@/data/exercises'
 import { defaultRoutineEstimatedMinutes, defaultRoutines } from '@/data/defaultRoutines'
+import type { EaseOnArea } from '@/data/planTemplates'
 import type { Metric } from '@/lib/routines'
 import { DEFAULT_REST_SECONDS } from './planBlock'
 import type { PlanSource, PlanSourceError } from './planSource'
@@ -23,6 +24,7 @@ export type PlanBriefOptions = {
   sessionMinutes: number
   equipment: EquipmentId[]
   experience: 'beginner' | 'intermediate' | 'advanced'
+  easeOn: EaseOnArea[]
   notes: string
   /** Language for routine names and descriptions in the answer. */
   outputLanguage: string
@@ -220,6 +222,7 @@ export function buildPlanBrief(options: PlanBriefOptions): string {
   const library = buildLibraryIndex({ equipment: options.equipment })
   const language = languageName(options.outputLanguage)
   const equipment = options.equipment.length > 0 ? options.equipment.join(', ') : 'bodyweight only'
+  const easeOn = options.easeOn.map((area) => area.replace('-', ' ')).join(', ')
 
   return `${BRIEF_START}
 Write a training plan for Gimlagun, a workout tracker.
@@ -230,6 +233,7 @@ Athlete
 - Workouts per week: ${options.timesPerWeek}, on no fixed days
 - Target session length: ${options.sessionMinutes} minutes (a ceiling, not a quota)
 - Available equipment: ${equipment}
+- Go easy on: ${easeOn || 'nothing in particular'}
 - Notes: ${options.notes.trim() || 'none'}
 - Language for plan and routine names, descriptions and free-text exercise names: ${language}
 ${options.training ? `\nRecent training, from the app\n${options.training}\n` : ''}
@@ -269,6 +273,7 @@ Plan rules
 - Follow the notes' structure exactly when it gives one: one block per requested part, in the requested order and with the requested durations.
 - If the notes ask for a warmup, make it the first block (several mobility exercises) and count its time.
 - Put the finisher last.
+- For the areas to go easy on, or that the athlete says hurt, choose exercises that load them less. Do not diagnose or prescribe rehabilitation.
 - With 6-7 workouts a week, make at least one session light (mobility or recovery).
 ${SIDES_RULE}
 

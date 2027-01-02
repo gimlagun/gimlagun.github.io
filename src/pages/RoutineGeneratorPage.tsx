@@ -12,6 +12,7 @@ import { ProfileInvite } from '@/components/ProfileNote'
 import { Choices, Question } from '@/components/Question'
 import { RoutineStats } from '@/components/RoutineStats'
 import { TailorBlocks } from '@/components/TailorBlocks'
+import { WayCard } from '@/components/WayCard'
 import { defaultRoutineEstimatedMinutes } from '@/data/defaultRoutines'
 import { sportIds, type SportId, localizedText } from '@/data/exercises'
 import { useBelowView } from '@/hooks/useBelowView'
@@ -445,12 +446,11 @@ export function RoutineGeneratorPage() {
         )}
       </section>
 
-      <Link
+      <WayCard
         to="/routines/import?create"
-        className="inline-flex min-h-11 w-fit items-center text-detail font-medium underline underline-offset-4"
-      >
-        {t('routineGenerator.page.askAi')}
-      </Link>
+        title={t('planImport.title')}
+        body={t('routineGenerator.page.aiBody')}
+      />
 
       <PlanDisclaimer />
 

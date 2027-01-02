@@ -86,11 +86,25 @@ describe('PlanImportPage', () => {
 
     expect(
       screen.getAllByRole('button', { pressed: true }).map((button) => button.textContent),
-    ).toEqual(['2', 'Intermediate'])
+    ).toEqual(['2', 'Intermediate', 'Knees', 'Lower back'])
     expect(screen.getByLabelText('Minutes per session')).toHaveValue('30')
-    expect(screen.getByLabelText('Notes (optional)')).toHaveValue('Go easy on: Knees, Lower back')
+    expect(screen.getByLabelText('Notes (optional)')).toHaveValue('')
+    expect(screen.getByText(/Intermediate · .*knees, lower back/)).toBeInTheDocument()
+    expect(screen.getByLabelText<HTMLTextAreaElement>('Show prompt').value).toContain(
+      'Go easy on: knees, lower back',
+    )
     expect(screen.getByText('· Dumbbell')).toBeInTheDocument()
     expect(screen.getAllByRole('checkbox', { checked: true, hidden: true })).toHaveLength(1)
+  })
+
+  it('offers requests to tap, which set the time they name', () => {
+    renderPage()
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Short sessions of 20 minutes, with variety' }),
+    )
+
+    expect(screen.getByLabelText('Goal')).toHaveValue('Short sessions of 20 minutes, with variety')
+    expect(screen.getByLabelText('Minutes per session')).toHaveValue('20')
   })
 
   it('falls back to the first-run answers', () => {
@@ -408,7 +422,9 @@ describe('PlanImportPage', () => {
       renderPage('/plans/import?change=gym')
 
       expectAnswers('60', 'Barbell', 'Advanced')
-      expect(screen.getByLabelText('Notes (optional)')).toHaveValue('Go easy on: Shoulders, Knees')
+      expect(screen.getByLabelText<HTMLTextAreaElement>('Show prompt').value).toContain(
+        'Go easy on: shoulders, knees',
+      )
     })
 
     it('are kept by a plan made with AI, without its goal or notes', () => {

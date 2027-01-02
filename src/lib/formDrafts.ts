@@ -69,6 +69,7 @@ export type PlanImportDraft = {
   sessionMinutes: number
   experience: ExperienceLevel
   equipment: EquipmentId[]
+  easeOn: EaseOnArea[]
   notes: string
   /** Adds recent training to the prompt. */
   includeTraining: boolean
@@ -275,6 +276,8 @@ export function isPlanImportDraft(value: unknown): value is PlanImportDraft {
     experienceLevelIds.some((id) => id === value.experience) &&
     Array.isArray(value.equipment) &&
     value.equipment.every((item) => equipmentIds.some((id) => id === item)) &&
+    Array.isArray(value.easeOn) &&
+    value.easeOn.every((item) => easeOnAreaIds.some((id) => id === item)) &&
     typeof value.notes === 'string' &&
     typeof value.includeTraining === 'boolean' &&
     typeof value.answer === 'string' &&

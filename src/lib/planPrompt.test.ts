@@ -75,6 +75,7 @@ describe('buildPlanBrief', () => {
       sessionMinutes: 45,
       equipment: ['barbell', 'bench'],
       experience: 'intermediate',
+      easeOn: [],
       notes: 'Bad shoulder',
       outputLanguage: 'eu',
     })
@@ -96,6 +97,7 @@ describe('buildPlanBrief', () => {
       sessionMinutes: 60,
       equipment: ['barbell', 'bench'],
       experience: 'intermediate',
+      easeOn: [],
       notes: 'Warmup, six 6-minute blocks, 2-minute AMRAP',
       outputLanguage: 'en',
     })
@@ -116,6 +118,7 @@ describe('buildPlanBrief', () => {
       sessionMinutes: 45,
       equipment: [],
       experience: 'beginner' as const,
+      easeOn: [],
       notes: '',
       outputLanguage: 'es',
     }
@@ -136,6 +139,7 @@ describe('buildPlanBrief', () => {
       sessionMinutes: 45,
       equipment: ['barbell', 'bench'],
       experience: 'intermediate',
+      easeOn: [],
       notes: '',
       outputLanguage: 'en',
     })
@@ -159,6 +163,7 @@ describe('buildPlanBrief', () => {
       sessionMinutes: 30,
       equipment: [],
       experience: 'beginner',
+      easeOn: [],
       notes: '',
       outputLanguage: 'eu',
     })
@@ -177,6 +182,7 @@ describe('block formats', () => {
       sessionMinutes: 30,
       equipment: [],
       experience: 'beginner',
+      easeOn: [],
       notes: '',
       outputLanguage: 'en',
     })

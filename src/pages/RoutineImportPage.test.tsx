@@ -90,9 +90,11 @@ describe('RoutineImportPage', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Change with AI' })).toBeInTheDocument()
     const copy = screen.getByRole('button', { name: 'Copy prompt' })
     expect(copy).toBeDisabled()
+    expect(copy).toHaveAccessibleDescription('First, write what you want.')
 
     fireEvent.click(screen.getByRole('button', { name: 'Quiet and without jumps' }))
     expect(copy).toBeEnabled()
+    expect(copy).not.toHaveAccessibleDescription()
     const prompt = screen.getByLabelText<HTMLTextAreaElement>('Show prompt').value
     expect(prompt).toContain('Quiet and without jumps')
     expect(prompt).toContain('"weightKg": 80')

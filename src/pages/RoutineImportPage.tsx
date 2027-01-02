@@ -3,13 +3,11 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AiAnswerForm } from '@/components/AiAnswerForm'
 import { AiMessage } from '@/components/AiMessage'
-import { Disclosure } from '@/components/Disclosure'
+import { AthleteFold, RequestExamples } from '@/components/AiRequest'
 import { FormattedText } from '@/components/FormattedText'
-import { answerSummary } from '@/components/answerSummary'
 import { BackLink } from '@/components/BackLink'
 import { DraftNotice } from '@/components/DraftNotice'
 import { NumberInput } from '@/components/NumberInput'
-import { PersonalQuestions } from '@/components/PersonalQuestions'
 import { PlanDisclaimer } from '@/components/PlanDisclaimer'
 import { RoutineStats } from '@/components/RoutineStats'
 import { TailorBlocks } from '@/components/TailorBlocks'
@@ -55,14 +53,7 @@ import {
   routineChanges,
 } from '@/lib/routineSource'
 import type { ExerciseRef, Routine, RoutineInput } from '@/lib/routines'
-import {
-  bottomBar,
-  choiceChip,
-  compactButton,
-  inputField,
-  primaryButton,
-  secondaryButton,
-} from '@/lib/styles'
+import { bottomBar, compactButton, inputField, primaryButton, secondaryButton } from '@/lib/styles'
 import { routineEstimate } from '@/lib/timeEstimate'
 import { buildTrainingSummary } from '@/lib/trainingSummary'
 import { countEvent } from '@/lib/usage'
@@ -436,7 +427,6 @@ function RoutineImportForm({
     : buildRoutineCreatePrompt(promptOptions, request)
   const examples = original ? CHANGE_EXAMPLES : CREATE_EXAMPLES
 
-  const summary = answerSummary({ experience, equipment, easeOn }, t, language)
   const planCount = ownId ? plansUsingRoutine(plans, ownId).length : 0
   const inProgress = ownId !== undefined && active?.startedAt != null && active.routine.id === ownId
 
@@ -494,27 +484,17 @@ function RoutineImportForm({
             )}
             className={`${inputField} min-h-20 py-3`}
           />
-          <div
-            role="group"
-            aria-label={t('routineImport.examplesLabel')}
-            className="mt-1.5 flex flex-wrap gap-2"
-          >
-            {examples.map(({ text, ...example }) => (
-              <button
-                key={text}
-                type="button"
-                onClick={() => {
-                  setRequest(t(text))
-                  if ('minutes' in example) {
-                    setSessionMinutes(example.minutes)
-                  }
-                }}
-                className={`${choiceChip(false)} min-h-11 px-4 text-left`}
-              >
-                {t(text)}
-              </button>
-            ))}
-          </div>
+          <RequestExamples
+            examples={examples.map(({ text, ...example }) => ({
+              text: t(text),
+              onChoose: () => {
+                setRequest(t(text))
+                if ('minutes' in example) {
+                  setSessionMinutes(example.minutes)
+                }
+              },
+            }))}
+          />
         </div>
 
         <div className="flex flex-col gap-1.5 sm:max-w-xs">
@@ -532,38 +512,14 @@ function RoutineImportForm({
           />
         </div>
 
-        <Disclosure
-          boxed
-          summary={
-            <>
-              {t('routineImport.answers')}
-              <span className="font-normal text-ink-muted">
-                {' · '}
-                {[summary.experience, summary.equipment, summary.easeOn]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </span>
-            </>
-          }
-        >
-          <div className="mt-3 flex flex-col gap-6">
-            <PersonalQuestions
-              answers={{ experience, equipment, easeOn, otherCardio: null, balance: null }}
-              onChange={(patch) => {
-                if (patch.experience) {
-                  setExperience(patch.experience)
-                }
-                if (patch.equipment) {
-                  setEquipment(patch.equipment)
-                }
-                if (patch.easeOn) {
-                  setEaseOn(patch.easeOn)
-                }
-              }}
-              only={['experience', 'equipment', 'easeOn']}
-            />
-          </div>
-        </Disclosure>
+        <AthleteFold
+          answers={{ experience, equipment, easeOn }}
+          onChange={(next) => {
+            setExperience(next.experience)
+            setEquipment(next.equipment)
+            setEaseOn(next.easeOn)
+          }}
+        />
 
         {training ? (
           <label className="flex items-start gap-3 text-detail">
@@ -580,9 +536,6 @@ function RoutineImportForm({
           </label>
         ) : null}
 
-        <p className="text-reading text-ink-muted">
-          {t(original ? 'routineImport.privacy' : 'planImport.privacy')}
-        </p>
         <AiMessage
           text={prompt}
           disabled={request.trim() === ''}
@@ -591,6 +544,9 @@ function RoutineImportForm({
           primary={step === 'describe'}
           onHandedOver={() => setHandedOver(true)}
         />
+        <p className="text-detail text-ink-muted">
+          {t(original ? 'routineImport.privacy' : 'planImport.privacy')}
+        </p>
       </section>
 
       <AiAnswerForm

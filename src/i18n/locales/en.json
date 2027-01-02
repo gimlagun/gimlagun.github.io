@@ -1389,6 +1389,20 @@
   },
   "planImport": {
     "balanceNote": "Balance work",
+    "examplesLabel": "Examples",
+    "answers": "Level, equipment and areas to go easy on",
+    "writeFirst": "First, write what you want.",
+    "examples": {
+      "race": "A Hyrox race in three months",
+      "running": "Get stronger and keep running",
+      "short": "Short sessions of 20 minutes, with variety",
+      "comeback": "Back to training after a long break"
+    },
+    "changeExamples": {
+      "shorter": "Sessions of 30 minutes at most",
+      "legs": "More legs, less chest",
+      "variety": "More variety between sessions"
+    },
     "title": "Create with AI",
     "subtitle": "Tell your AI what you want, bring its answer back and review the plan.",
     "resumed": "Picked up where you left off.",
@@ -1518,14 +1532,12 @@
     "notice": "Say what you want in your own words. You review the new version of {{routine}} here before saving it.",
     "noticeLibrary": "Say what you want in your own words. You save the new version of {{routine}} as a routine of your own.",
     "placeholder": "Turn this into supersets, keep my squats heavy, finish with core...",
-    "examplesLabel": "Examples",
     "examples": {
       "supersets": "Make it fit in 30 minutes with supersets",
       "quiet": "Quiet and without jumps",
       "back": "More back, less chest",
       "circuit": "Turn the end into a circuit"
     },
-    "answers": "Level, equipment and areas to go easy on",
     "privacy": "The message includes this routine: its name, description, exercises, notes and weights. It leaves the app only when you paste or share it.",
     "previewAction": "Preview routine",
     "errorsTitle": "The routine needs a fix",
@@ -1798,7 +1810,7 @@
       },
       "discardConfirm": "Discard your changes to this routine?",
       "see": "See the routine: {{name}}",
-      "askAi": "Something more specific? Ask your AI"
+      "aiBody": "Say it in your own words: with a partner, only EMOMs. An AI you already use writes the routine."
     }
   },
   "sync": {

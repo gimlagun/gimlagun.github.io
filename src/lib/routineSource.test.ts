@@ -344,6 +344,7 @@ describe('buildRoutineChangePrompt', () => {
       sessionMinutes: 45,
       equipment: [],
       experience: 'beginner',
+      easeOn: [],
       notes: '',
       outputLanguage: 'en',
     })

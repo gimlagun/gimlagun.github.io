@@ -1389,6 +1389,20 @@
   },
   "planImport": {
     "balanceNote": "Oreka-lana",
+    "examplesLabel": "Adibideak",
+    "answers": "Maila, materiala eta zaindu beharreko guneak",
+    "writeFirst": "Lehenik, idatzi zer nahi duzun.",
+    "examples": {
+      "race": "Hyrox lasterketa bat hiru hilabete barru",
+      "running": "Indarra irabazi, korrika egiteari utzi gabe",
+      "short": "Saio laburrak, 20 minutukoak, eta askotarikoak",
+      "comeback": "Entrenatzera itzuli, etenaldi luze baten ondoren"
+    },
+    "changeExamples": {
+      "shorter": "Gehienez 30 minutuko saioak",
+      "legs": "Hanka gehiago, bular gutxiago",
+      "variety": "Aniztasun handiagoa saio batetik bestera"
+    },
     "title": "Sortu IArekin",
     "subtitle": "Esan zure IAri zer nahi duzun, ekarri haren erantzuna eta berrikusi plana.",
     "resumed": "Utzi zenuen lekutik jarraitzen duzu.",
@@ -1518,14 +1532,12 @@
     "notice": "Esan zure hitzekin zer nahi duzun. {{routine}} errutinaren bertsio berria hemen berrikusiko duzu, gorde aurretik.",
     "noticeLibrary": "Esan zure hitzekin zer nahi duzun. {{routine}} errutinaren bertsio berria zure errutina gisa gordeko da.",
     "placeholder": "Bihurtu superserie, utzi squatak astun, amaitu corearekin...",
-    "examplesLabel": "Adibideak",
     "examples": {
       "supersets": "30 minututan sartzeko modukoa, superserieekin",
       "quiet": "Zaratarik eta jauzirik gabe",
       "back": "Bizkar gehiago, bular gutxiago",
       "circuit": "Bihurtu amaiera zirkuitu"
     },
-    "answers": "Maila, materiala eta zaindu beharreko guneak",
     "privacy": "Mezuak errutina hau darama: izena, deskribapena, ariketak, oharrak eta pisuak. Itsasten edo partekatzen duzunean bakarrik ateratzen da aplikaziotik.",
     "previewAction": "Errutinaren aurrebista",
     "errorsTitle": "Errutina zuzendu behar da",
@@ -1798,7 +1810,7 @@
       },
       "discardConfirm": "Errutina honetan egindako aldaketak baztertu?",
       "see": "Ikusi errutina: {{name}}",
-      "askAi": "Zerbait zehatzagoa? Eskatu zure IAri"
+      "aiBody": "Esan zure hitzekin: bikoteka, EMOMak bakarrik. Erabiltzen duzun IA batek idazten du errutina."
     }
   },
   "sync": {

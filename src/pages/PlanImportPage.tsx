@@ -3,16 +3,16 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AiAnswerForm } from '@/components/AiAnswerForm'
 import { AiMessage } from '@/components/AiMessage'
+import { AthleteFold, RequestExamples } from '@/components/AiRequest'
 import { BackLink } from '@/components/BackLink'
 import { DraftNotice } from '@/components/DraftNotice'
 import { WeeklyVolume } from '@/components/WeeklyVolume'
 import { NumberInput } from '@/components/NumberInput'
-import { PersonalQuestions } from '@/components/PersonalQuestions'
 import { PlanSourcePreview } from '@/components/PlanSourcePreview'
 import { Question } from '@/components/Question'
 import { TimesPerWeekPicker } from '@/components/TimesPerWeekPicker'
 import { exerciseCatalog, type EquipmentId } from '@/data/exercises'
-import type { ExperienceLevel } from '@/data/planTemplates'
+import type { EaseOnArea, ExperienceLevel } from '@/data/planTemplates'
 import { useConfirm } from '@/hooks/useConfirm'
 import { useFormDraft } from '@/hooks/useFormDraft'
 import { usePlans } from '@/hooks/usePlans'
@@ -49,6 +49,21 @@ import { countEvent } from '@/lib/usage'
 import { buildTrainingSummary } from '@/lib/trainingSummary'
 
 const DRAFT_KEY = 'plan-import'
+
+/** Requests to tap. One that names a time sets it too, or the prompt would ask for two. */
+const CREATE_EXAMPLES = [
+  { text: 'planImport.examples.race' },
+  { text: 'planImport.examples.running' },
+  { text: 'planImport.examples.short', minutes: 20 },
+  { text: 'planImport.examples.comeback' },
+] as const
+
+const CHANGE_EXAMPLES = [
+  { text: 'planImport.changeExamples.shorter', minutes: 30 },
+  { text: 'routineImport.examples.quiet' },
+  { text: 'planImport.changeExamples.legs' },
+  { text: 'planImport.changeExamples.variety' },
+] as const
 
 /** A plan ready for the review, with the ranges the app settled. */
 type Review = { source: PlanSource; fixes: PlanAnswerFix[] }
@@ -185,19 +200,9 @@ function PlanImportForm({
     restored?.experience ?? known.experience,
   )
   const [equipment, setEquipment] = useState<EquipmentId[]>(restored?.equipment ?? known.equipment)
+  const [easeOn, setEaseOn] = useState<EaseOnArea[]>(restored?.easeOn ?? known.easeOn)
   const [notes, setNotes] = useState(
-    () =>
-      restored?.notes ??
-      [
-        known.easeOn.length > 0
-          ? `${t('planGenerator.easeOn')}: ${known.easeOn
-              .map((area) => t(`planGenerator.easeOnAreas.${area}`))
-              .join(', ')}`
-          : null,
-        known.balance ? t('planImport.balanceNote') : null,
-      ]
-        .filter(Boolean)
-        .join('\n'),
+    restored?.notes ?? (known.balance ? t('planImport.balanceNote') : ''),
   )
 
   const [includeTraining, setIncludeTraining] = useState(restored?.includeTraining ?? false)
@@ -233,6 +238,7 @@ function PlanImportForm({
       sessionMinutes,
       experience,
       equipment,
+      easeOn,
       notes,
       includeTraining,
       answer,
@@ -303,10 +309,10 @@ function PlanImportForm({
       timesPerWeek,
       sessionMinutes,
       equipment,
-      easeOn: known.easeOn,
+      easeOn,
       ...(known.balance ? { balance: true } : {}),
     }),
-    [experience, timesPerWeek, sessionMinutes, equipment, known],
+    [experience, timesPerWeek, sessionMinutes, equipment, easeOn, known],
   )
 
   /** The plan as the review shows it, for its volume and for asking for a change. */
@@ -332,6 +338,7 @@ function PlanImportForm({
     sessionMinutes,
     equipment,
     experience,
+    easeOn,
     notes,
     outputLanguage: language,
     training: includeTraining ? training : null,
@@ -465,6 +472,17 @@ function PlanImportForm({
             placeholder={t(plan ? 'planImport.changePlaceholder' : 'planImport.goalPlaceholder')}
             className={`${inputField} min-h-20 py-3`}
           />
+          <RequestExamples
+            examples={(plan ? CHANGE_EXAMPLES : CREATE_EXAMPLES).map(({ text, ...example }) => ({
+              text: t(text),
+              onChoose: () => {
+                setGoal(t(text))
+                if ('minutes' in example) {
+                  setSessionMinutes(example.minutes)
+                }
+              },
+            }))}
+          />
         </div>
 
         <Question label={t('plans.timesHeading')}>
@@ -481,17 +499,13 @@ function PlanImportForm({
           />
         </div>
 
-        <PersonalQuestions
-          answers={{ experience, equipment, easeOn: null, otherCardio: null, balance: null }}
-          onChange={(patch) => {
-            if (patch.experience) {
-              setExperience(patch.experience)
-            }
-            if (patch.equipment) {
-              setEquipment(patch.equipment)
-            }
+        <AthleteFold
+          answers={{ experience, equipment, easeOn }}
+          onChange={(next) => {
+            setExperience(next.experience)
+            setEquipment(next.equipment)
+            setEaseOn(next.easeOn)
           }}
-          only={['experience', 'equipment']}
         />
 
         <div className="flex flex-col gap-1.5">
@@ -589,7 +603,7 @@ function PlanImportForm({
           onEdit={(key, edit) => setSwaps((previous) => addPlanEdit(previous, key, edit))}
           onUndoEdit={(key) => setSwaps((previous) => undoPlanEdit(previous, key))}
           swapOptions={swapOptions}
-          answers={{ experience, sessionMinutes, equipment, easeOn: known.easeOn }}
+          answers={{ experience, sessionMinutes, equipment, easeOn }}
           volume={
             reviewed ? (
               <WeeklyVolume

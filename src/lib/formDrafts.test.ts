@@ -131,6 +131,7 @@ describe('plan preview drafts', () => {
       sessionMinutes: 45,
       experience: 'beginner',
       equipment: ['dumbbell'],
+      easeOn: ['knees'],
       notes: '',
       answer: '',
       reviewing: false,
@@ -144,6 +145,7 @@ describe('plan preview drafts', () => {
     expect(isPlanImportDraft({ ...draft, sessionMinutes: 0 })).toBe(false)
     expect(isPlanImportDraft({ ...draft, experience: 'expert' })).toBe(false)
     expect(isPlanImportDraft({ ...draft, equipment: ['spaceship'] })).toBe(false)
+    expect(isPlanImportDraft({ ...draft, easeOn: ['ego'] })).toBe(false)
     expect(isPlanImportDraft({ ...draft, overrides: { a: 1 } })).toBe(false)
     expect(isPlanImportDraft({ ...draft, answer: undefined })).toBe(false)
   })

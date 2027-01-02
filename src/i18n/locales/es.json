@@ -1389,6 +1389,20 @@
   },
   "planImport": {
     "balanceNote": "Trabajo de equilibrio",
+    "examplesLabel": "Ejemplos",
+    "answers": "Nivel, equipamiento y zonas que cuidar",
+    "writeFirst": "Primero escribe qué quieres.",
+    "examples": {
+      "race": "Una carrera Hyrox dentro de tres meses",
+      "running": "Ganar fuerza sin dejar de correr",
+      "short": "Sesiones cortas, de 20 minutos, y variadas",
+      "comeback": "Volver a entrenar después de un parón largo"
+    },
+    "changeExamples": {
+      "shorter": "Sesiones de 30 minutos como mucho",
+      "legs": "Más pierna y menos pecho",
+      "variety": "Más variedad entre sesiones"
+    },
     "title": "Crear con IA",
     "subtitle": "Cuéntale a tu IA lo que quieres, trae su respuesta y revisa el plan.",
     "resumed": "Continúas donde lo dejaste.",
@@ -1518,14 +1532,12 @@
     "notice": "Di lo que quieres con tus palabras. Aquí revisas la nueva versión de {{routine}} antes de guardarla.",
     "noticeLibrary": "Di lo que quieres con tus palabras. La nueva versión de {{routine}} se guarda como una rutina tuya.",
     "placeholder": "Pásala a superseries, mantén pesadas las sentadillas, acaba con core...",
-    "examplesLabel": "Ejemplos",
     "examples": {
       "supersets": "Que quepa en 30 minutos con superseries",
       "quiet": "Sin ruido y sin saltos",
       "back": "Más espalda y menos pecho",
       "circuit": "Convierte el final en un circuito"
     },
-    "answers": "Nivel, equipamiento y zonas que cuidar",
     "privacy": "El mensaje incluye esta rutina: su nombre, descripción, ejercicios, notas y pesos. Solo sale de la app cuando lo pegas o lo compartes.",
     "previewAction": "Previsualizar rutina",
     "errorsTitle": "Hay que corregir la rutina",
@@ -1798,7 +1810,7 @@
       },
       "discardConfirm": "¿Descartar tus cambios en esta rutina?",
       "see": "Ver la rutina: {{name}}",
-      "askAi": "¿Algo más concreto? Pídeselo a tu IA"
+      "aiBody": "Cuéntalo con tus palabras: en pareja, solo EMOM. Una IA que ya uses escribe la rutina."
     }
   },
   "sync": {
