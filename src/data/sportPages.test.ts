@@ -25,8 +25,8 @@ describe('sport pages', () => {
       'racket-strength',
       'racket-strength-home',
       'all-sports-strength',
-      'jump-power',
       'jump-and-land',
+      'jump-power',
     ])
     expect(sportPageById('padel-and-tennis')?.plans.map(({ id }) => id)).toEqual([
       'padel-and-tennis',
