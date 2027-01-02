@@ -2,9 +2,9 @@
 // She is posed facing left with the racket in her left hand, which is the one near the viewer, and the
 // whole picture is then mirrored: she ends up right-handed and facing right.
 import { add, cross, lerp, unit, type Gear, type V3 } from '@/lib/character/body'
-import { draw, projector, type Shape } from '@/lib/character/draw'
+import { draw, projector } from '@/lib/character/draw'
 import { perform, type Key } from '@/lib/character/perform'
-import { blend, line, stripOf } from './shared'
+import { line, paintFigure, stripOf } from './shared'
 
 const camera = { yaw: 20, pitch: 12 }
 const cam = projector(camera)
@@ -27,7 +27,7 @@ const key: Key = {
   heels: { L: 38 },
 }
 
-const gear: (Gear & { paint: 'frame' | 'strings' | 'grip' | 'band' })[] = []
+const gear: (Gear & { paint: 'frame' | 'strings' | 'grip' | 'band'; far?: boolean })[] = []
 const body = perform({ keys: [key], onBall: ['L'], grips: true }, 0)
 
 // The racket goes on from the hand, up and forward. Its strings face the net and a little the viewer.
@@ -64,7 +64,7 @@ gear.push({ kind: 'rod', a: on(-0.07, 0), b: on(0.16, 0), r: 0.017, back: 0.03, 
 for (const side of ['L', 'R'] as const) {
   const { mid, end } = body.arms[side]
   const [a, b] = [lerp(mid, end, 0.78), lerp(mid, end, 0.94)]
-  gear.push({ kind: 'rod', a, b, r: 0.037, back: -0.08, paint: 'band' })
+  gear.push({ kind: 'rod', a, b, r: 0.037, back: -0.08, paint: 'band', far: side === 'R' })
 }
 body.gear = gear
 
@@ -125,29 +125,8 @@ export const dark: Colors = {
 const strip = stripOf(body, cam)
 const shapes = draw(body, camera)
 
-const PARTS: [RegExp, keyof Colors][] = [
-  [/^(seat|short)/, 'shorts'],
-  [/^shirt/, 'shirt'],
-  [/^front/, 'front'],
-  [/^sleeve/, 'sleeve'],
-  [/^shoe/, 'shoe'],
-  [/^(bun|hair)/, 'hair'],
-]
-
-function figure(colors: Colors): string {
-  const paint = ({ id, d, stroke }: Shape): string => {
-    const piece = gear[Number(/^gear(\d+)/.exec(id)?.[1] ?? -1)]
-    let fill = colors[piece?.paint ?? PARTS.find(([part]) => part.test(id))?.[1] ?? 'skin']
-    // The limbs on the far side are paler.
-    if (/^(thigh|short|shin|shoe|sleeve|upper|fore)R$/.test(id) || id === `gear${gear.length - 1}`)
-      fill = blend(fill, colors.far, 0.3)
-    const edge = stroke ? ` stroke="${fill}" stroke-width="${stroke}" stroke-linejoin="round"` : ''
-    return `<path d="${d}" fill="${fill}"${edge}/>`
-  }
-  const headband = line(strip(0.045, -60, 200, 0.106), colors.band, 0.034, 'butt')
-  const last = Math.max(...shapes.map(({ id }, i) => (/^(hair|face|nose|neck)$/.test(id) ? i : -1)))
-  return shapes.map((shape, i) => paint(shape) + (i === last ? headband : '')).join('\n')
-}
+const figure = (colors: Colors) =>
+  paintFigure(shapes, gear, colors, line(strip(0.045, -60, 200, 0.106), colors.band, 0.034, 'butt'))
 
 /** A line through places on the court, in metres. */
 const path = (...points: V3[]) =>

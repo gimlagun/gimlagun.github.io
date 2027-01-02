@@ -41,6 +41,7 @@ describe('SportPage', () => {
   })
 
   it.each([
+    ['running', 'running'],
     ['skiing', 'skiing'],
     ['padel-and-tennis', 'tennis'],
   ])('has a picture of %s for each theme, and both files exist', (sport, picture) => {

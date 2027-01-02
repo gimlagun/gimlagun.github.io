@@ -2,6 +2,7 @@
 // Run it again when the character or its colors change, and commit what it writes.
 //   npx vite-node tools/sportPictures.ts
 import { mkdirSync, writeFileSync } from 'node:fs'
+import * as road from './sportPictures/running'
 import * as ski from './sportPictures/skiing'
 import * as court from './sportPictures/tennis'
 
@@ -16,3 +17,5 @@ save('skiing', ski.skiing(ski.light))
 save('skiing-dark', ski.skiing(ski.dark))
 save('tennis', court.tennis(court.light))
 save('tennis-dark', court.tennis(court.dark))
+save('running', road.running(road.light))
+save('running-dark', road.running(road.dark))

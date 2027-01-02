@@ -51,6 +51,7 @@ export const sportPageTexts: Record<SportPageId, SportPageText> = {
       es: 'Una o dos veces por semana, lejos de tus carreras más duras y nunca el día antes de competir. Empieza bastante antes de una fecha importante, porque los ejercicios nuevos dejan agujetas.',
       eu: 'Astean behin edo bitan, korrika-saio gogorrenetatik urrun eta inoiz ez lasterketa baten aurreko egunean. Hasi data garrantzitsu bat baino dezente lehenago, ariketa berriek giharretako mina uzten baitute.',
     },
+    picture: 'running',
   },
   cycling: {
     title: {
