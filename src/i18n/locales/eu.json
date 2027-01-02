@@ -189,7 +189,6 @@
     "blocksHeading": "Blokeak",
     "notFound": "Ez da errutina aurkitu",
     "backToRoutines": "Itzuli errutinetara",
-    "new": "Errutina berria",
     "library": "Liburutegia",
     "perSide": "aldeko",
     "start": "Hasi",
@@ -1126,6 +1125,7 @@
     "plans": "Prest dauden planak",
     "routines": "Errutinak",
     "filter": "Iragazi errutina hauek liburutegian",
+    "alsoUseful": "Hauek ere baliagarriak",
     "stage": "Zein unetan zaude?",
     "dose": "Zenbat",
     "certainties": {

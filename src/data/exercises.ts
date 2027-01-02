@@ -3401,7 +3401,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     equipment: ['bodyweight'],
     pattern: 'mobility',
     level: 1,
-    name: { en: 'Inchworm', es: 'Oruga', eu: 'Harra' },
+    name: { en: 'Inchworm', es: 'Oruga', eu: 'Beldarra' },
     description: {
       en: 'Bend down, walk the hands forward to a plank and walk them back to stand up.',
       es: 'Inclínate, camina con las manos hasta la plancha y vuelve hasta ponerte de pie.',

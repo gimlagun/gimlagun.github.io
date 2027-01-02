@@ -189,7 +189,6 @@
     "blocksHeading": "Blocks",
     "notFound": "Routine not found",
     "backToRoutines": "Back to routines",
-    "new": "New routine",
     "library": "Library",
     "perSide": "per side",
     "start": "Start",
@@ -1126,6 +1125,7 @@
     "plans": "Ready-made plans",
     "routines": "Routines",
     "filter": "Filter these routines in the library",
+    "alsoUseful": "Also useful",
     "stage": "Where are you now?",
     "dose": "How much",
     "certainties": {

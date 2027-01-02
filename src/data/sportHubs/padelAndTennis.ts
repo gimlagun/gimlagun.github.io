@@ -291,6 +291,13 @@ export const padelAndTennisHub: SportHub = {
     es: 'Unos minutos para la parte alta de la espalda y las caderas, que giran en cada golpe. Las dos rutinas escritas para pádel y tenis empiezan así.',
     eu: 'Minutu batzuk bizkarraren goialderako eta aldaketarako, kolpe bakoitzean biratzen baitute. Padelerako eta tenisarako idatzitako bi errutinak horrela hasten dira.',
   },
+  alsoUseful: [
+    'power-basics',
+    'functional-lower',
+    'shoulders-and-calves-care',
+    'easy-intervals',
+    'bodyweight-cardio',
+  ],
   variantsTitle: {
     en: 'For your way of playing',
     es: 'Según tu forma de jugar',

@@ -91,6 +91,15 @@ export function SportPage() {
         </Link>
       </div>
 
+      {page.alsoUseful.length > 0 ? (
+        <RoutineRows
+          id="sport-also-useful"
+          title={t('sportPage.alsoUseful')}
+          routines={page.alsoUseful}
+          librarySearch={librarySearch}
+        />
+      ) : null}
+
       {page.hub ? <SportAnswers hub={page.hub} /> : null}
     </div>
   )

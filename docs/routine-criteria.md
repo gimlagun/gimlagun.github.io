@@ -287,7 +287,7 @@ What the page of the sport (`src/data/sportHubs/padelAndTennis.ts`) says beyond 
 - **Strength, jumps and trunk work make tennis players stronger and quicker.** In 23 trials of 743 players, serve speed, agility, sprints and strength improved, and the
   accuracy of the serve did not clearly [109]. Jumps did most for serve speed and sprints, trunk work for agility, and strength work for strength, but less for agility. Twice a week was typical. The middle average age
   was 15.5, so for adults who play for fun it is a hint. Serve speed and power improved more in those over 18.
-- **Agility needs no routine of its own here.** It improves with the rest, `racket-strength-home` opens with side steps, and `jump-and-land`, now for both sports too, has the landings.
+- **Agility needs no routine of its own here.** It improves with the rest, `racket-strength-home` opens with side steps, and `jump-and-land`, now for both sports too, has the landings. `jump-power` is the step after it.
 - **Intervals work, and matches already give some.** In 31 men who compete, six weeks of intervals or repeated sprints raised VO2max by 5 to 6% [110]. An hour of singles had men of about 45 at 148 to 150 beats per minute, at
   any level [111]. In 12 people, singles asked more of the heart than doubles or padel, which were alike [112]. So cardio comes last, for who plays little or loses their breath. The dose is our choice.
 - **Playing does not make you stronger,** as far as one small trial tells: 12 weeks of padel once a week improved the balance of adult football players, not their strength [113].

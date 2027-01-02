@@ -233,9 +233,9 @@ describe('RoutineImportPage', () => {
       renderAt('/routines/import')
 
       expect(screen.getByRole('heading', { level: 1, name: 'Create with AI' })).toBeInTheDocument()
-      expect(screen.getByRole('link', { name: 'Make me a routine' })).toHaveAttribute(
+      expect(screen.getByRole('link', { name: 'Back to routines' })).toHaveAttribute(
         'href',
-        '/routines/generate',
+        '/routines',
       )
       expect(screen.getByLabelText('Minutes per session')).toHaveValue('45')
       expect(screen.getByRole('button', { name: 'Copy prompt' })).toBeDisabled()

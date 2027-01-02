@@ -29,7 +29,7 @@ it('has the Basque voice on, says when its download fails, and what it weighs wh
   expect(voice).toBeEnabled()
   expect(voice).toBeChecked()
   expect(await screen.findByText(/Ezin izan da ahotsa deskargatu/)).toBeInTheDocument()
-  expect(fetch).toHaveBeenCalledExactlyOnceWith('/voice/eu-6.pack')
+  expect(fetch).toHaveBeenCalledExactlyOnceWith('/voice/eu-7.pack')
 
   fireEvent.click(voice)
   expect(readVoiceEnabled()).toBe(false)

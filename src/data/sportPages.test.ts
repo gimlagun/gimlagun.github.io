@@ -26,10 +26,23 @@ describe('sport pages', () => {
       'racket-strength-home',
       'all-sports-strength',
       'jump-and-land',
+      'jump-power',
     ])
     expect(sportPageById('padel-and-tennis')?.plans.map(({ id }) => id)).toEqual([
       'padel-and-tennis',
     ])
+  })
+
+  it('adds real routines for anyone, which keep no sport of their own', () => {
+    for (const id of sportPageIds) {
+      const page = sportPageById(id)
+      const ids = page?.hub?.alsoUseful ?? []
+      expect(page?.alsoUseful.map((routine) => routine.id)).toEqual(ids)
+      for (const { id: usefulId, sports } of page?.alsoUseful ?? []) {
+        expect(sports, usefulId).toEqual([])
+      }
+    }
+    expect(sportPageById('padel-and-tennis')?.alsoUseful).toHaveLength(5)
   })
 
   it('finds the page of a sport, and none for those without one', () => {

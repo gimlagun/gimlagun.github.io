@@ -189,7 +189,6 @@
     "blocksHeading": "Bloques",
     "notFound": "Rutina no encontrada",
     "backToRoutines": "Volver a las rutinas",
-    "new": "Nueva rutina",
     "library": "Biblioteca",
     "perSide": "por lado",
     "start": "Empezar",
@@ -1126,6 +1125,7 @@
     "plans": "Planes preparados",
     "routines": "Rutinas",
     "filter": "Filtrar estas rutinas en la biblioteca",
+    "alsoUseful": "También te sirven",
     "stage": "¿En qué momento estás?",
     "dose": "Cuánto",
     "certainties": {

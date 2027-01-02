@@ -115,6 +115,10 @@ describe('the installed app', () => {
     )
     const { unmount } = render(home)
     expect(screen.queryByRole('link', { name: 'Paste a link' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Create with AI' })).toHaveAttribute(
+      'href',
+      '/routines/import?create',
+    )
     unmount()
 
     stubNavigator('standalone', true)
