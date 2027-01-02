@@ -31,6 +31,8 @@ export type SportHub = {
   mobility: LocalizedText
   /** Only for a sport whose mobility deserves more than the text. */
   mobilityTraining?: { exerciseIds: string[]; links: SportLink[] }
+  /** Library routines for anyone that help in the sport too. A sport tag would rank them lower for everyone else. */
+  alsoUseful?: string[]
   variantsTitle: LocalizedText
   variants: { name: LocalizedText; text: LocalizedText }[]
   sportDay: LocalizedText

@@ -465,7 +465,7 @@ export const functionalRoutines: DefaultRoutine[] = [
     id: 'jump-power',
     category: 'functional',
     levels: ['intermediate'],
-    sports: ['basketball', 'football', 'skiing'],
+    sports: ['basketball', 'football', 'skiing', 'tennis', 'padel'],
     equipment: ['box', 'bodyweight', 'kettlebell', 'medicine-ball', 'dumbbell', 'wall'],
     name: { en: 'Jump power', es: 'Potencia de salto', eu: 'Jauzi-potentzia' },
     purpose: {

@@ -69,6 +69,20 @@ describe('SportPage', () => {
     for (const source of sources) expect(existsSync(`public${source}`)).toBe(true)
   })
 
+  it('lists the routines for anyone apart from those of the sport', () => {
+    open('/sports/padel-and-tennis')
+    const useful = screen.getByRole('region', { name: 'Also useful' })
+    expect(within(useful).getAllByRole('listitem')).toHaveLength(5)
+    const own = screen.getByRole('region', { name: 'Routines' })
+    expect(within(own).getByRole('link', { name: 'Jump power' })).toBeInTheDocument()
+    expect(within(own).queryByRole('link', { name: 'Power basics' })).toBeNull()
+  })
+
+  it('has no list of other routines where the sport names none', () => {
+    open('/sports/skiing')
+    expect(screen.queryByRole('region', { name: 'Also useful' })).toBeNull()
+  })
+
   it('keeps the short texts of a sport without a hub', () => {
     open('/sports/cycling')
     expect(screen.getByRole('heading', { name: 'How strength helps' })).toBeInTheDocument()

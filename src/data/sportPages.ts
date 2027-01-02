@@ -280,6 +280,8 @@ export type SportPage = SportPageText & {
   plans: LibraryPlan[]
   /** Those written only for the sport first, then those that it shares with others. */
   routines: DefaultRoutine[]
+  /** Those for anyone that help in the sport too, in the order of its hub. */
+  alsoUseful: DefaultRoutine[]
 }
 
 export function sportPageById(id: string | undefined): SportPage | undefined {
@@ -290,13 +292,17 @@ export function sportPageById(id: string | undefined): SportPage | undefined {
   const isForSport = (ids: readonly SportId[]) => ids.some((sport) => sports.includes(sport))
   const routines = defaultRoutines.filter((routine) => isForSport(routine.sports))
   const isOwn = (routine: DefaultRoutine) => routine.sports.every((sport) => sports.includes(sport))
+  const text = sportPageTexts[pageId]
   return {
-    ...sportPageTexts[pageId],
+    ...text,
     id: pageId,
     sports,
     plans: libraryPlans.filter(
       (plan) => libraryPlanGroup(plan) === 'sport' && isForSport(libraryPlanSports(plan)),
     ),
     routines: [...routines.filter(isOwn), ...routines.filter((routine) => !isOwn(routine))],
+    alsoUseful: (text.hub?.alsoUseful ?? []).flatMap(
+      (usefulId) => defaultRoutines.find((routine) => routine.id === usefulId) ?? [],
+    ),
   }
 }
