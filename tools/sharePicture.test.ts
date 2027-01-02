@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { defaultRoutines, libraryRoutine } from '@/data/defaultRoutines'
 import { lightTheme, withPlainColors } from './plainColors'
-import { equipmentLines, pictureExercise, sharePictureSvg } from './sharePicture'
+import { equipmentLines, homePictureSvg, pictureExercise, sharePictureSvg } from './sharePicture'
 
 const measure = (text: string, size: number) => text.length * size * 0.5
 const bounds = () => ({ x: -1, y: -2, width: 2, height: 2 })
@@ -22,6 +22,12 @@ describe('share pictures', () => {
     expect(svg).toContain('· 1 exercise<')
     expect(sharePictureSvg(routine, 'eu', theme, measure, bounds)).toContain('· ariketa 1<')
     expect(svg).not.toMatch(/var\(|color-mix\(/)
+  })
+
+  it('asks the question of the home in each language', () => {
+    expect(homePictureSvg('en', theme, measure, bounds)).toContain('>What do you')
+    expect(homePictureSvg('es', theme, measure, bounds)).toContain('>¿Qué quieres')
+    expect(homePictureSvg('eu', theme, measure, bounds)).toContain('>Zer entrenatu')
   })
 
   it('breaks equipment between items and counts what does not fit', () => {

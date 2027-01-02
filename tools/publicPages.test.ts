@@ -66,13 +66,18 @@ describe('public pages', () => {
     )
   })
 
-  it('keeps the general picture on a page without its own', () => {
-    const page = publicPageHtml(
-      html,
-      { path: '/about', language: 'en', title: 'About', description: 'What it is' },
-      '',
-    )
-    expect(page).toContain(`content="${site}/share.png"`)
+  it('has the general picture in its language on a page without its own', () => {
+    const pictureOf = (language: Language) =>
+      publicPageHtml(
+        html,
+        { path: '/about', language, title: 'About', description: 'What it is' },
+        '',
+      ).match(/property="og:image"\s+content="([^"]*)"/)?.[1]
+    expect(languages.map(pictureOf)).toEqual([
+      `${site}/share.png`,
+      `${site}/share.es.png`,
+      `${site}/share.eu.png`,
+    ])
   })
 
   it('speaks its language, and links to the page in the others', () => {

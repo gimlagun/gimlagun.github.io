@@ -20,6 +20,12 @@ const texts: Record<Language, { exercises: (count: number) => string; more: stri
   es: { exercises: (count) => `${count} ${count === 1 ? 'ejercicio' : 'ejercicios'}`, more: 'más' },
   eu: { exercises: (count) => (count === 1 ? 'ariketa 1' : `${count} ariketa`), more: 'gehiago' },
 }
+/** What the app asks on its first screen. */
+const homeTitles: Record<Language, string> = {
+  en: en.home.starterTitle,
+  es: es.home.starterTitle,
+  eu: eu.home.starterTitle,
+}
 const equipmentLabels = {
   en: en.catalog.equipment,
   es: es.catalog.equipment,
@@ -87,7 +93,17 @@ export function pictureExercise(routine: DefaultRoutine): string {
   return id
 }
 
-/** The picture of a library routine for link previews, as an SVG in the style of `share.png`. */
+/** The picture of every page without its own, as an SVG. */
+export function homePictureSvg(
+  language: Language,
+  theme: ReadonlyMap<string, string>,
+  measure: Measure,
+  bounds: Bounds,
+): string {
+  return pictureSvg(homeTitles[language], [], 'air-squat', theme, measure, bounds)
+}
+
+/** The picture of a library routine for link previews, as an SVG. */
 export function sharePictureSvg(
   routine: DefaultRoutine,
   language: Language,
@@ -104,7 +120,19 @@ export function sharePictureSvg(
       texts[language].more,
     ),
   ]
-  const title = fitTitle(routine.name[language], measure, 3)
+  return pictureSvg(routine.name[language], facts, pictureExercise(routine), theme, measure, bounds)
+}
+
+/** The logo, a title and facts beside the figure of an exercise. */
+function pictureSvg(
+  name: string,
+  facts: string[],
+  catalogId: string,
+  theme: ReadonlyMap<string, string>,
+  measure: Measure,
+  bounds: Bounds,
+): string {
+  const title = fitTitle(name, measure, 3)
   const lineHeight = title.size * 1.1
   const factHeight = FACT_SIZE * 1.4
 
@@ -116,7 +144,7 @@ export function sharePictureSvg(
 
   // The app frames the whole movement. Here the pose fills the space, whatever it is.
   const drawing = withPlainColors(
-    renderToStaticMarkup(<ExerciseFigure catalogId={pictureExercise(routine)} label="" still />),
+    renderToStaticMarkup(<ExerciseFigure catalogId={catalogId} label="" still />),
     theme,
   ).replace(/^<svg[^>]*>|<\/svg>$/g, '')
   const box = bounds(drawing)
