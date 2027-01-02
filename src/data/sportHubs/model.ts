@@ -29,9 +29,13 @@ export type SportHub = {
   /** Three to five, the most important first. */
   qualities: SportQuality[]
   mobility: LocalizedText
+  /** Only for a sport whose mobility deserves more than the text. */
+  mobilityTraining?: { exerciseIds: string[]; links: SportLink[] }
   variantsTitle: LocalizedText
   variants: { name: LocalizedText; text: LocalizedText }[]
   sportDay: LocalizedText
+  /** What an easy cardio day is in this sport, if it has a name of its own. */
+  cardioDay?: LocalizedText
   weeks: { name: LocalizedText; days: SportDay[] }[]
   questions: { question: LocalizedText; answer: LocalizedText; links?: SportLink[] }[]
   /** What was studied. `sources` are places in the list below, from 1. */

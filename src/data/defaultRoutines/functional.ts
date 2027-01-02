@@ -716,7 +716,7 @@ export const functionalRoutines: DefaultRoutine[] = [
     id: 'balance-basics',
     category: 'functional',
     levels: ['beginner'],
-    sports: ['hiking', 'skiing', 'surfing'],
+    sports: ['hiking', 'skiing', 'surfing', 'running'],
     equipment: ['bodyweight'],
     name: {
       en: 'Balance basics',

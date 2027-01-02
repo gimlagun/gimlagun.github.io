@@ -88,6 +88,27 @@ function HubExercise({ exerciseId }: { exerciseId: string }) {
   )
 }
 
+/** Exercises to open in place, and the routines that have them. */
+function HubPractice({ exerciseIds, links }: { exerciseIds: string[]; links: SportLink[] }) {
+  const { t } = useTranslation()
+  return (
+    <>
+      <ul
+        aria-label={t('sportPage.exercises')}
+        className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface-raised"
+      >
+        {exerciseIds.map((id) => (
+          <HubExercise key={id} exerciseId={id} />
+        ))}
+      </ul>
+      <div>
+        <p className="text-detail font-semibold">{t('sportPage.startWith')}</p>
+        <HubLinks links={links} />
+      </div>
+    </>
+  )
+}
+
 const dayLook: Record<SportDay, string> = {
   sport: 'border-ink bg-ink text-surface',
   strength: 'border-effort bg-effort-soft',
@@ -101,6 +122,11 @@ export function SportTraining({ hub, rule }: { hub: SportHub; rule: LocalizedTex
   const { t } = useTranslation()
   const text = useText()
   const [stageId, setStageId] = useState<string | null>(null)
+  const dayName = (day: SportDay) => {
+    if (day === 'sport') return text(hub.sportDay)
+    if (day === 'cardio' && hub.cardioDay) return text(hub.cardioDay)
+    return t(`sportPage.days.${day}`)
+  }
   const stage = hub.stages.find(({ id }) => id === stageId)
 
   return (
@@ -136,18 +162,7 @@ export function SportTraining({ hub, rule }: { hub: SportHub; rule: LocalizedTex
                   <dd>{text(quality.dose)}</dd>
                 </div>
               </dl>
-              <ul
-                aria-label={t('sportPage.exercises')}
-                className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface-raised"
-              >
-                {quality.exerciseIds.map((id) => (
-                  <HubExercise key={id} exerciseId={id} />
-                ))}
-              </ul>
-              <div>
-                <p className="text-detail font-semibold">{t('sportPage.startWith')}</p>
-                <HubLinks links={quality.links} />
-              </div>
+              <HubPractice exerciseIds={quality.exerciseIds} links={quality.links} />
               <Disclosure
                 summary={t(`sportPage.certainties.${quality.certainty}`)}
                 summaryClassName="min-h-11 text-detail text-ink-muted"
@@ -160,6 +175,7 @@ export function SportTraining({ hub, rule }: { hub: SportHub; rule: LocalizedTex
         <p className="mt-3 text-reading">
           <strong className="font-semibold">{t('sportPage.mobility')}</strong> {text(hub.mobility)}
         </p>
+        {hub.mobilityTraining ? <HubPractice {...hub.mobilityTraining} /> : null}
       </HubSection>
 
       {hub.variants.length > 0 ? (
@@ -185,7 +201,7 @@ export function SportTraining({ hub, rule }: { hub: SportHub; rule: LocalizedTex
                   key={index}
                   className={`rounded-lg border px-2.5 py-1 text-detail ${dayLook[day]}`}
                 >
-                  {day === 'sport' ? text(hub.sportDay) : t(`sportPage.days.${day}`)}
+                  {dayName(day)}
                 </li>
               ))}
             </ol>

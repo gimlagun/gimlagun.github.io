@@ -3,6 +3,7 @@ import type { LocalizedText, SportId } from './exercises'
 import { libraryPlanGroup, libraryPlans, libraryPlanSports, type LibraryPlan } from './libraryPlans'
 import type { SportHub } from './sportHubs/model'
 import { padelAndTennisHub } from './sportHubs/padelAndTennis'
+import { runningHub } from './sportHubs/running'
 import { skiingHub } from './sportHubs/skiing'
 import { sportPageIds, type SportPageId } from './sportsWithRoutines'
 
@@ -27,31 +28,22 @@ export type SportPageText = {
 export const sportPageTexts: Record<SportPageId, SportPageText> = {
   running: {
     title: {
-      en: 'Strength training for runners',
-      es: 'Entrenamiento de fuerza para corredores',
-      eu: 'Korrikalarientzako indar-entrenamendua',
+      en: 'Training for runners',
+      es: 'Entrenamiento para corredores',
+      eu: 'Korrikalarientzako entrenamendua',
     },
     intro: {
-      en: 'Strength days and running sessions, at the gym or at home, from your first minutes of running to races of 10 km or more.',
-      es: 'Días de fuerza y sesiones de carrera, en el gimnasio o en casa, desde tus primeros minutos corriendo hasta carreras de 10 km o más.',
-      eu: 'Indar-egunak eta korrika-saioak, gimnasioan edo etxean, korrikako lehen minutuetatik 10 km-ko edo gehiagoko lasterketetara.',
-    },
-    why: {
-      en: 'In studies, runners who added heavy strength work used less energy at the same pace and did better in time trials. Light weights did not show the same.',
-      es: 'En los estudios, quienes añadieron fuerza con cargas altas gastaban menos energía al mismo ritmo y mejoraron en pruebas contrarreloj. Con cargas ligeras no se vio lo mismo.',
-      eu: 'Ikerketetan, karga handiekin indarra landu zuten korrikalariek energia gutxiago erabili zuten erritmo berean, eta hobetu egin zuten erlojupeko probetan. Karga arinekin ez zen gauza bera ikusi.',
-    },
-    train: {
-      en: 'Heavy leg lifts, work on one leg, calves, and a few jumps once you land well. Without a gym, working one leg at a time makes your own weight harder.',
-      es: 'Ejercicios de pierna con carga alta, trabajo a una pierna, gemelos y unos pocos saltos cuando ya aterrizas bien. Sin gimnasio, trabajar a una pierna hace más exigente tu propio peso.',
-      eu: 'Hanketako ariketak karga handiarekin, hanka bakarreko lana, bikiak eta jauzi gutxi batzuk, ondo lurreratzen ikasi ondoren. Gimnasiorik gabe, hanka bakarrean lan egiteak gogorragoa egiten du zure pisua.',
+      en: 'Everything around your runs: strength, power, mobility, balance and agility, from your first minutes to races of 10 km or more.',
+      es: 'Todo lo que rodea a tus carreras: fuerza, potencia, movilidad, equilibrio y agilidad, desde los primeros minutos hasta los 10 km o más.',
+      eu: 'Korrikaz gain behar duzun guztia: indarra, potentzia, mugikortasuna, oreka eta arintasuna, lehen minutuetatik 10 km-ra edo gehiagora.',
     },
     when: {
-      en: 'Once or twice a week, away from your hardest runs and not the day before a race. Start well before a key date, because new exercises leave your legs sore.',
-      es: 'Una o dos veces por semana, lejos de tus carreras más duras y nunca el día antes de competir. Empieza bastante antes de una fecha importante, porque los ejercicios nuevos dejan agujetas.',
-      eu: 'Astean behin edo bitan, korrika-saio gogorrenetatik urrun eta inoiz ez lasterketa baten aurreko egunean. Hasi data garrantzitsu bat baino dezente lehenago, ariketa berriek giharretako mina uzten baitute.',
+      en: 'Leave a day between strength and your hard or long runs, before and after. An easy run fits next to it. Without room for that, do both on the same day.',
+      es: 'Deja un día entre la fuerza y tus carreras duras o largas, antes y después. Un rodaje suave sí cabe al lado. Si no te caben, haz las dos cosas el mismo día.',
+      eu: 'Utzi egun bat indarraren eta korrika-saio gogor edo luzeen artean, aurretik eta ondoren. Korrikaldi lasai bat ondoan egin daiteke. Lekurik ez baduzu, egin biak egun berean.',
     },
     picture: 'running',
+    hub: runningHub,
   },
   cycling: {
     title: {

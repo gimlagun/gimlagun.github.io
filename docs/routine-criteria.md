@@ -301,6 +301,28 @@ What the page of the sport (`src/data/sportHubs/padelAndTennis.ts`) says beyond 
 - **People play all year,** so "Where are you now?" goes by how often they play, and by a tournament near. Published guides ask for two or three strength days, and one in weeks of competition [120, 121]. That agrees with
   what is known about [keeping strength](#skiing-during-the-season). One free day on each side of a match is our advice.
 
+### Running
+
+What the page of the sport (`src/data/sportHubs/running.ts`) says beyond the routines, and how sure it is. Searched on 2027-01-02:
+
+- **Strength helps who runs for fun too, a little.** In 41 women, 30 minutes a week were enough to last longer on a treadmill, without a better economy [124]. In 20 people of middle age, weights and jumps lowered
+  the energy used by 2%, and neither made a 5 km faster [123]. Heavy work is what helps in the reviews [17, 18], and our routines with dumbbells are lighter, so the page also leads to `lower-strength`. In 28 well-trained men it helped most
+  after 90 minutes of running [126].
+- **Jumps: few.** Five minutes of hops a day helped economy at 12 and 14 km/h, not at 10 [122]. We keep [the jump ladder](#the-jump-ladder) and two days a week, which is less than what was studied. Hopping for four weeks before
+  starting to run did not change injuries in 432 beginners [132], so the page tells them to wait.
+- **Injuries: no promise.** Nine trials together show no clear effect, only those with supervision do [127]. Hip and trunk work with a physiotherapist lowered them by a third in 325 beginners [128], which is why it is a quality of its own.
+  Alone, one online program halved them [129] and ten minutes three times a week did nothing [130]. In 129 beginners, strength at home, with or without balance, did nothing either [133].
+- **Feet: the studies disagree.** Fewer injuries in 118 runners [131]. With ankle and foot work, no fewer in beginners, and more sudden ones [128]. So it is a question on the page and not a quality.
+- **Easy and hard runs.** Ten weeks of mostly easy or of harder training both improved a 10 km, with no clear difference [136]. The page adds the rule on sudden long runs [16], and no race plans: running stays inside combined training.
+- **Balance and agility:** no trial was found showing that they help runners. Balance went with fewer ankle sprains in other sports [30], and the ankle is what gets hurt most in ultramarathons [134]. So it comes last, and matters more on trails.
+  `balance-basics` is now for running too.
+- **Mobility:** stretching just before a run did not clearly change economy [137]. What it does over months was hardly studied. The page has it as part of the warm-up and for rest days, with its own exercises.
+- **Around the runs.** After strength, runners were sore and weaker, easy paces suffered little and efforts to exhaustion did [138]. So there is a day between strength and hard or long runs, and an easy run can go beside it. Two guides ask for
+  two days of strength, fewer when running peaks, and one of them puts both on the same hard day, running first [139, 140].
+- **Older runners** had more injuries of the calf, Achilles tendon and hamstrings in a survey [135]. The trials found in them had people of about 45 [123, 125]: for those over 50 the advice is our reasoning.
+
+The order and the doses are ours.
+
 ### Swimming, cycling and hiking
 
 Each has a gym routine and one for home without equipment: `swim-strength`, `cycling-strength` and `hiking-strength`, and the same names with
@@ -954,3 +976,41 @@ Read on 2026-12-27 on PubMed, abstract only unless noted. Numbers here are not t
 119. LTA Padel. [Padel warm-up exercises](https://www.ltapadel.org.uk/play/how-to-get-started-playing-padel/padel-warm-up-exercises/).
 120. Padel Addict. [10 ejercicios fundamentales](https://www.padeladdict.com/ejercicios-preparacion-fisica-de-padel/). In Spanish.
 121. StrengthLog. [Strength training for tennis](https://www.strengthlog.com/strength-training-for-tennis/). Its first part was read.
+122. Engeroff T, et al. Progressive daily hopping exercise and running economy in amateur runners. _Sci Rep._ 2023;13:4167.
+     [PMC10011548](https://pmc.ncbi.nlm.nih.gov/articles/PMC10011548/). 34 people. Read as an abstract.
+123. Eihara Y, et al. Plyometric versus resistance training in middle-aged recreational runners. _Eur J Sport Sci._ 2024;24:1820-1829.
+     [PMC11621386](https://pmc.ncbi.nlm.nih.gov/articles/PMC11621386/). 20 people. Read as an abstract.
+124. Štohanzl M, et al. Minimal dose of strength training in female recreational runners. _J Sports Med Phys Fitness._ 2018;58:1211-1217.
+     [doi](https://doi.org/10.23736/S0022-4707.17.07124-9). 41 women. Read as an abstract.
+125. Piacentini MF, et al. Concurrent strength and endurance training in master endurance runners. _J Strength Cond Res._ 2013;27:2295-2303.
+     [doi](https://doi.org/10.1519/JSC.0b013e3182794485). 16 people. Read as an abstract.
+126. Zanini M, et al. Strength training, running economy durability and fatigued performance. _Med Sci Sports Exerc._ 2025;57:1546-1558.
+     [doi](https://doi.org/10.1249/MSS.0000000000003685). 28 men. Read as an abstract.
+127. Wu H, et al. Do exercise-based prevention programs reduce injury in endurance runners? _Sports Med._ 2024;54:1249-1267.
+     [PMC11127851](https://pmc.ncbi.nlm.nih.gov/articles/PMC11127851/). 9 articles, 7 of low quality. Read as an abstract.
+128. Leppänen M, et al. Hip and core exercise programme in novice recreational runners. _Br J Sports Med._ 2024;58:722-732.
+     [doi](https://doi.org/10.1136/bjsports-2023-107926). 325 people. Read as an abstract.
+129. Naderi A, et al. Online multi-component injury prevention program in recreational runners. _Res Sports Med._ 2026;34:217-237.
+     [doi](https://doi.org/10.1080/15438627.2025.2558950). 264 people, who reported their own injuries. Read as an abstract.
+130. Toresdahl BG, et al. Strength training to prevent injuries in runners of the New York City Marathon. _Sports Health._ 2020;12:74-79.
+     [PMC6931177](https://pmc.ncbi.nlm.nih.gov/articles/PMC6931177/). 720 people. Read as an abstract.
+131. Taddei UT, et al. Foot core training to prevent running-related injuries. _Am J Sports Med._ 2020;48:3610-3619.
+     [doi](https://doi.org/10.1177/0363546520969205). 118 people. Read as an abstract.
+132. Bredeweg SW, et al. A preconditioning programme for novice runners. _Br J Sports Med._ 2012;46:865-870.
+     [doi](https://doi.org/10.1136/bjsports-2012-091397). 432 people. Read as an abstract.
+133. Baltich J, et al. Running injuries in novice runners in different training interventions. _Scand J Med Sci Sports._ 2017;27:1372-1383.
+     [doi](https://doi.org/10.1111/sms.12743). A pilot with 129 people. Read as an abstract.
+134. Kakouris N, et al. Running-related musculoskeletal injuries. _J Sport Health Sci._ 2021;10:513-522.
+     [PMC8500811](https://pmc.ncbi.nlm.nih.gov/articles/PMC8500811/). A review. Read as an abstract.
+135. McKean KA, et al. Musculoskeletal injury in the masters runners. _Clin J Sport Med._ 2006;16:149-154.
+     [doi](https://doi.org/10.1097/00042752-200603000-00011). A survey. Read as an abstract.
+136. Muñoz I, et al. Does polarized training improve performance in recreational runners? _Int J Sports Physiol Perform._ 2014;9:265-272.
+     [doi](https://doi.org/10.1123/ijspp.2012-0350). Read as an abstract.
+137. Warneke K, et al. Acute and chronic effects of stretching on running economy. _Sports Med Open._ 2025;11:61.
+     [PMC12122984](https://pmc.ncbi.nlm.nih.gov/articles/PMC12122984/). 15 studies, 181 people. Read as an abstract.
+138. de Carvalho e Silva GI, et al. Acute responses after strength training in runners. _Sports Med Open._ 2022;8:105.
+     [PMC9385928](https://pmc.ncbi.nlm.nih.gov/articles/PMC9385928/). 19 studies, 13 of them joined. Read as an abstract.
+139. Hospital for Special Surgery. [Strength training for runners](https://www.hss.edu/health-library/move-better/strength-training-for-runners).
+     A guide of a hospital, by an exercise physiologist.
+140. Outside Run. [How to lift and run without wrecking either](https://run.outsideonline.com/training/cross-training/how-to-lift-and-run-without-wrecking-either/).
+     With a physical therapist and a coach. Its first part was read.

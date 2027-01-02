@@ -40,6 +40,14 @@ describe('SportPage', () => {
     expect(await within(list).findByText('Equipment')).toBeInTheDocument()
   })
 
+  it('has mobility exercises and names the easy runs of the week for runners', () => {
+    open('/sports/running')
+    expect(screen.getByText('Ankle rock')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Mobility reset' })).toBeInTheDocument()
+    expect(screen.getAllByText('Easy run').length).toBeGreaterThan(1)
+    expect(screen.queryByText('Easy cardio')).toBeNull()
+  })
+
   it.each([
     ['running', 'running'],
     ['skiing', 'skiing'],

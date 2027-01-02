@@ -47,11 +47,13 @@ describe('sport pages', () => {
     return page?.hub ? [{ page, hub: page.hub }] : []
   })
   const linksOf = (hub: SportHub) =>
-    [...hub.stages, ...hub.qualities, ...hub.questions].flatMap(({ links }) => links ?? [])
+    [...hub.stages, ...hub.qualities, ...hub.questions, hub.mobilityTraining].flatMap(
+      (part) => part?.links ?? [],
+    )
 
   it('leads from every quality of a hub to exercises and to a routine for the sport, or for anyone', () => {
     expect(hubs.map(({ page }) => page.id)).toEqual(
-      expect.arrayContaining(['skiing', 'padel-and-tennis']),
+      expect.arrayContaining(['running', 'skiing', 'padel-and-tennis']),
     )
     for (const { page, hub } of hubs) {
       expect(hub.qualities.length, page.id).toBeGreaterThanOrEqual(3)
@@ -60,6 +62,9 @@ describe('sport pages', () => {
         expect(links.length, name.en).toBeGreaterThan(0)
         expect(exerciseIds.length, name.en).toBeGreaterThan(0)
         for (const id of exerciseIds) expect(exerciseCatalogById.has(id), id).toBe(true)
+      }
+      for (const id of hub.mobilityTraining?.exerciseIds ?? []) {
+        expect(exerciseCatalogById.has(id), id).toBe(true)
       }
       for (const link of linksOf(hub)) {
         if (link.to === 'generator') continue

@@ -392,7 +392,7 @@ describe('App', () => {
   )
 
   it.each([
-    ['Running', 'Strength training for runners'],
+    ['Running', 'Training for runners'],
     ['Tennis', 'Training for padel and tennis'],
   ])('opens the page of the sport from "%s" on the landing page', async (name, heading) => {
     await renderAt('/')
