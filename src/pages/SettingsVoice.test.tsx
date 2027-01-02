@@ -33,5 +33,5 @@ it('offers the Basque voice, says what it downloads, and says when that fails', 
   fireEvent.click(voice)
   expect(readVoiceEnabled()).toBe(true)
   expect(await screen.findByText(/Ezin izan da ahotsa deskargatu/)).toBeInTheDocument()
-  expect(fetch).toHaveBeenCalledWith('/voice/eu-6.pack')
+  expect(fetch).toHaveBeenCalledWith('/voice/eu-7.pack')
 })

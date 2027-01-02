@@ -15,7 +15,7 @@ import {
 } from './voiceClips'
 import { VOICE_PACK_MB, parseVoicePack } from './voicePack'
 
-const bytes = Uint8Array.from(atob(readFileSync('public/voice/eu-6.pack', 'base64')), (char) =>
+const bytes = Uint8Array.from(atob(readFileSync('public/voice/eu-7.pack', 'base64')), (char) =>
   char.charCodeAt(0),
 )
 const pack = parseVoicePack(bytes.buffer)
@@ -94,7 +94,7 @@ describe('getting the pack', () => {
     expect((await first.loadVoicePack())?.clip('say-rest')).not.toBeNull()
     await first.loadVoicePack()
     expect(fetch).toHaveBeenCalledTimes(1)
-    expect([...kept.keys()]).toEqual(['/voice/eu-6.pack'])
+    expect([...kept.keys()]).toEqual(['/voice/eu-7.pack'])
 
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')))
     const second = await fresh(kept)

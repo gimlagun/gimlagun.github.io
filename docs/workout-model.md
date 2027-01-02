@@ -430,7 +430,7 @@ No device has a Basque voice, so **Basque plays recorded clips** of a synthetic 
   ariketa" (next exercise), with its reps and set.
 - `src/lib/clipPlayer.ts` plays them in a row through the audio of the beeps, without the silence an MP3 adds. What would come over a
   second late is dropped.
-- `public/voice/eu-6.pack` has every clip in one file, so the host never learns which exercises somebody does. `src/lib/voicePack.ts`
+- `public/voice/eu-7.pack` has every clip in one file, so the host never learns which exercises somebody does. `src/lib/voicePack.ts`
   downloads it when the voice is turned on, or when a workout opens with the voice on, and keeps it in a cache of its own. The service worker
   does not precache it, and "Update the app" leaves it there.
 - **A new or renamed exercise needs a new clip**, and so does a new phrase: `voicePack.test.ts` fails without it. The clips are made outside
