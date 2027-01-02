@@ -1,5 +1,5 @@
 // Photographs pages of the app at 320 and 1920 px in the three languages, and says which are too wide.
-// Options, after the rest: --widths=320,390,1280,1920 --theme=dark --languages=en,eu
+// Options, after the rest: --widths=320,390,1280,1920 --theme=dark --languages=en,eu --standalone=yes (as the installed app)
 //   npm run build && npm run preview -- --port 5231     (in another terminal)
 //   npx vite-node tools/trial/pages.ts <folder> /plans,/library/full-body-a [http://localhost:5231] [data.json] [selector] [user agent]
 // The data is an object with what the app has stored, such as { "sessions": [...] }. What the selector finds
@@ -18,6 +18,7 @@ const { values: options, positionals } = parseArgs({
     widths: { type: 'string', default: '320,1920' },
     theme: { type: 'string', default: 'light' },
     languages: { type: 'string', default: 'en,es,eu' },
+    standalone: { type: 'string', default: 'no' },
   },
 })
 const [folder, paths, base = 'http://localhost:5231', data, selector, userAgent] = positionals
@@ -46,6 +47,12 @@ await withChrome(out, async ({ send, open, save }) => {
     // This Chrome offers to install the app, and the browsers it stands for may not.
     await send('Page.addScriptToEvaluateOnNewDocument', {
       source: `addEventListener('beforeinstallprompt', (event) => event.stopImmediatePropagation())`,
+    })
+  }
+
+  if (options.standalone === 'yes') {
+    await send('Page.addScriptToEvaluateOnNewDocument', {
+      source: `Object.defineProperty(navigator, 'standalone', { value: true })`,
     })
   }
 

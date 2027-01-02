@@ -129,13 +129,7 @@ export function RoutineImportPage() {
       key={`${key}:${round}`}
       draftKey={`routine-import:${key}`}
       original={original}
-      backTo={
-        creating
-          ? '/routines/generate'
-          : changeId
-            ? `/routines/${changeId}`
-            : `/library/${libraryId}`
-      }
+      backTo={creating ? '/routines' : changeId ? `/routines/${changeId}` : `/library/${libraryId}`}
       restarted={round > 0}
       onStartOver={() => setRound((previous) => previous + 1)}
     />
@@ -433,7 +427,7 @@ function RoutineImportForm({
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-8 pb-6">
       <header>
-        <BackLink to={backTo}>{original?.name ?? t('routineGenerator.page.title')}</BackLink>
+        <BackLink to={backTo}>{original?.name ?? t('routines.backToRoutines')}</BackLink>
         <h1
           ref={headingRef}
           tabIndex={-1}
