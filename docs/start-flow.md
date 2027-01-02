@@ -23,10 +23,10 @@ people who bring their own training. The links name
 only sports with routines written for them, not those that only have general routines with their tag.
 Format names such as AMRAP belong only in the last section: they put beginners off.
 
-`public/share.png` is the picture shown when the link is shared; the tags are in `index.html`. Library
-routines have their own: the build (`tools/publicPages.ts`) writes `library/<id>.html` with the tags
-and `library/<id>.png` with the name, time, equipment and an exercise figure, drawn by
-`tools/sharePicture.tsx`. Both are in English, because one link serves every language.
+The build (`tools/publicPages.ts`) writes the pictures shown when a link is shared, drawn by
+`tools/sharePicture.tsx`, and the tags that name them, in the language of each address. `share.png`,
+`share.es.png` and `share.eu.png` ask what to train today and are for every page without its own.
+Library routines have theirs at their address with `.png`: the name, time, equipment and an exercise figure.
 
 ## Home (`/routines`, "Train" in the navigation)
 

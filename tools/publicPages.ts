@@ -257,6 +257,11 @@ export function breadcrumbsScript({
   return `\n    <script type="application/ld+json">${json}</script>`
 }
 
+/** The file with the picture of the pages that have none of their own. index.html names the English one. */
+export function sharePictureFile(language: Language): string {
+  return language === 'en' ? 'share.png' : `share.${language}.png`
+}
+
 /** index.html with the language, title, addresses, link preview and content of one page. */
 export function publicPageHtml(
   html: string,
@@ -283,7 +288,11 @@ export function publicPageHtml(
   page = setMeta(page, 'property="og:title"', `${title} · Gimlagun`)
   page = setMeta(page, 'property="og:description"', description)
   page = setMeta(page, 'property="og:url"', address)
-  return picture ? setMeta(page, 'property="og:image"', `${address}.png`) : page
+  return setMeta(
+    page,
+    'property="og:image"',
+    picture ? `${address}.png` : `${siteUrl}/${sharePictureFile(language)}`,
+  )
 }
 
 /** index.html for addresses that are not the home, so it must not say that it is, in any language. */
@@ -346,6 +355,7 @@ async function withApp(
     routines: DefaultRoutine[]
     plans: LibraryPlan[]
     sports: Record<SportPageId, SportPageText>
+    homePicture: (language: Language) => Uint8Array
     picture: (routine: DefaultRoutine, language: Language) => Uint8Array
     content: (path: string, language: Language) => Promise<string>
   }) => Promise<void>,
@@ -373,7 +383,7 @@ async function withApp(
     const { libraryPlans } = await load<{ libraryPlans: LibraryPlan[] }>('src/data/libraryPlans.ts')
     const { sportPageTexts } =
       await load<typeof import('../src/data/sportPages')>('src/data/sportPages.ts')
-    const { sharePictureSvg } =
+    const { homePictureSvg, sharePictureSvg } =
       await load<typeof import('./sharePicture')>('tools/sharePicture.tsx')
     const { prerenderPage } = await load<typeof import('./prerender')>('tools/prerender.tsx')
     const theme = lightTheme(readFileSync(`${root}/src/index.css`, 'utf8'))
@@ -382,6 +392,7 @@ async function withApp(
       routines: defaultRoutines,
       plans: libraryPlans,
       sports: sportPageTexts,
+      homePicture: (language) => png(homePictureSvg(language, theme, measure, bounds)),
       picture: (routine, language) =>
         png(sharePictureSvg(routine, language, theme, measure, bounds)),
       content: prerenderPage,
@@ -392,7 +403,7 @@ async function withApp(
 }
 
 /**
- * Adds a copy of index.html to the build for every public page in each language, with its content, the pictures of the library and the
+ * Adds a copy of index.html to the build for every public page in each language, with its content, the share pictures and the
  * sitemap. Without the copies GitHub Pages answers those addresses with its 404 page: it opens the
  * app, but search engines skip it and it has no preview of its own.
  */
@@ -419,25 +430,30 @@ export function publicPagesPlugin(): Plugin {
         const emit = (fileName: string, source: string | Uint8Array) =>
           this.emitFile({ type: 'asset', fileName, source })
 
-        await withApp(config, async ({ routines, plans, sports, picture, content }) => {
-          const pages = publicPages(routines, plans, sports)
-          const addressOf = ({ path, language }: PublicPage) => publicAddress(path, language)
-          // /library, /plans, /es and /eu have a folder and a page: Pages serves the page.
-          for (const page of pages) {
-            const source = publicPageHtml(html, page, await content(page.path, page.language))
-            const address = addressOf(page)
-            // The home in English is the file that the others are made from.
-            if (address === '/') index.source = source
-            else emit(`${address.slice(1)}.html`, source)
-          }
-          for (const routine of routines) {
-            for (const language of languages) {
-              const address = publicAddress(`/library/${routine.id}`, language)
-              emit(`${address.slice(1)}.png`, picture(routine, language))
+        await withApp(
+          config,
+          async ({ routines, plans, sports, homePicture, picture, content }) => {
+            const pages = publicPages(routines, plans, sports)
+            const addressOf = ({ path, language }: PublicPage) => publicAddress(path, language)
+            // /library, /plans, /es and /eu have a folder and a page: Pages serves the page.
+            for (const page of pages) {
+              const source = publicPageHtml(html, page, await content(page.path, page.language))
+              const address = addressOf(page)
+              // The home in English is the file that the others are made from.
+              if (address === '/') index.source = source
+              else emit(`${address.slice(1)}.html`, source)
             }
-          }
-          emit('sitemap.xml', sitemapXml(pages.map(addressOf)))
-        })
+            for (const language of languages)
+              emit(sharePictureFile(language), homePicture(language))
+            for (const routine of routines) {
+              for (const language of languages) {
+                const address = publicAddress(`/library/${routine.id}`, language)
+                emit(`${address.slice(1)}.png`, picture(routine, language))
+              }
+            }
+            emit('sitemap.xml', sitemapXml(pages.map(addressOf)))
+          },
+        )
 
         // GitHub Pages serves 404.html for every other address, so that the app opens there too.
         // Links to shared routines (/shared#r=...) get a page so they do not answer with a 404. The service
