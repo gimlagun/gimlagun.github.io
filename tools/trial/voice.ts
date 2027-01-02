@@ -92,6 +92,7 @@ async function run(width: number, height: number) {
     await evaluate(
       `localStorage.clear();
        localStorage.setItem('gimlagun:routines', ${JSON.stringify(JSON.stringify([routine]))});
+       localStorage.setItem('gimlagun:voice', 'false');
        localStorage.setItem('gimlagun:lang', '"eu"')`,
     )
 
