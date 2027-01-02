@@ -654,7 +654,7 @@
       "conditioning": "Egokitzapen fisikoa",
       "functional": "Funtzionala"
     },
-    "changeWithAi": "Aldatu IArekin"
+    "changeWithAi": "Aldatu AArekin"
   },
   "sharedRoutine": {
     "title": "Partekatutako errutina",
@@ -707,7 +707,7 @@
       "easier": "Errutina hau ezin da errazagoa izan. Beherago ariketak aldatu edo kendu ditzakezu.",
       "harder": "Hemen errutina hau ezin da gogorragoa izan. Igo pisua serieak errazak egiten zaizkizunean."
     },
-    "askAi": "Beste zerbait? Aldatu IArekin"
+    "askAi": "Beste zerbait? Aldatu AArekin"
   },
   "history": {
     "title": "Jarduera",
@@ -1022,13 +1022,13 @@
         "title": "Google Drive sinkronizazioa",
         "p1": "Sinkronizazioa aukerakoa da, eta desaktibatuta dago zuk konektatu arte. Konektatzean, zure nabigatzaileak fitxategi bat gordetzen du zure Google Drive-ko karpeta ezkutu batean, errutinekin, planekin, entrenamendu-historialarekin, erregistratutako emaitzekin, ariketa gogokoenekin eta zure profilarekin (kirolak, aplikaziotik kanpoko kardioa, jaiotze-urtea eta gorputz-pisua barne). Zure gailuak sinkronizatuta edukitzeko bakarrik erabiltzen da.",
         "p2": "Gimlagunek karpeta ezkutu hori bakarrik atzitu dezake. Ezin ditu zure Drive-ko beste fitxategiak ikusi, eta ez dizu izenik edo helbide elektronikorik eskatzen. Googlek ematen duen aldi baterako sarbide-gakoa memorian bakarrik egoten da, eta ez da inoiz gordetzen.",
-        "p3": "Datuak zuzenean doaz zure nabigatzailetik Googlera eta alderantziz. Gimlagunen atzean gaudenok ezin ditugu ikusi, eta ez dira saltzen, ezta iragarkietarako edo IA entrenatzeko erabiltzen ere. Googleren scripta sinkronizazioa konfiguratzean kargatzen da, bai eta sinkronizazioa aktibo dagoela aplikazioa irekitzen duzun bakoitzean ere. Beraz, Googlek zure IP helbidea eta antzeko datuak jasotzen ditu, eta bere cookieak erabil ditzake.",
+        "p3": "Datuak zuzenean doaz zure nabigatzailetik Googlera eta alderantziz. Gimlagunen atzean gaudenok ezin ditugu ikusi, eta ez dira saltzen, ezta iragarkietarako edo AA entrenatzeko erabiltzen ere. Googleren scripta sinkronizazioa konfiguratzean kargatzen da, bai eta sinkronizazioa aktibo dagoela aplikazioa irekitzen duzun bakoitzean ere. Beraz, Googlek zure IP helbidea eta antzeko datuak jasotzen ditu, eta bere cookieak erabil ditzake.",
         "p4": "Gimlagunek Googleren APIetatik jasotako informazioaren erabilerak eta transferentziak Google API Services User Data Policy betetzen dute, erabilera mugatuaren (Limited Use) baldintzak barne.",
         "p5": "Sinkronizazioa konektatuta mantentzeko, Cloudflare-n dagoen Gimlagunen zerbitzu txiki batek Google saio-hasiera kudeatzen du, eta zure Google sarbide-baimenari lotutako saio bat gordetzen du (freskatze-token bat). Ez ditu zure entrenamendu-datuak ikusten ez gordetzen. Deskonektatzean, saio hori ezabatzen da."
       },
       "usage": {
         "title": "Erabileraren zenbaketa",
-        "p1": "Gimlagunek bisitak, irekitako pantailak, hasitako eta amaitutako entrenamenduak zenbatzen ditu, baita errutina bat liburutegikoa, sortzailekoa, IArekin idatzitako berria edo zurea den, eta plan berri bat liburutegikoa, sortzailekoa, inportatua edo zurea den ere. Aplikazioa instalatzen den bakoitza ere zenbatzen du, nabigatzaileak jakinarazten duenean. «Zerk zakartza hona?» aukerako galderari erantzuten badiozu, aukeratzen duzun erantzuna ere zenbatzen da, baina kirola ez. Zenbaketa horiek zer hobetu erabakitzen laguntzen dute. Hauek ere jasotzen dituzte: zein webgunetatik zatozen, zure herrialdea, hizkuntza, nabigatzailea, sistema eragilea eta pantailaren tamaina.",
+        "p1": "Gimlagunek bisitak, irekitako pantailak, hasitako eta amaitutako entrenamenduak zenbatzen ditu, baita errutina bat liburutegikoa, sortzailekoa, AArekin idatzitako berria edo zurea den, eta plan berri bat liburutegikoa, sortzailekoa, inportatua edo zurea den ere. Aplikazioa instalatzen den bakoitza ere zenbatzen du, nabigatzaileak jakinarazten duenean. «Zerk zakartza hona?» aukerako galderari erantzuten badiozu, aukeratzen duzun erantzuna ere zenbatzen da, baina kirola ez. Zenbaketa horiek zer hobetu erabakitzen laguntzen dute. Hauek ere jasotzen dituzte: zein webgunetatik zatozen, zure herrialdea, hizkuntza, nabigatzailea, sistema eragilea eta pantailaren tamaina.",
         "p2": "Zenbaketek ez dute inoiz jasotzen zure errutinarik, ariketarik, emaitzarik, oharrik, profilik, ezta idazten duzun ezer ere. Ez daramate zure izenik, ezta erabiltzailearen edo gailuaren identifikatzailerik ere, ez dute cookierik sortzen, eta ez dira saltzen edo iragarkietarako erabiltzen.",
         "p3": "GoatCounterrek egiten du zenbaketa: Europar Batasunean ostatatutako zerbitzua da, eta guztizkoak gordetzen ditu. Zure nabigatzailea zuzenean konektatzen da harekin; beraz, zure IP helbidea jasotzen du, eta zure herrialdea jakiteko erabiltzen du. Bisita bera bi aldiz ez zenbatzeko, zure IP helbidea eta nabigatzailea ausazko identifikatzaile batekin lotzen ditu, memorian bakarrik eta gehienez 8 orduz. GoatCounterren arabera, zure IP helbidea ez da gordetzen."
       },
@@ -1039,7 +1039,7 @@
       "sharing": {
         "title": "Zuk partekatzea erabakitzen duzunean",
         "p1": "Segurtasun-kopiak: deskargatzen edo partekatzen duzun fitxategiak zure entrenamendu-datuak eta profila ditu. Zuk erabakitzen duzu nora doan. Historialaren fitxategiak (CSV) zure entrenamenduak eta erregistratutako emaitzak ditu, zure oharrekin. Egutegi-fitxategiak entrenatzeko aukeratu dituzun egunak eta ordua ditu, eta aplikaziorako esteka bat. Lineako egutegi batera gehitzen baduzu, zerbitzu horren pribatutasun-politika aplikatzen da.",
-        "p2": "IArekin sortutako edo aldatutako planak eta errutinak: plan baterako, Gimlagunek prompt bat idazten du zure helburuarekin, esperientziarekin, asteko saio kopuruarekin, materialarekin eta oharrekin. Errutina bat sortzeko, promptak zure eskaera darama. Errutina edo plan bat aldatzeko, zure eskaera eta errutina edo plan hori daramatza: izenak, deskribapenak, ariketak, oharrak eta pisuak. Errutina baterako, zure esperientzia, saioaren iraupena, materiala eta zaindu nahi dituzun guneak ere badaramatza. Azken entrenamenduak sartzea aukeratzen baduzu, zenbat entrenatu duzun, zure serie onenak eta gogoko ariketak ere baditu. IA zerbitzu batean itsasten edo partekatzen baduzu bakarrik bidaltzen da, eta orduan zerbitzu horren pribatutasun-politika aplikatzen da. Zure profileko kirolak, aplikaziotik kanpoko kardioa, jaiotze-urtea eta gorputz-pisua ez dira inoiz promptera gehitzen.",
+        "p2": "AArekin sortutako edo aldatutako planak eta errutinak: plan baterako, Gimlagunek prompt bat idazten du zure helburuarekin, esperientziarekin, asteko saio kopuruarekin, materialarekin eta oharrekin. Errutina bat sortzeko, promptak zure eskaera darama. Errutina edo plan bat aldatzeko, zure eskaera eta errutina edo plan hori daramatza: izenak, deskribapenak, ariketak, oharrak eta pisuak. Errutina baterako, zure esperientzia, saioaren iraupena, materiala eta zaindu nahi dituzun guneak ere badaramatza. Azken entrenamenduak sartzea aukeratzen baduzu, zenbat entrenatu duzun, zure serie onenak eta gogoko ariketak ere baditu. AA zerbitzu batean itsasten edo partekatzen baduzu bakarrik bidaltzen da, eta orduan zerbitzu horren pribatutasun-politika aplikatzen da. Zure profileko kirolak, aplikaziotik kanpoko kardioa, jaiotze-urtea eta gorputz-pisua ez dira inoiz promptera gehitzen.",
         "p3": "Iritzia: inprimakiak GitHub irekitzen du idatzi duzunarekin eta, aukera markatuta uzten baduzu, zure hizkuntzarekin, pantaila-tamainarekin eta nabigatzailearekin. GitHubeko issueak publikoak dira; beraz, ez sartu datu pertsonalik edo osasun-daturik.",
         "p4": "Errutinak: partekatzen duzun estekak errutina bera du, izena, deskribapena eta ariketak barne, eta zure pisuak ere bai, sartzen badituzu. Esteka duen edonork irakur dezake. Irekitzean, errutina ez da inongo zerbitzarira bidaltzen."
       },
@@ -1082,8 +1082,8 @@
       },
       "thirdParties": {
         "title": "Beste zerbitzuak",
-        "body": "GoatCounterrek erabilera modu anonimoan zenbatzen du. Iritziak GitHub bidez bidaltzen dira, eta planen eta errutinen promptak nahi duzun IA zerbitzura eraman ditzakezu. Zerbitzu horiek beren baldintzak dituzte. Berrikusi IArekin egindako edozein plan edo errutina jarraitu aurretik.",
-        "bodySync": "GoatCounterrek erabilera modu anonimoan zenbatzen du. Google Drive sinkronizazioa aukerakoa da, eta zure Google kontua erabiltzen du. Iritziak GitHub bidez bidaltzen dira, eta planen eta errutinen promptak nahi duzun IA zerbitzura eraman ditzakezu. Zerbitzu horiek beren baldintzak dituzte. Berrikusi IArekin egindako edozein plan edo errutina jarraitu aurretik."
+        "body": "GoatCounterrek erabilera modu anonimoan zenbatzen du. Iritziak GitHub bidez bidaltzen dira, eta planen eta errutinen promptak nahi duzun AA zerbitzura eraman ditzakezu. Zerbitzu horiek beren baldintzak dituzte. Berrikusi AArekin egindako edozein plan edo errutina jarraitu aurretik.",
+        "bodySync": "GoatCounterrek erabilera modu anonimoan zenbatzen du. Google Drive sinkronizazioa aukerakoa da, eta zure Google kontua erabiltzen du. Iritziak GitHub bidez bidaltzen dira, eta planen eta errutinen promptak nahi duzun AA zerbitzura eraman ditzakezu. Zerbitzu horiek beren baldintzak dituzte. Berrikusi AArekin egindako edozein plan edo errutina jarraitu aurretik."
       },
       "use": {
         "title": "Erabilera onargarria",
@@ -1191,7 +1191,7 @@
       "title": "Baduzu zure entrenamendua?",
       "body": "Ekarri. Sortu zure errutinak indar-serieekin, superserieekin, zirkuituekin, tarteekin, AMRAP, EMOM, eskailera eta erlojuaren kontrako blokeekin.",
       "create": "Sortu errutina bat",
-      "importPlan": "Inportatu plan bat IA batetik"
+      "importPlan": "Inportatu plan bat AA batetik"
     },
     "ctaHintSync": "Doan, konturik gabe. Konexiorik gabe funtzionatzen du. Zure datuak gailuan geratzen dira eta, nahi baduzu, zure Google Drive-n ere bai."
   },
@@ -1220,8 +1220,8 @@
         "body": "Txandakatzen diren liburutegiko errutinak."
       },
       "import": {
-        "title": "Sortu IArekin",
-        "body": "Esan zure hitzekin: lasterketa bat maiatzean, futbola ostegunetan. Erabiltzen duzun IA batek idazten du plana."
+        "title": "Sortu AArekin",
+        "body": "Esan zure hitzekin: lasterketa bat maiatzean, futbola ostegunetan. Erabiltzen duzun AA batek idazten du plana."
       },
       "manual": {
         "title": "Eskuz sortu",
@@ -1259,7 +1259,7 @@
     "backToPlans": "Itzuli planetara",
     "edit": "Editatu plana",
     "refreshExercises": "Berritu ariketak",
-    "changeWithAi": "Aldatu IArekin",
+    "changeWithAi": "Aldatu AArekin",
     "refresh": {
       "intro": "Ordena, serieak eta errepikapenak mantentzen dira; ariketak aldatzen dira. {{plan}} zain geratuko da zure planetan.",
       "again": "Probatu beste ariketa batzuk",
@@ -1294,7 +1294,7 @@
     },
     "disclaimer": {
       "title": "Orientabide orokorra, ez aholkularitza profesionala",
-      "body": "Planek, IArekin sortutakoek barne, ez dute entrenatzaile, mediku edo fisioterapeuta baten lekua hartzen. Lesio edo osasun-arazoren bat baduzu, edo geldialdi luze baten ondoren itzultzen bazara, galdetu lehenik osasun-profesional bati. Gelditu zerbaitek min ematen badizu.",
+      "body": "Planek, AArekin sortutakoek barne, ez dute entrenatzaile, mediku edo fisioterapeuta baten lekua hartzen. Lesio edo osasun-arazoren bat baduzu, edo geldialdi luze baten ondoren itzultzen bazara, galdetu lehenik osasun-profesional bati. Gelditu zerbaitek min ematen badizu.",
       "more": "Noiz galdetu osasun-profesional bati"
     },
     "otherWays": "Plana sortzeko beste modu batzuk",
@@ -1405,8 +1405,8 @@
       "legs": "Hanka gehiago, bular gutxiago",
       "variety": "Aniztasun handiagoa saio batetik bestera"
     },
-    "title": "Sortu IArekin",
-    "subtitle": "Esan zure IAri zer nahi duzun, ekarri haren erantzuna eta berrikusi plana.",
+    "title": "Sortu AArekin",
+    "subtitle": "Esan zure AAri zer nahi duzun, ekarri haren erantzuna eta berrikusi plana.",
     "resumed": "Utzi zenuen lekutik jarraitzen duzu.",
     "startOver": "Hasi berriro",
     "briefTitle": "1. Deskribatu plana",
@@ -1418,7 +1418,7 @@
     "copyPrompt": "Kopiatu prompta",
     "privacy": "Promptak hemen ikusten duzuna du. Itsasten edo partekatzen duzunean bakarrik ateratzen da aplikaziotik.",
     "answerTitle": "2. Ekarri erantzuna",
-    "answerLabel": "IAren erantzuna",
+    "answerLabel": "AAren erantzuna",
     "fileLabel": "Kargatu fitxategia",
     "previewAction": "Aurrebista",
     "errorsTitle": "Plana zuzendu behar da",
@@ -1433,7 +1433,7 @@
       "exercise": "{{number}}. ariketa"
     },
     "errors": {
-      "invalidJson": "Testu honetan ez dago planik. Kopiatu IAren erantzun osoa eta itsatsi berriro.",
+      "invalidJson": "Testu honetan ez dago planik. Kopiatu AAren erantzun osoa eta itsatsi berriro.",
       "invalidVersion": "Erantzunak aplikazioak ezagutzen ez duen formatua erabiltzen du.",
       "missingField": "falta da.",
       "invalidField": "balioa ez da baliozkoa.",
@@ -1442,9 +1442,9 @@
       "unknownLibraryRoutine": "errutina hori ez dago liburutegian.",
       "conflictingMetric": "helburu bat baino gehiago du, adibidez errepikapenak eta segundoak.",
       "emptyPlan": "Planak ez du saiorik.",
-      "incomplete": "Plana moztuta edo hondatuta dago. Kopiatu berriro erantzun osoa, edo eskatu zure IAri errepikatzeko.",
-      "promptPasted": "Hau prompta da, ez erantzuna. Bidali zure IAri eta kopiatu hark erantzundakoa.",
-      "isRoutine": "Hau errutina bat da, ez plan bat. Errutina bat aldatzeko, ireki eta aukeratu Aldatu IArekin."
+      "incomplete": "Plana moztuta edo hondatuta dago. Kopiatu berriro erantzun osoa, edo eskatu zure AAri errepikatzeko.",
+      "promptPasted": "Hau prompta da, ez erantzuna. Bidali zure AAri eta kopiatu hark erantzundakoa.",
+      "isRoutine": "Hau errutina bat da, ez plan bat. Errutina bat aldatzeko, ireki eta aukeratu Aldatu AArekin."
     },
     "previewTitle": "Berrikusi eta gorde",
     "planName": "Planaren izena",
@@ -1469,9 +1469,9 @@
     "matchedHint": "Katalogoan aurkitua.",
     "search": "Bilatu",
     "searchExercise": "Bilatu {{exercise}} katalogoan",
-    "fixesTitle": "IAk tarte bat eman du. Plana balio txikienetik hasten da:",
+    "fixesTitle": "AAk tarte bat eman du. Plana balio txikienetik hasten da:",
     "fix": "{{where}}: {{from}} → {{to}}",
-    "errorsBody": "Zure IAk zuzen dezake: kopiatu mezua, bidali txat berean eta itsatsi hemen erantzun berria.",
+    "errorsBody": "Zure AAk zuzen dezake: kopiatu mezua, bidali txat berean eta itsatsi hemen erantzun berria.",
     "errorsDetail": "Zer dagoen gaizki",
     "fields": {
       "name": "izena",
@@ -1510,22 +1510,22 @@
       "timesPerWeek": "astean zenbat aldiz"
     },
     "includeTraining": "Sartu nire azken entrenamenduak",
-    "includeTrainingHint": "Azken 8 asteetan zenbat entrenatu duzun, zure serie onenak eta gogoko ariketak gehitzen ditu, IA zure mailatik has dadin.",
-    "share": "Partekatu zure IArekin",
+    "includeTrainingHint": "Azken 8 asteetan zenbat entrenatu duzun, zure serie onenak eta gogoko ariketak gehitzen ditu, AA zure mailatik has dadin.",
+    "share": "Partekatu zure AArekin",
     "handoff": {
-      "copied": "Kopiatuta. Itsatsi zure IAn eta bidali. Erantzuten duenean, kopiatu erantzun osoa eta itzuli hona.",
-      "shared": "Bidali zure IAn. Erantzuten duenean, kopiatu erantzun osoa eta itzuli hona.",
+      "copied": "Kopiatuta. Itsatsi zure AAn eta bidali. Erantzuten duenean, kopiatu erantzun osoa eta itzuli hona.",
+      "shared": "Bidali zure AAn. Erantzuten duenean, kopiatu erantzun osoa eta itzuli hona.",
       "failed": "Ezin izan da kopiatu. Hautatu beheko testua eta kopiatu."
     },
     "pasteAnswer": "Itsatsi erantzuna",
     "byHand": "Itsatsi eskuz edo kargatu fitxategi bat",
     "pasteBlocked": "Aplikazioak ezin izan du kopiatutakoa irakurri. Itsatsi hemen behean.",
-    "changeTitle": "Aldatu IArekin",
+    "changeTitle": "Aldatu AArekin",
     "changeStep": "1. Esan zer aldatu",
     "change": "Zer aldatuko zenuke?",
     "changePlaceholder": "Saio laburragoak, burpeerik ez, hanketarako egun bat gehiago...",
     "askTitle": "Ez zaizu guztiz gustatzen?",
-    "askBody": "Editatu hemen goian, edo eskatu aldaketa bat zure IAri. Mezuak plana ikusten duzun bezala darama.",
+    "askBody": "Editatu hemen goian, edo eskatu aldaketa bat zure AAri. Mezuak plana ikusten duzun bezala darama.",
     "copyChange": "Kopiatu eskaera",
     "showChange": "Ikusi eskaera",
     "changeNotice": "Planaren bertsio berri bat sortzen da. Zure entrenamenduak historian geratzen dira."
@@ -1544,11 +1544,11 @@
     "previewAction": "Errutinaren aurrebista",
     "errorsTitle": "Errutina zuzendu behar da",
     "errors": {
-      "invalidJson": "Testu honetan ez dago errutinarik. Kopiatu IAren erantzun osoa eta itsatsi berriro.",
-      "incomplete": "Errutina moztuta edo hondatuta dago. Kopiatu berriro erantzun osoa, edo eskatu zure IAri errepikatzeko.",
-      "isPlan": "Hau plan oso bat da, ez errutina bat. Ekarri planak IArekin sortzen diren lekura."
+      "invalidJson": "Testu honetan ez dago errutinarik. Kopiatu AAren erantzun osoa eta itsatsi berriro.",
+      "incomplete": "Errutina moztuta edo hondatuta dago. Kopiatu berriro erantzun osoa, edo eskatu zure AAri errepikatzeko.",
+      "isPlan": "Hau plan oso bat da, ez errutina bat. Ekarri planak AArekin sortzen diren lekura."
     },
-    "openPlans": "Sortu plan bat IArekin",
+    "openPlans": "Sortu plan bat AArekin",
     "name": "Errutinaren izena",
     "changesTitle": "Zer aldatzen den",
     "added": "Gehituta: {{exercises}}",
@@ -1560,13 +1560,13 @@
     "equipment": "Ez dago zure materialean: {{equipment}}.",
     "sore": "Zaindu nahi duzun gune bat kargatzen dute: {{exercises}}.",
     "newWeights": "Berrikusi ariketa hauen pisua, errutinak ez zuen: {{exercises}}.",
-    "fixesTitle": "IAk tarte bat eman du. Errutina balio txikienetik hasten da:",
+    "fixesTitle": "AAk tarte bat eman du. Errutina balio txikienetik hasten da:",
     "save": "Gorde aldaketak",
     "saveNew": "Gorde errutina berri gisa",
     "choiceResets": "Honek berrikuspenean egindako aldaketak desegiten ditu. Jarraitu?",
     "keepChanges": "Mantendu nire aldaketak",
     "create": {
-      "notice": "Galderetan sartzen ez den horretarako. Zure IAk idazten du errutina, eta zuk hemen berrikusten duzu, gorde aurretik.",
+      "notice": "Galderetan sartzen ez den horretarako. Zure AAk idazten du errutina, eta zuk hemen berrikusten duzu, gorde aurretik.",
       "step": "1. Deskribatu errutina",
       "request": "Zer egin nahi duzu?",
       "placeholder": "Bi lagunentzako saioa, barra bakarrarekin eta amaiera gogorrarekin...",
@@ -1812,7 +1812,7 @@
       },
       "discardConfirm": "Errutina honetan egindako aldaketak baztertu?",
       "see": "Ikusi errutina: {{name}}",
-      "aiBody": "Esan zure hitzekin: bikoteka, EMOMak bakarrik. Erabiltzen duzun IA batek idazten du errutina."
+      "aiBody": "Esan zure hitzekin: bikoteka, EMOMak bakarrik. Erabiltzen duzun AA batek idazten du errutina."
     }
   },
   "sync": {
