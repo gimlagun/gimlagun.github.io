@@ -16,7 +16,7 @@ export const conditioningRoutines: DefaultRoutine[] = [
     purpose: {
       en: 'Start moving and get your breath going without a single jump.',
       es: 'Empieza a moverte y a coger fondo sin un solo salto.',
-      eu: 'Hasi mugitzen eta arnasa lantzen jauzi bakar bat ere egin gabe.',
+      eu: 'Hasi mugitzen eta erresistentzia lantzen jauzi bakar bat ere egin gabe.',
     },
     description: {
       en: 'Four rounds of five simple movements, easy on the joints.',
@@ -55,7 +55,7 @@ export const conditioningRoutines: DefaultRoutine[] = [
     description: {
       en: 'After a short warm-up, as many rounds as you can in 20 minutes, and walks with weight for the grip to finish.',
       es: 'Tras un calentamiento corto, tantas rondas como puedas en 20 minutos, y paseos con carga para el agarre al final.',
-      eu: 'Berotze labur baten ondoren, ahal adina erronda 20 minututan, eta amaieran kargadun ibilaldiak heldulekurako.',
+      eu: 'Berotze labur baten ondoren, ahal adina erronda 20 minututan, eta amaieran kargadun ibilaldiak heltze-indarrerako.',
     },
     points: {
       setup: {
@@ -132,8 +132,8 @@ export const conditioningRoutines: DefaultRoutine[] = [
     name: { en: 'Sprint and row', es: 'Sprint y remo', eu: 'Esprinta eta arraunketa' },
     purpose: {
       en: 'Practice going hard and recovering, for CrossFit and similar training.',
-      es: 'Practica ir fuerte y recuperar, para CrossFit y entrenamientos parecidos.',
-      eu: 'Landu gogor joatea eta errekuperatzea, CrossFit eta antzeko entrenamenduetarako.',
+      es: 'Practica los esfuerzos fuertes y la recuperación, para CrossFit y entrenamientos parecidos.',
+      eu: 'Landu ahalegin gogorrak eta errekuperazioa, CrossFit eta antzeko entrenamenduetarako.',
     },
     description: {
       en: 'A warm-up, a short and hard block, and then 4 × 500 m of rowing, one every 4:15.',
@@ -535,6 +535,11 @@ export const conditioningRoutines: DefaultRoutine[] = [
         es: 'La primera vez, haz 5 sprints. Añade uno cada semana hasta llegar a 8.',
         eu: 'Lehen aldian, egin 5 esprint. Gehitu bat astero 8ra iritsi arte.',
       },
+      progress: {
+        en: 'When all 8 sprints are equally fast, look for a slightly steeper hill.',
+        es: 'Cuando los 8 sprints te salgan igual de rápidos, busca una cuesta un poco más empinada.',
+        eu: '8 esprintak berdin azkar egiten dituzunean, bilatu aldapa pixka bat pikoagoa.',
+      },
       when: sharedAdvice.awayFromHardRuns,
     },
     cue: 'intervals',
@@ -547,7 +552,7 @@ export const conditioningRoutines: DefaultRoutine[] = [
       },
       {
         kind: 'sets',
-        exercise: ex('hill-sprint', { value: 30 }, 'hard'),
+        exercise: ex('hill-sprint', { value: 30 }, 'build'),
         sets: 3,
         restSeconds: 60,
       },
@@ -555,7 +560,7 @@ export const conditioningRoutines: DefaultRoutine[] = [
         kind: 'sets',
         exercise: ex('hill-sprint', { value: 40 }, 'sprint'),
         sets: 8,
-        restSeconds: 90,
+        restSeconds: 105,
       },
       {
         kind: 'sets',
@@ -676,7 +681,7 @@ export const conditioningRoutines: DefaultRoutine[] = [
     points: {
       easier: {
         en: 'If jumps bother your knees, march in place instead.',
-        es: 'Si los saltos te molestan en las rodillas, marcha en el sitio en su lugar.',
+        es: 'Si los saltos te molestan en las rodillas, cámbialos por marcha en el sitio.',
         eu: 'Jauziek belaunetan eragozpena sortzen badizute, egin horren ordez martxa toki berean.',
       },
     },
@@ -892,7 +897,7 @@ export const conditioningRoutines: DefaultRoutine[] = [
       },
       easier: {
         en: 'Push-ups on the knees, shoulder taps with the feet wide, mountain climbers one slow step at a time.',
-        es: 'Flexiones con las rodillas apoyadas, toques de hombro en plancha con los pies separados, escaladores con un paso lento cada vez.',
+        es: 'Flexiones con las rodillas apoyadas, toques de hombro en plancha con los pies separados, y escaladores despacio, paso a paso.',
         eu: 'Flexioak belaunak lurrean jarrita, ohola sorbalda ukituz oinak zabalik, eta eskalatzaileak aldi bakoitzean urrats geldo bat.',
       },
       hard: {

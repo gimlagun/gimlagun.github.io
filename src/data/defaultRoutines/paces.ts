@@ -37,6 +37,14 @@ export const paces = {
       eu: 'Gogor, azkenekoan ere errepika dezakezun erritmoan.',
     },
   },
+  build: {
+    rpe: 7,
+    note: {
+      en: 'Each one a little faster, without going all out.',
+      es: 'Cada una un poco más rápida, sin llegar al máximo.',
+      eu: 'Bakoitza pixka bat azkarrago, ahalegin guztia egin gabe.',
+    },
+  },
   sprint: {
     rpe: 9,
     note: {
